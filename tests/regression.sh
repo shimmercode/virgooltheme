@@ -247,6 +247,17 @@ grep -q 'class="vgl-footer"' "$home_html" || { bad "built-in footer fallback mis
 
 [[ $ft_ok -eq 1 ]] && ok "admin, content sources, newsletter hook, data-driven columns, fallback"
 
+# 12. Product card engine (unit contract with a stub product; WooCommerce-presence
+# is NOT verified by this step — see BLOCKERS G-3/G-7).
+echo "[12] product card engine"
+card="$(php_run scripts/card_unit.php)"
+if echo "$card" | grep -q "RESULT: ALL PASSED"; then
+	ok "card elements, discount, flags, layouts, compare gate, quick-view endpoint"
+else
+	bad "product card contract failed"
+	echo "$card" | grep -E "FAIL" | sed 's/^/        /'
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1

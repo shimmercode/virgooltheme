@@ -99,6 +99,7 @@ final class Kernel {
                 $this->services['storefront-digits'] = new StorefrontDigits();
                 $this->services['product-actions']  = new ProductActions();
                 $this->services['archive-layout']   = new Shop\ArchiveLayout();
+                $this->services['quick-view']       = new Shop\QuickView();
         }
 
         /**

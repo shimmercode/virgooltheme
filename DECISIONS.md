@@ -98,3 +98,17 @@ an option would be a privacy and deliverability problem.
 **Consequence.** Without an integration subscriber, signups are validated and
 discarded with the success message. A mailing plugin subscribes by hooking that
 action.
+
+## D-22 — Card elements are opt-in, integrations are explicit, WC-absence is loud
+
+**Decision.** Every card element is a flag with a global default and a per-instance
+override. Elements that need another subsystem (compare, wishlist) only render when
+that subsystem is actually present, and Quick View reports "WooCommerce required"
+when the store engine is missing.
+
+**Why.** A card button that silently does nothing is worse than no button, and a
+card that renders invented prices or stock would be a data-integrity failure.
+
+**Consequence.** Compare is hidden until `virgol/card/compare_enabled` returns true.
+Swatches require a variable product. Card unit tests use a stub product and are
+labelled as such; they do not count as WooCommerce verification.

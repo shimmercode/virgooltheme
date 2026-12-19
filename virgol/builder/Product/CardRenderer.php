@@ -97,6 +97,10 @@ final class CardRenderer {
                         $cls .= ' virgol-card--list';
                 }
 
+                if ( 'overlay' === ( $args['layout'] ?? 'grid' ) ) {
+                        $cls .= ' virgol-card--overlay';
+                }
+
                 if ( ! empty( $args['hover_effect'] ) && 'none' !== $args['hover_effect'] ) {
                         $cls .= ' virgol-hover--' . sanitize_key( (string) $args['hover_effect'] );
                 }
@@ -129,6 +133,14 @@ final class CardRenderer {
                         $out .= $this->render_price( $product );
                 }
 
+                if ( ! empty( $args['show_discount'] ) ) {
+                        $out .= $this->render_discount( $product );
+                }
+
+                if ( ! empty( $args['show_swatches'] ) ) {
+                        $out .= $this->render_swatches( $product );
+                }
+
                 if ( ! empty( $args['show_stock'] ) ) {
                         $out .= $this->render_stock( $product );
                 }
@@ -137,7 +149,24 @@ final class CardRenderer {
                         $out .= $this->render_add_to_cart( $product );
                 }
 
-                $out .= '</div></article>';
+                $out .= '</div>';
+
+                $actions = '';
+                if ( ! empty( $args['show_quick_view'] ) ) {
+                        $actions .= $this->render_quick_view( $product );
+                }
+                if ( ! empty( $args['show_wishlist'] ) ) {
+                        $actions .= $this->render_wishlist( $product );
+                }
+                if ( ! empty( $args['show_compare'] ) ) {
+                        $actions .= $this->render_compare( $product );
+                }
+
+                if ( '' !== $actions ) {
+                        $out .= '<div class="virgol-card-actions" data-product-id="' . esc_attr( (string) $pid ) . '">' . $actions . '</div>';
+                }
+
+                $out .= '</article>';
 
                 /**
                  * Filter a rendered product card.
@@ -189,14 +218,31 @@ final class CardRenderer {
         public function resolve_args( ?array $args ): array {
                 $preset_id = (string) ( $args['preset'] ?? 'default' );
                 $preset    = self::PRESETS[ $preset_id ] ?? self::PRESETS['default'];
-                $out       = $preset;
+
+                // Global defaults from the settings screen (Core), then the preset
+                // bundle, then explicit per-instance arguments.
+                $globals = class_exists( '\\VIRGOL\\Core\\Commerce\\CardSettings' )
+                        ? \VIRGOL\Core\Commerce\CardSettings::defaults()
+                        : array();
+
+                $out = array_merge( $globals, $preset );
                 $out['preset'] = isset( self::PRESETS[ $preset_id ] ) ? $preset_id : 'default';
 
                 // Boolean flags override the preset.
-                foreach ( array( 'show_image', 'show_title', 'show_price', 'show_badge', 'show_rating', 'show_stock', 'show_add_to_cart' ) as $flag ) {
+                foreach ( array( 'show_image', 'show_hover_image', 'show_title', 'show_price', 'show_discount', 'show_badge', 'show_rating', 'show_stock', 'show_swatches', 'show_quick_view', 'show_wishlist', 'show_compare', 'show_add_to_cart' ) as $flag ) {
                         if ( isset( $args[ $flag ] ) ) {
                                 $out[ $flag ] = (bool) $args[ $flag ];
                         }
+                }
+
+                /*
+                 * A registered compare integration implies the control should show.
+                 * Explicit per-instance arguments still win, so a merchant can keep
+                 * the button off on a specific grid.
+                 */
+                if ( ! isset( $args['show_compare'] )
+                        && true === apply_filters( 'virgol/card/compare_enabled', false, null ) ) {
+                        $out['show_compare'] = true;
                 }
 
                 // Hover effect whitelist.
@@ -205,7 +251,13 @@ final class CardRenderer {
                 }
 
                 // Layout mode: grid (default) or list (horizontal, VGL-030).
-                $out['layout'] = ( isset( $args['layout'] ) && 'list' === $args['layout'] ) ? 'list' : 'grid';
+                if ( isset( $args['layout'] ) && in_array( $args['layout'], array( 'grid', 'list', 'overlay' ), true ) ) {
+                        $out['layout'] = (string) $args['layout'];
+                } else {
+                        $out['layout'] = in_array( $out['layout'] ?? 'grid', array( 'grid', 'list', 'overlay' ), true )
+                                ? (string) $out['layout']
+                                : 'grid';
+                }
 
                 if ( isset( $args['image_size'] ) ) {
                         $out['image_size'] = (string) $args['image_size'];
@@ -225,12 +277,26 @@ final class CardRenderer {
                 $thumb = method_exists( $product, 'get_image' ) ? (string) $product->get_image( $size ) : '';
                 $link  = (string) ( method_exists( $product, 'get_permalink' ) ? $product->get_permalink() : '' );
 
-                $html = '<a class="virgol-card-media" href="' . esc_url( $link ) . '">';
+                $hover = '';
+
+                if ( ! empty( $args['show_hover_image'] ) && method_exists( $product, 'get_gallery_image_ids' ) ) {
+                        $gallery = array_values( array_filter( array_map( 'absint', (array) $product->get_gallery_image_ids() ) ) );
+
+                        if ( $gallery ) {
+                                $hover = (string) wp_get_attachment_image( $gallery[0], $size, false, array( 'class' => 'virgol-card-media__hover', 'loading' => 'lazy', 'alt' => '' ) );
+                        }
+                }
+
+                $html = '<a class="virgol-card-media' . ( '' !== $hover ? ' virgol-card-media--has-hover' : '' ) . '" href="' . esc_url( $link ) . '">';
 
                 if ( '' !== $thumb ) {
                         $html .= $thumb; // get_image() output is already escaped by WooCommerce.
                 } else {
                         $html .= '<span class="virgol-card-media--empty" aria-hidden="true"></span>';
+                }
+
+                if ( '' !== $hover ) {
+                        $html .= $hover;
                 }
 
                 $html .= '</a>';
@@ -404,6 +470,169 @@ final class CardRenderer {
                         VIRGOL_VB_URL . 'assets/css/product-card.css',
                         array( 'virgol-builder-front', 'virgol-layout' ),
                         (string) filemtime( $file )
+                );
+        }
+
+        /**
+         * Discount chip: the real percentage, computed from WooCommerce prices.
+         *
+         * Distinct from the sale badge (a label); this is a numeric chip and is
+         * skipped entirely when the numbers do not support a discount.
+         *
+         * @param object $product Product.
+         */
+        private function render_discount( object $product ): string {
+                if ( ! method_exists( $product, 'is_on_sale' ) || ! $product->is_on_sale() ) {
+                        return '';
+                }
+
+                $regular = method_exists( $product, 'get_regular_price' ) ? (float) $product->get_regular_price() : 0.0;
+                $sale    = method_exists( $product, 'get_sale_price' ) ? (float) $product->get_sale_price() : 0.0;
+
+                if ( $regular <= 0 || $sale <= 0 || $sale >= $regular ) {
+                        return '';
+                }
+
+                $percent = (int) round( ( $regular - $sale ) / $regular * 100 );
+
+                if ( $percent < 1 ) {
+                        return '';
+                }
+
+                return '<span class="virgol-card-discount">-' . esc_html( (string) $percent ) . '%</span>';
+        }
+
+        /**
+         * Colour/size swatches from the product's real attributes.
+         *
+         * Output is a list of links to the product (no JS required to be useful),
+         * capped at six with a remainder counter. A colour term whose slug is a hex
+         * value is painted directly; otherwise the slug becomes a modifier class so
+         * the theme CSS can style named colours.
+         *
+         * @param object $product Product.
+         */
+        private function render_swatches( object $product ): string {
+                if ( ! method_exists( $product, 'is_type' ) || ! $product->is_type( 'variable' ) ) {
+                        return '';
+                }
+
+                if ( ! function_exists( 'wc_get_product_terms' ) || ! method_exists( $product, 'get_attributes' ) ) {
+                        return '';
+                }
+
+                $attributes = (array) $product->get_attributes();
+                $link       = method_exists( $product, 'get_permalink' ) ? (string) $product->get_permalink() : '';
+                $swatches   = array();
+
+                foreach ( $attributes as $attribute ) {
+                        if ( ! is_object( $attribute ) || ! method_exists( $attribute, 'get_name' ) ) {
+                                continue;
+                        }
+
+                        $name = (string) $attribute->get_name();
+
+                        if ( 0 !== strpos( $name, 'pa_' ) && ! in_array( $name, array( 'color', 'colour', 'size' ), true ) ) {
+                                continue;
+                        }
+
+                        $terms = wc_get_product_terms( (int) $product->get_id(), $name, array( 'fields' => 'all' ) );
+
+                        if ( is_wp_error( $terms ) || ! $terms ) {
+                                continue;
+                        }
+
+                        foreach ( $terms as $term ) {
+                                if ( ! is_object( $term ) || ! isset( $term->slug ) ) {
+                                        continue;
+                                }
+
+                                $slug    = (string) $term->slug;
+                                $is_hex  = (bool) preg_match( '/^[0-9a-f]{6}$/i', $slug );
+                                $style   = $is_hex ? ' style="--vgl-swatch:#' . esc_attr( $slug ) . '"' : '';
+                                $class   = 'virgol-card-swatch' . ( $is_hex ? ' virgol-card-swatch--hex' : ' virgol-card-swatch--' . sanitize_html_class( $slug ) );
+
+                                $swatches[] = sprintf(
+                                        '<a class="%s" href="%s"%s title="%s" aria-label="%s"></a>',
+                                        esc_attr( $class ),
+                                        esc_url( (string) add_query_arg( $name, $slug, $link ) ),
+                                        $style, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from an escaped hex value.
+                                        esc_attr( (string) $term->name ),
+                                        esc_attr( (string) $term->name )
+                                );
+                        }
+                }
+
+                if ( ! $swatches ) {
+                        return '';
+                }
+
+                $extra = '';
+                if ( count( $swatches ) > 6 ) {
+                        $extra    = '<span class="virgol-card-swatch-more">+' . ( count( $swatches ) - 6 ) . '</span>';
+                        $swatches = array_slice( $swatches, 0, 6 );
+                }
+
+                return '<div class="virgol-card-swatches">' . implode( '', $swatches ) . $extra . '</div>';
+        }
+
+        /**
+         * Quick View entry point (REST-backed, degrades to the product page).
+         *
+         * @param object $product Product.
+         */
+        private function render_quick_view( object $product ): string {
+                $pid = (int) $product->get_id();
+                $url = method_exists( $product, 'get_permalink' ) ? (string) $product->get_permalink() : '';
+
+                return sprintf(
+                        '<button type="button" class="virgol-card-action virgol-card-quick-view" data-virgol-quick-view="%d" data-product-url="%s" aria-label="%s">%s</button>',
+                        $pid,
+                        esc_url( $url ),
+                        esc_attr__( 'نمایش سریع', 'virgol-child' ),
+                        esc_html__( 'نمایش سریع', 'virgol-child' )
+                );
+        }
+
+        /**
+         * Wishlist entry point, wired to the favorites module's REST route.
+         *
+         * @param object $product Product.
+         */
+        private function render_wishlist( object $product ): string {
+                return sprintf(
+                        '<button type="button" class="virgol-card-action virgol-card-wishlist" data-virgol-wishlist="%d" aria-pressed="false" aria-label="%s">%s</button>',
+                        (int) $product->get_id(),
+                        esc_attr__( 'افزودن به علاقه‌مندی‌ها', 'virgol-child' ),
+                        esc_html__( 'علاقه‌مندی', 'virgol-child' )
+                );
+        }
+
+        /**
+         * Compare entry point.
+         *
+         * A comparison table is a separate subsystem; the card only offers the
+         * control when an integration registers itself, so the theme never ships a
+         * button that does nothing.
+         *
+         * @param object $product Product.
+         */
+        private function render_compare( object $product ): string {
+                /**
+                 * Whether a compare integration is available.
+                 *
+                 * @param bool   $enabled Default false.
+                 * @param object $product Product.
+                 */
+                if ( true !== apply_filters( 'virgol/card/compare_enabled', false, $product ) ) {
+                        return '';
+                }
+
+                return sprintf(
+                        '<button type="button" class="virgol-card-action virgol-card-compare" data-virgol-compare="%d" aria-label="%s">%s</button>',
+                        (int) $product->get_id(),
+                        esc_attr__( 'افزودن به مقایسه', 'virgol-child' ),
+                        esc_html__( 'مقایسه', 'virgol-child' )
                 );
         }
 }

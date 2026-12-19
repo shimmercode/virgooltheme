@@ -221,3 +221,30 @@ with `buyer@example.test`; `GET /` shows `data-footer="store"`, background
 URL, the newsletter form and `© 2026 VIRGOL demo store`; after clearing the contact
 and social settings those columns disappear and the grid shrinks to three; after
 reset the built-in footer returns.
+
+## Milestone 12 — Product Card Engine
+
+The card renderer already covered image, badge, title, rating, price, stock,
+add-to-cart and four presets. It now also carries the elements a commercial card
+needs, all bound to real product data:
+
+| Element | Implementation |
+|---------|----------------|
+| Hover image | second gallery image, only when the product has one, CSS cross-fade |
+| Discount chip | `-N%` computed from real regular/sale prices, skipped when the numbers do not support a discount |
+| Swatches | variable products only, from `wc_get_product_terms()`; hex term slugs become inline colours, others become modifier classes; capped at six with `+N` |
+| Quick View | button + `virgol/v1/quick-view/{id}` REST endpoint + dialog JS with keyboard/Escape handling and a product-page fallback |
+| Wishlist | button wired to the favorites module REST route, `aria-pressed` state |
+| Compare | control appears only when an integration registers via `virgol/card/compare_enabled` — never a dead button |
+| Element visibility | 13 flags in a new `card` settings section; explicit per-instance arguments always win over globals |
+| Layout variants | grid, list, overlay (CSS in `virgol-woo.css`) |
+
+**Honesty boundary.** WooCommerce is not installed in this environment, so the card
+was tested as a **unit contract** with a stub product object implementing only the
+methods the renderer calls (`tests/probes/card_unit.php`, 19 assertions). This is
+not WooCommerce integration verification. The WC-absent path is verified separately:
+a null product renders `''`, an empty list renders `''`, and Quick View answers
+`virgol_woocommerce_required` (501) instead of inventing data — the shims define
+`wc_get_product()`, so the endpoint checks for the `WooCommerce` class itself.
+
+Gate: **17 checks, 0 failed**.

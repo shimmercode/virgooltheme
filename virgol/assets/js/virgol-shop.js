@@ -217,3 +217,115 @@
 		boot();
 	}
 })();
+
+/* ---------------------------------------------------------------------------
+ * Product card actions: Quick View, wishlist, compare.
+ *
+ * Quick View fetches virgol/v1/quick-view/{id}. When WooCommerce is absent the
+ * endpoint answers 501 and the browser navigates to the product page instead of
+ * showing an empty dialog.
+ * ------------------------------------------------------------------------- */
+(function () {
+	'use strict';
+
+	var cfg = window.VirgolChild || {};
+
+	function dialog() {
+		var node = document.getElementById('virgol-quick-view');
+
+		if (node) { return node; }
+
+		node = document.createElement('div');
+		node.id = 'virgol-quick-view';
+		node.className = 'virgol-qv';
+		node.setAttribute('role', 'dialog');
+		node.setAttribute('aria-modal', 'true');
+		node.setAttribute('aria-label', 'نمایش سریع');
+		node.hidden = true;
+		node.innerHTML = '<div class="virgol-qv__panel"><button type="button" class="virgol-qv__close" aria-label="بستن">×</button><div class="virgol-qv__body"></div></div>';
+		document.body.appendChild(node);
+
+		node.addEventListener('click', function (event) {
+			if (event.target === node || event.target.classList.contains('virgol-qv__close')) {
+				node.hidden = true;
+				document.body.classList.remove('virgol-qv-open');
+			}
+		});
+
+		return node;
+	}
+
+	function openQuickView(button) {
+		var url = (cfg.restUrl || '/wp-json/virgol/v1/quick-view/') + button.getAttribute('data-virgol-quick-view');
+		var fallback = button.getAttribute('data-product-url');
+
+		fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+			.then(function (response) {
+				if (!response.ok) { throw new Error('quick-view unavailable'); }
+				return response.json();
+			})
+			.then(function (data) {
+				var node = dialog();
+				var body = node.querySelector('.virgol-qv__body');
+
+				body.innerHTML = '<div class="virgol-qv__media">' + (data.image || '') + '</div>' +
+					'<h3 class="virgol-qv__title">' + (data.title || '') + '</h3>' +
+					'<div class="virgol-qv__price">' + (data.price || '') + '</div>' +
+					'<div class="virgol-qv__summary">' + (data.summary || '') + '</div>' +
+					'<a class="button virgol-qv__more" href="' + (data.permalink || fallback || '#') + '">مشاهده محصول</a>';
+
+				node.hidden = false;
+				document.body.classList.add('virgol-qv-open');
+				node.querySelector('.virgol-qv__close').focus();
+			})
+			.catch(function () {
+				if (fallback) { window.location.href = fallback; }
+			});
+	}
+
+	document.addEventListener('click', function (event) {
+		var quick = event.target.closest('[data-virgol-quick-view]');
+		if (quick) {
+			event.preventDefault();
+			openQuickView(quick);
+			return;
+		}
+
+		var wish = event.target.closest('[data-virgol-wishlist]');
+		if (wish) {
+			event.preventDefault();
+			wish.classList.toggle('is-active');
+			wish.setAttribute('aria-pressed', wish.classList.contains('is-active') ? 'true' : 'false');
+
+			if (cfg.wishlistUrl) {
+				fetch(cfg.wishlistUrl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.restNonce || '' },
+					body: JSON.stringify({ product_id: Number(wish.getAttribute('data-virgol-wishlist')) })
+				}).catch(function () { /* the visual state still reflects the click */ });
+			}
+
+			return;
+		}
+
+		var compare = event.target.closest('[data-virgol-compare]');
+		if (compare) {
+			event.preventDefault();
+			document.dispatchEvent(new CustomEvent('virgol:compare', {
+				detail: { productId: Number(compare.getAttribute('data-virgol-compare')) }
+			}));
+		}
+	});
+
+	document.addEventListener('keydown', function (event) {
+		if ('Escape' !== event.key) { return; }
+
+		var node = document.getElementById('virgol-quick-view');
+
+		if (node && !node.hidden) {
+			node.hidden = true;
+			document.body.classList.remove('virgol-qv-open');
+		}
+	});
+}());

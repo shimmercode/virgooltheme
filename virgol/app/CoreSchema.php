@@ -184,6 +184,31 @@ final class CoreSchema {
                         $schema->add_field( 'footer', $id, $args );
                 }
 
+                $schema->add_section( 'card', __( 'Product Card', 'virgol-core' ) );
+
+                foreach ( \VIRGOL\Core\Commerce\CardSettings::FLAGS as $flag => $fallback ) {
+                        $schema->add_field(
+                                'card',
+                                'card.' . $flag,
+                                array(
+                                        'type'    => 'bool',
+                                        'default' => $fallback,
+                                        'label'   => ucwords( str_replace( array( 'show_', '_' ), array( '', ' ' ), $flag ) ),
+                                )
+                        );
+                }
+
+                $schema->add_field(
+                        'card',
+                        'card.layout',
+                        array(
+                                'type'    => 'enum',
+                                'default' => 'grid',
+                                'options' => \VIRGOL\Core\Commerce\CardSettings::LAYOUTS,
+                                'label'   => __( 'Card layout', 'virgol-core' ),
+                        )
+                );
+
                 $schema->add_section( 'sms', __( 'SMS', 'virgol-core' ) );
                 $schema->add_field(
                         'sms',

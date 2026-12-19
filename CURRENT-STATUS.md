@@ -99,3 +99,13 @@ nonce + capability protection. A real matching bug (`all` never matched a concre
 context) was found and fixed while testing.
 
 Gate **16/16**. Next: Mega Menu engine, Product Card Engine, token coverage.
+
+## Milestone 12
+
+Product Card Engine extended with hover image, discount chip, colour/size swatches,
+Quick View (REST + dialog), wishlist and compare entry points, 13 visibility flags
+and three layout variants. Verified as a unit contract only — WooCommerce is absent,
+so no store integration claim is made. Gate **17/17**.
+
+Next: Mega Menu engine (multi-column, nested, keyboard/ARIA), token coverage audit,
+demo importer architecture.

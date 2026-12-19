@@ -1050,3 +1050,137 @@ body.admin-bar .vgl-chrome--sticky {
 .virgol-shadow-strong .virgol-card {
 	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
 }
+
+/* ---------------------------------------------------------------------------
+ * Product card engine: hover image, discount chip, swatches, actions.
+ * ------------------------------------------------------------------------- */
+.virgol-card-media {
+        position: relative;
+        display: block;
+        overflow: hidden;
+}
+
+.virgol-card-media__hover {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity var(--vgl-transition-base, 250ms ease);
+}
+
+.virgol-card-media--has-hover:hover .virgol-card-media__hover,
+.virgol-card-media--has-hover:focus-visible .virgol-card-media__hover {
+        opacity: 1;
+}
+
+.virgol-card-discount {
+        display: inline-flex;
+        align-items: center;
+        margin-inline-start: 8px;
+        padding: 2px 8px;
+        border-radius: var(--vgl-radius-sm, 8px);
+        background: var(--vgl-color-danger, #dc2626);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+}
+
+.virgol-card-swatches {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+}
+
+.virgol-card-swatch {
+        inline-size: 18px;
+        block-size: 18px;
+        border-radius: 50%;
+        border: 1px solid var(--vgl-color-border, #e5e7eb);
+        background: var(--vgl-swatch, var(--vgl-color-surface-alt, #f7f8fa));
+        display: inline-block;
+}
+
+.virgol-card-swatch:hover,
+.virgol-card-swatch:focus-visible {
+        outline: 2px solid var(--vgl-color-primary, #0f5ef7);
+        outline-offset: 1px;
+}
+
+.virgol-card-swatch-more {
+        font-size: 12px;
+        color: var(--vgl-color-text-muted, #6b7280);
+        align-self: center;
+}
+
+.virgol-card-actions {
+        display: flex;
+        gap: 6px;
+        padding: 0 12px 12px;
+        flex-wrap: wrap;
+}
+
+.virgol-card-action {
+        border: 1px solid var(--vgl-color-border, #e5e7eb);
+        background: var(--vgl-color-surface, #fff);
+        border-radius: var(--vgl-radius-sm, 8px);
+        padding: 6px 10px;
+        font-size: 12px;
+        cursor: pointer;
+}
+
+.virgol-card-action:hover,
+.virgol-card-action:focus-visible {
+        border-color: var(--vgl-color-primary, #0f5ef7);
+        color: var(--vgl-color-primary, #0f5ef7);
+}
+
+.virgol-card-wishlist.is-active {
+        border-color: var(--vgl-color-danger, #dc2626);
+        color: var(--vgl-color-danger, #dc2626);
+}
+
+.virgol-card--overlay .virgol-card-body {
+        position: relative;
+        margin-top: -40px;
+        background: var(--vgl-color-surface, #fff);
+        border-radius: var(--vgl-radius, 10px);
+        margin-inline: 12px;
+        padding: 12px;
+        box-shadow: var(--vgl-shadow-sm, 0 1px 2px rgba(15, 23, 42, .06));
+}
+
+.virgol-qv {
+        position: fixed;
+        inset: 0;
+        z-index: 100000;
+        background: rgba(15, 23, 42, .55);
+        display: grid;
+        place-items: center;
+        padding: 16px;
+}
+
+.virgol-qv__panel {
+        position: relative;
+        max-inline-size: 720px;
+        inline-size: 100%;
+        max-block-size: 90vh;
+        overflow: auto;
+        background: var(--vgl-color-surface, #fff);
+        border-radius: var(--vgl-radius-lg, 16px);
+        padding: 24px;
+}
+
+.virgol-qv__close {
+        position: absolute;
+        inset-inline-end: 12px;
+        inset-block-start: 8px;
+        border: 0;
+        background: transparent;
+        font-size: 24px;
+        cursor: pointer;
+}
+
+body.virgol-qv-open { overflow: hidden; }
