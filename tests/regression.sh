@@ -122,6 +122,16 @@ else
 	echo "$adm" | grep -E "FAIL" | sed 's/^/        /'
 fi
 
+# 6. Design system: settings must change the emitted token CSS (frontend effect).
+echo "[6] design system effect"
+ds="$(php_run scripts/design_effect.php)"
+if echo "$ds" | grep -q "RESULT: ALL PASSED"; then
+	ok "design settings drive --vgl-* tokens and the rendered document"
+else
+	bad "design system effect check failed"
+	echo "$ds" | grep -E "FAIL" | sed 's/^/        /'
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1
