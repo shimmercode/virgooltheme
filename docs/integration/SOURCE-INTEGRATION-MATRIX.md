@@ -92,8 +92,8 @@ Disposition decides per directive §5 (preserve / reuse / merge / refactor / rep
 
 | # | Subsystem | Original path | Disposition | Target | Status |
 |---|---|---|---|---|---|
-| V-01 | Module kernel | `modules/Modules/*.php` (18), `app/Contracts/`, `app/Database/` | **reuse** — becomes VIRGOL Core | CP | PLANNED |
-| V-02 | Wallet | `modules/Modules/Wallet.php` | reuse | CP | PLANNED |
+| V-01 | Module kernel | `modules/Modules/*.php` (18), `app/Contracts/`, `app/Database/` | **reuse** — becomes VIRGOL Core | CP | **VERIFIED** (§7) |
+| V-02 | Wallet | `modules/Modules/Wallet.php` | reuse | CP | **VERIFIED (registered)** (§7) |
 | V-03 | OTP auth | `modules/Modules/OtpAuth.php` | reuse | CP | PLANNED |
 | V-04 | SMS adapters | `modules/Modules/SmsAdapters.php` | reuse | CP | PLANNED |
 | V-05 | Loyalty | `modules/Modules/Loyalty.php` | reuse | CP | PLANNED |
@@ -128,8 +128,26 @@ Disposition decides per directive §5 (preserve / reuse / merge / refactor / rep
 | Elementor widget library | **WoodMart's** as the base, **VIRGOL's 4** as additions | no third builder |
 | Demo content | **VIRGOL** presets on **WoodMart's** importer format | ParsKala JSON as design reference only |
 
-## 6. Honest scoreboard at the end of Phase B
+## 6. Honest scoreboard
 
-- **Verified in a real WordPress:** Elementor + Pro activation, 156 widget types, VIRGOL's 4 widgets registered, VIRGOL 2.0.0 clean frontend render, WoodMart boot failure (and its exact cause).
-- **Integrated:** 0 subsystems, in the strict sense. Nothing has been wired into a unified install yet, because the foundation that everything attaches to (WoodMart) cannot boot until the official package + `woodmart-core` arrive, and because WoodMart's own WooCommerce layer needs WooCommerce, which is not in the upload.
-- **Work that does not depend on the blocker:** extracting VIRGOL Core from the 18 modules, building the child-theme skeleton, and authoring the demos against WoodMart's importer format — all of which is Phase C/D work and can start immediately.
+**Verified in a real WordPress (WP 7.2 / PHP 8.3 / SQLite):** Elementor + Pro activation, 156 widget types, VIRGOL's 4 Elementor widgets registered, VIRGOL 2.0.0 clean frontend render (39,029 B), WoodMart boot failure with its exact cause, and — see §7 — the VIRGOL Core plugin registering 17 modules under a foreign theme.
+
+**Integrated in the strict sense:** VIRGOL Core's module layer (V-01…V-12) is now real code in a real plugin, activated and observed. Everything else is still `PLANNED`, because the foundation it attaches to (WoodMart) cannot boot until the official package + `woodmart-core` arrive, and WoodMart's WooCommerce layer needs WooCommerce, which is not in the upload and not reachable from this sandbox.
+
+**No module behaviour is claimed:** the 17 modules are *registered*, not exercised. Functional verification needs WooCommerce (orders, checkout, coupons, refunds) and is Phase D/I work.
+
+## 7. Progress log
+
+### 2026-12-19 — VIRGOL Core extracted from VIRGOL 2.0.0 into a standalone plugin
+
+| Item | Detail |
+|---|---|
+| Artifact | `virgol-core/` in this repository (71 PHP: `app/` 46, `modules/` 25) |
+| Provenance | copied verbatim from VIRGOL 2.0.0 `app/` + `modules/` (`modules/Modules/*.php`, `modules/Kernel.php`, `modules/Autoloader.php`, `modules/{Data,Support}`); business logic untouched |
+| Added | `virgol-core.php` bootstrap (constants, autoloaders, `virgol()` accessor, boot order), `languages/virgol-core-fa_IR.{po,mo}` carried from the theme |
+| Adaptation 1 | boot moved from `plugins_loaded` to `init` (0 → Core, 1 → module kernel) because WP 6.7+ flags translation use before `init`; the notice was real, not muted |
+| Adaptation 2 | ownership decided by inspecting the active theme (`get_template_directory().'/app/Kernel.php'`) rather than a constant, because plugins load before themes and constant-guarding produced "already defined" warnings on every request |
+| Verified A | theme `virgol2` active + plugin active → **0 errors**, 45,993 B, plugin inert, theme owns Core |
+| Verified B | stock theme active + plugin active → **0 errors**, 90,479 B, `virgol()` resolves, **17 modules registered** (`otp-auth`, `geo-iran`, `address-book`, `invoicing`, `postal-label`, `order-tracking`, `wallet`, `loyalty`, `search-engine`, `customer-dashboard`, `warranty`, `favorites`, `account-security`, `campaign`, `abandoned-cart`, `price-alert`, `bundle`), 1 admin menu entry (`VIRGOL`) |
+| Not verified | module behaviour (needs WooCommerce), migrations/`dbDelta` on a real order table, HPOS interaction |
+| Consequence | the commerce layer is no longer trapped inside a theme — it survives theme changes, which is a precondition for attaching it to WoodMart later |

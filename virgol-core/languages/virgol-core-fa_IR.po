@@ -1,0 +1,307 @@
+# VIRGOL Core - Persian translation.
+# Copyright (C) 2026 VIRGOL Team
+# This file is distributed under GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: VIRGOL Core 1.0.0\n"
+"Report-Msgid-Bugs-To: https://virgol.local\n"
+"Language-Team: Persian (Iran)\n"
+"Language: fa_IR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+msgid "Logging"
+msgstr "گزارش‌گیری"
+
+msgid "Enable structured logging"
+msgstr "گزارش‌گیری ساختاریافته فعال"
+
+msgid "When off, nothing is written to the virgol_logs table."
+msgstr "در حالت خاموش، هیچ چیزی در جدول virgol_logs نوشته نمی‌شود."
+
+msgid "Minimum level"
+msgstr "حداقل سطح"
+
+msgid "Entries below this level are discarded (debug < info < warning < error)."
+msgstr "موردی پایین‌تر از این سطح ذخیره نمی‌شود (debug < info < warning < error)."
+
+msgid "Retention (days)"
+msgstr "مدت نگهداری (روز)"
+
+msgid "The daily cleanup job deletes log rows older than this."
+msgstr "کار روزیِ پاک‌سازی، ردیف‌های قدیمی‌تر از این مقدار را حذف می‌کند."
+
+msgid "Log dispatched events"
+msgstr "ثبت رویدادهای ارسال‌شده"
+
+msgid "Writes every virgol/event dispatch into the logs channel \"events\"."
+msgstr "هر رویداد virgol/event در کانال «events» ثبت می‌شود."
+
+msgid "REST API"
+msgstr "REST API"
+
+msgid "Enable virgol/v1 REST namespace"
+msgstr "فعال‌سازی فضای نام REST با شناسه virgol/v1"
+
+msgid "When off the namespace is not registered; requests return 404."
+msgstr "در حالت خاموش فضای نام ثبت نمی‌شود؛ درخواست‌ها پاسخ 404 می‌گیرند."
+
+msgid "Rate limit (requests/min)"
+msgstr "محدودیت تعداد (درخواست در دقیقه)"
+
+msgid "Per user/IP fixed-window limit; extra requests get HTTP 429."
+msgstr "محدودیت پنجره ثابت بر اساس کاربر/IP؛ درخواست‌های بیشتر پاسخ HTTP 429 می‌گیرند."
+
+msgid "Admin Dashboard"
+msgstr "داشبورد مدیریت"
+
+msgid "Persian digits in VIRGOL admin"
+msgstr "اعداد فارسی در پنل VIRGOL"
+
+msgid "Renders numbers and dates with Persian digits on VIRGOL pages."
+msgstr "اعداد و تاریخ‌ها در صفحات VIRGOL با ارقام فارسی نمایش داده می‌شوند."
+
+msgid "Data Policy"
+msgstr "سیاست داده"
+
+msgid "Keep data on uninstall"
+msgstr "حفظ داده‌ها هنگام حذف کامل"
+
+msgid "When on, uninstall keeps VIRGOL tables and options (no data loss)."
+msgstr "در حالت روشن، حذف کامل افزونه، جدول‌ها و تنظیمات VIRGOL را نگه می‌دارد (بدون از دست رفتن داده)."
+
+msgid "You are not allowed to manage VIRGOL."
+msgstr "شما اجازه مدیریت VIRGOL را ندارید."
+
+msgid "Too many requests, slow down."
+msgstr "تعداد درخواست‌ها بیش از حد مجاز است؛ کمی صبر کنید."
+
+msgid "Dashboard"
+msgstr "داشبورد"
+
+msgid "Modules"
+msgstr "ماژول‌ها"
+
+msgid "Settings"
+msgstr "تنظیمات"
+
+msgid "Logs"
+msgstr "گزارش‌ها"
+
+msgid "Core Dashboard"
+msgstr "داشبورد هسته"
+
+msgid "Live status of the VIRGOL ecosystem core."
+msgstr "وضعیت زنده هسته اکوسیستم VIRGOL."
+
+msgid "Core status"
+msgstr "وضعیت هسته"
+
+msgid "Version"
+msgstr "نسخه"
+
+msgid "Database version"
+msgstr "نسخه دیتابیس"
+
+msgid "Pending migrations"
+msgstr "مایگریشن‌های در انتظار"
+
+msgid "None"
+msgstr "هیچ"
+
+msgid "WordPress"
+msgstr "وردپرس"
+
+msgid "Dependencies"
+msgstr "وابستگی‌ها"
+
+msgid "not active"
+msgstr "غیرفعال"
+
+msgid "Enabled"
+msgstr "فعال"
+
+msgid "Disabled"
+msgstr "غیرفعال"
+
+msgid "WooCommerce inactive"
+msgstr "ووکامرس غیرفعال است"
+
+msgid "Packages"
+msgstr "پکیج‌ها"
+
+msgid "Not installed"
+msgstr "نصب نشده"
+
+msgid "active"
+msgstr "فعال"
+
+msgid "inactive"
+msgstr "غیرفعال"
+
+msgid "Manage modules"
+msgstr "مدیریت ماژول‌ها"
+
+msgid "Database"
+msgstr "دیتابیس"
+
+msgid "Server"
+msgstr "سرور"
+
+msgid "VIRGOL tables"
+msgstr "جداول VIRGOL"
+
+msgid "Missing: "
+msgstr "مفقود: "
+
+msgid "Recent errors"
+msgstr "خطاهای اخیر"
+
+msgid "No errors recorded."
+msgstr "خطایی ثبت نشده است."
+
+msgid "Audit trail"
+msgstr "گزارش عملیات"
+
+msgid "No sensitive operations recorded yet."
+msgstr "هنوز عملیات حساسی ثبت نشده است."
+
+msgid "Every VIRGOL feature module. Toggling runs real activation/deactivation hooks with dependency checks."
+msgstr "هر ماژول قابلیت VIRGOL. تغییر وضعیت، هوک‌های واقعی فعال/غیرفعال‌سازی همراه با بررسی وابستگی را اجرا می‌کند."
+
+msgid "No modules registered yet. Modules appear here once their packages are installed."
+msgstr "هیچ ماژولی ثبت نشده است. پس از نصب پکیج‌های مربوطه، ماژول‌ها اینجا نمایش داده می‌شوند."
+
+msgid "No modules registered yet. Modules appear here after the VIRGOL Modules package (and other feature packages) are installed and registered with VIRGOL Core."
+msgstr "هیچ ماژولی ثبت نشده است. پس از نصب پکیج «VIRGOL Modules» (و سایر پکیج‌های قابلیتی) و ثبت آن‌ها در VIRGOL Core، ماژول‌ها اینجا نمایش داده می‌شوند."
+
+msgid "Module"
+msgstr "ماژول"
+
+msgid "Package"
+msgstr "پکیج"
+
+msgid "State"
+msgstr "وضعیت"
+
+msgid "Action"
+msgstr "عملیات"
+
+msgid "Not available"
+msgstr "در دسترس نیست"
+
+msgid "Active"
+msgstr "فعال"
+
+msgid "Inactive"
+msgstr "غیرفعال"
+
+msgid "Deactivate"
+msgstr "غیرفعال‌سازی"
+
+msgid "Activate"
+msgstr "فعال‌سازی"
+
+msgid "Owning package is disabled"
+msgstr "پکیج مالکِ این ماژول غیرفعال است"
+
+msgid "Settings saved."
+msgstr "تنظیمات ذخیره شد."
+
+msgid "Every option below has a real runtime effect on VIRGOL Core."
+msgstr "هر گزینه در این صفحه اثر واقعی و زنده روی VIRGOL Core دارد."
+
+msgid "Allowed"
+msgstr "محدوده مجاز"
+
+msgid "Save settings"
+msgstr "ذخیره تنظیمات"
+
+msgid "Retention policy: entries older than %s days are deleted by the daily cleanup job."
+msgstr "سیاست نگهداری: موارد قدیمی‌تر از %s روز توسط کار روزیِ پاک‌سازی حذف می‌شوند."
+
+msgid "%s old entries purged."
+msgstr "%s رکورد قدیمی پاک‌سازی شد."
+
+msgid "All levels"
+msgstr "همه سطوح"
+
+msgid "All channels"
+msgstr "همه کانال‌ها"
+
+msgid "Search message…"
+msgstr "جستجوی پیام…"
+
+msgid "Filter"
+msgstr "اعمال فیلتر"
+
+msgid "Time (UTC)"
+msgstr "زمان (UTC)"
+
+msgid "Level"
+msgstr "سطح"
+
+msgid "Channel"
+msgstr "کانال"
+
+msgid "Message"
+msgstr "پیام"
+
+msgid "Context"
+msgstr "زمینه"
+
+msgid "No log entries match the current filters."
+msgstr "هیچ رکوردی با فیلترهای فعلی مطابقت ندارد."
+
+msgid "%s entries"
+msgstr "%s رکورد"
+
+msgid "Previous"
+msgstr "قبلی"
+
+msgid "Next"
+msgstr "بعدی"
+
+msgid "Purge entries older than retention"
+msgstr "پاک‌سازی موارد قدیمی‌تر از دوره نگهداری"
+
+msgid "Are you sure you want to change this module state?"
+msgstr "از تغییر وضعیت این ماژول مطمئن هستید؟"
+
+msgid "Activating…"
+msgstr "در حال فعال‌سازی…"
+
+msgid "Deactivating…"
+msgstr "در حال غیرفعال‌سازی…"
+
+msgid "Operation failed."
+msgstr "عملیات ناموفق بود."
+
+msgid "Done."
+msgstr "انجام شد."
+
+msgid "Module \"%s\" is not registered."
+msgstr "ماژول «%s» ثبت نشده است."
+
+msgid "Module \"%s\" requires module \"%s\" which is not registered."
+msgstr "ماژول «%s» به ماژول «%s» نیاز دارد که ثبت نشده است."
+
+msgid "Module \"%s\" requires module \"%s\" which is not active."
+msgstr "ماژول «%s» به ماژول «%s» نیاز دارد که فعال نیست."
+
+msgid "Module \"%s\" is required by: %s"
+msgstr "ماژول «%s» مورد نیازِ این ماژول‌هاست: %s"
+
+msgid "Unknown setting: \"%s\"."
+msgstr "تنظیم ناشناس: «%s»."
+
+msgid "VIRGOL Core requires PHP %1$s or newer (current: %2$s)."
+msgstr "VIRGOL Core به PHP نسخه %1$s یا جدیدتر نیاز دارد (نسخه فعلی: %2$s)."
+
+msgid "Engine / Collation (logs)"
+msgstr "موتور / collation (گزارش‌ها)"
+
+msgid "Charset / Collation"
+msgstr "charset / collation"
+
