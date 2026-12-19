@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+#
+# VIRGOL regression gate.
+#
+# Runs the real WordPress harness and fails loudly if a core promise of the
+# product breaks: independence, clean rendering, module registration and
+# Elementor widget registration.
+#
+# Requires: the PHP-WASM harness (node tests/harness/php.mjs) and a WordPress
+# install at /tmp/wp with the theme installed as wp-content/themes/virgol.
+# If /tmp/wp is absent the script SKIPS (exit 3) rather than pretending to pass.
+#
+# Usage: bash tests/regression.sh
+#
+set -uo pipefail
+
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+WP="/tmp/wp"
+HARNESS="/tmp/harness"
+THEME_NAME="${VIRGOL_TEST_THEME:-virgol}"
+
+fail=0
+pass=0
+
+ok()   { echo "  PASS  $1"; pass=$((pass + 1)); }
+bad()  { echo "  FAIL  $1"; fail=$((fail + 1)); }
+skip() { echo "  SKIP  $1"; }
+
+if [[ ! -d "$WP/wp-content/themes/$THEME_NAME" ]]; then
+	echo "SKIP: WordPress test install or theme '$THEME_NAME' missing ($WP/wp-content/themes/$THEME_NAME)"
+	echo "      Install the theme there, then re-run."
+	exit 3
+fi
+
+mkdir -p "$HARNESS/scripts" "$WP/wp-content"
+cp "$REPO"/tests/probes/*.php "$HARNESS/scripts/" 2>/dev/null
+printf '%s' "$THEME_NAME" > "$HARNESS/target_theme.txt"
+
+# The harness depends on @php-wasm/node, which lives in the harness sandbox
+# rather than in this repository. Resolve it explicitly instead of assuming cwd.
+NODE_LIB_DIR="${VIRGOL_NODE_LIB:-/tmp/runtime}"
+if [[ ! -d "$NODE_LIB_DIR/node_modules/@php-wasm" ]]; then
+	echo "SKIP: @php-wasm/node not found under $NODE_LIB_DIR/node_modules"
+	echo "      Set VIRGOL_NODE_LIB to the directory that contains node_modules."
+	exit 3
+fi
+
+# ESM resolves bare imports relative to the importing file, so the harness must
+# run from a directory whose node_modules contains @php-wasm. The harness dir
+# already does; keep the repository as the source of truth by copying the .mjs
+# files there before running them.
+cp "$REPO"/tests/harness/*.mjs "$HARNESS"/ 2>/dev/null
+
+php_run() { ( cd "$NODE_LIB_DIR" && node "$HARNESS/php.mjs" "$1" 2>&1 ); }
+render_run() { ( cd "$NODE_LIB_DIR" && node "$HARNESS/render.mjs" "$@" 2>&1 ); }
+
+echo "VIRGOL regression — theme: $THEME_NAME"
+echo
+
+# 1. Theme identity, independence, activation.
+echo "[1] theme identity and independence"
+out="$(php_run scripts/theme_probe.php)"
+echo "$out" | grep -q "exists: yes" || { bad "theme not detected by WordPress"; echo "$out" | sed 's/^/        /'; }
+
+head="$(sed -n '1,40p' "$WP/wp-content/themes/$THEME_NAME/style.css")"
+if echo "$head" | grep -qi '^Template:'; then
+	bad "theme declares a parent Template: — VIRGOL must be independent"
+else
+	ok "no parent theme declared"
+fi
+echo "$head" | grep -qi '^Theme Name: VIRGOL' && ok "product identity is VIRGOL" || bad "theme header is not VIRGOL"
+
+# 2. Modules and Elementor registration.
+echo "[2] module and Elementor registration"
+probe="$(php_run scripts/virgol_theme_probe.php)"
+mods="$(echo "$probe" | awk -F': ' '/modules registered/{print $2}' | tr -d '[:space:]')"
+if [[ -n "${mods:-}" ]] && (( mods >= 17 )); then ok "modules registered: $mods"; else bad "modules registered: ${mods:-0} (expected >= 17)"; fi
+echo "$probe" | grep -q 'virgol: 4' && ok "VIRGOL Elementor widgets: 4" || bad "VIRGOL Elementor widgets != 4"
+
+# 3. Rendering without fatal errors.
+echo "[3] rendering"
+rm -f "$WP/wp-content/debug.log"
+printf '/' > "$HARNESS/request.txt"
+home="$(render_run "/")"
+echo "$home" | grep -q '"bytes":[1-9][0-9][0-9][0-9]*' && ok "home renders non-empty" || bad "home rendered empty"
+echo "$home" | grep -q '"errors":\[\]' && ok "home has no PHP notices/warnings" || bad "home reported PHP errors"
+
+if [[ -f "$WP/wp-content/debug.log" ]] && grep -qE 'PHP (Fatal|Parse) error' "$WP/wp-content/debug.log"; then
+	bad "fatal/parse error in debug.log"
+	grep -oE 'PHP (Fatal|Parse) error:.{0,120}' "$WP/wp-content/debug.log" | head -3 | sed 's/^/        /'
+else
+	ok "no fatal or parse errors"
+fi
+
+echo
+echo "Result: $pass passed, $fail failed"
+[[ "$fail" -eq 0 ]] || exit 1
+echo "REGRESSION OK"
