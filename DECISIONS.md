@@ -152,3 +152,48 @@ multiplied.
 **Consequence.** One demo (`virgol-classic`) is complete and gate-verified; the other
 fourteen are briefs in `docs/project/DEMOS.md` and are not counted. Product content
 requires WooCommerce and is reported as skipped elsewhere.
+
+## D-26 — One integration layer, and WooCommerce itself is the store engine
+
+**Decision.** All WooCommerce access goes through `VIRGOL\Core\Commerce\*`
+(`WooStatus`, `ProductAdapter`, `QueryAdapter`, `VariationAdapter`, `CartAdapter`,
+`CustomerAdapter`) with `Integration` as the single lifecycle entry point. Listings use
+`wc_get_products()`; ranges/facets are translated inside WooCommerce's own query builder
+via `woocommerce_product_data_store_cpt_get_products_query`; orders use `wc_get_orders()`
+(HPOS-aware); cart totals are WooCommerce's.
+
+**Why.** `WC_Product_Query` drops unknown query vars *and* silently ignores a passed
+`meta_query`, so a hand-built price/attribute filter returns the wrong set without
+erroring (measured: 18.50 included in a 30–40 range). Extending WooCommerce's documented
+filter keeps one engine and one cache.
+
+## D-27 — The theme's WooCommerce shims are a last resort, never a pre-emption
+
+**Decision.** `WooStubs.php` loads at `after_setup_theme:0` and only when
+`class_exists('WooCommerce')` is false and either the plugin is absent from disk or the
+request cannot activate it (`! is_admin()`, not WP-CLI). Presence checks use
+`WooStatus::active()`, never `function_exists('wc_get_product')`.
+
+**Why.** Defining WooCommerce's global functions before WooCommerce loads makes the
+plugin fatal on redeclaration — reproduced here: with the theme active, activating
+WooCommerce from wp-admin died in `wc-core-functions.php:249`. Deferring the shims fixed
+the activation, and gate step `[17]` now proves activation while the theme is active.
+
+## D-28 — `WooStatus` decides, adapters return empty, never a substitute
+
+**Decision.** When WooCommerce is unavailable every adapter returns an empty array or an
+explicit refusal (`woocommerce_unavailable`); nothing fabricates a product, price, total
+or order. The compatibility shims exist so predicates do not fatal, not so they can be
+mistaken for data.
+
+**Why.** A storefront that invents prices is worse than one that hides the store UI, and
+the contract keeps "no WooCommerce" testable (gate step `[17]`).
+
+## D-29 — Test fixtures are real WooCommerce objects, and the store suite is a gate step
+
+**Decision.** `tests/probes/wc_seed.php` builds attributes, terms, products, variations and
+reviews through the public CRUD API (idempotent), and gate step `[16]` runs the integration
+suite only when a real WooCommerce is present — otherwise it prints an explicit SKIP.
+
+**Why.** Owner directive: simulated WooCommerce must never be reported as real
+verification. A silent skip would be equally dishonest, so the skip is printed.

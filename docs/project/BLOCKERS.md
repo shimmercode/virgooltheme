@@ -107,7 +107,7 @@ Detail and evidence: `SOURCE-INTAKE-REPORT.md` §6.
 |---|---|---|---|
 | G-1 | `woodmart-core` >= 1.0.43 plugin not supplied | user | WoodMart cannot reach full functionality |
 | G-2 | WoodMart build is AbzarWP-repacked with SourceGuardian `abzarwp/`; dies on every request without the `ixed.8.3.*` loader | user | foundation unbootable; official XTemos package required |
-| G-3 | WooCommerce not supplied (GPL, installable normally) | agent/user | all WooCommerce templates inert; no wordpress.org egress in this sandbox |
+| G-3 | ~~WooCommerce not supplied~~ **RESOLVED 2026-12-19** — WooCommerce 11.4.1 obtained from the GitHub source tag (`codeload.github.com`) and running in the test tree | — | store code now verifiable; `wordpress.org` itself is still blocked |
 | G-4 | ParsKala `functions.php` + 14 files ionCube; `RTL_License_*` validates the domain | user (licence) | source reuse impossible; run unmodified only |
 | G-5 | Repository is **public** while holding proprietary/encoded packages; agent token gets `403` on the visibility API | **owner** | must be switched to private — cannot be done by the agent |
 
@@ -118,7 +118,7 @@ Nothing above halts work: VIRGOL 2.0.0 boots clean, Elementor + Pro activate, an
 | ID | Blocker | Owner | Effect |
 |---|---|---|---|
 | G-6 | Playwright 1.66.1 is present but **no browser binaries**, and `npx playwright install` needs the blocked CDN | environment | no screenshots, no responsive-width or visual verification (Phases 34, 39, 40 cannot be satisfied as written) |
-| G-7 | `wordpress.org` egress blocked | environment | WooCommerce cannot be installed here; all WooCommerce-dependent phases stay unverified |
+| G-7 | `wordpress.org` egress blocked (still true) | environment | workaround in place: GitHub source tags + `codeload.github.com`; plugin *release assets* remain unreachable (`SSL_ERROR_SYSCALL` on `release-assets.githubusercontent.com`) |
 | G-8 | 68 MB of third-party archives committed at repo root of a **public** repository | owner | licence exposure; needs private repo + relocation to release assets |
 
 Workarounds in place: PHP-level render harness for front-end verification (`tests/harness/render.mjs`), so "0 PHP errors" claims are evidence-backed even though "browser verified" claims are not possible yet.

@@ -353,3 +353,61 @@ colour and missing menu are rejected, import applies design (`#0f5ef7`,
 and five items created with two nested, location assigned, page created, product
 content reported as skipped without WooCommerce, import recorded, and a second run
 duplicates nothing.
+
+## Milestone 16 — WooCommerce integration foundation (P1), verified against a real store
+
+- Branch `arena/72f399f0-virgooltheme`.
+- Changed subsystems:
+  - `virgol/app/Commerce/WooStatus.php` — single presence/version/currency/HPOS/cart
+    probe; detection uses `class_exists('WooCommerce') && defined('WC_VERSION')` so the
+    theme's own shims are never mistaken for the store.
+  - `virgol/app/Commerce/ProductAdapter.php` — normalises a real `WC_Product`
+    (price/sale/discount, rating+count, stock, categories/tags, attributes, gallery,
+    add-to-cart URL/verb). Unknown or missing products return `array()`, never a stub.
+  - `virgol/app/Commerce/QueryAdapter.php` — every listing goes through
+    `wc_get_products()`/`wc_get_product()`; ranges and facets are translated inside
+    WooCommerce's own query builder through the documented
+    `woocommerce_product_data_store_cpt_get_products_query` filter.
+  - `virgol/app/Commerce/VariationAdapter.php` — attributes, per-variation availability,
+    price, image and swatch colours (hex slugs) from WooCommerce variation objects.
+  - `virgol/app/Commerce/CartAdapter.php` — reads and mutates `WC()->cart` only through
+    the official API; totals are WooCommerce's, notices are passed through.
+  - `virgol/app/Commerce/CustomerAdapter.php` — orders via `wc_get_orders()` (HPOS-aware,
+    no direct SQL, no `wp_posts` assumptions).
+  - `virgol/app/Commerce/Integration.php` — one authoritative lifecycle entry point:
+    boot guard, template wrapper compatibility, activation/deactivation work, admin
+    notice when the store is missing or too old. Nothing is installed, activated,
+    deactivated or deleted automatically.
+  - `virgol/functions.php` + `virgol/inc/Compat/WooStubs.php` — the WooCommerce shims
+    are now loaded at `after_setup_theme:0` and **only** when WooCommerce cannot load in
+    the request (absent, or installed-but-inactive outside wp-admin/WP-CLI). Before this,
+    a site with the theme active could not activate WooCommerce at all: the shims
+    declared `wc_get_template_part()` first and WooCommerce then fataled on redeclaration.
+- Environment: real WooCommerce **11.4.1** now runs in `/tmp/wp` (from the GitHub source
+  tag via `codeload.github.com`, with a generated `vendor/autoload_packages.php`, a
+  minimal `vendor/wc-test-shims.php`, `vendor/block-scanner-shim.php` and a placeholder
+  Action Scheduler package file). 23 `wc_*` tables, `WC()->cart`, `wc_get_product()`.
+- Tests executed:
+  - `tests/probes/wc_integration.php` — 66 assertions against the real plugin: simple
+    (49.99 → 34.99, 30 % discount, 4.5 rating from two real reviews, stock 12), sold out,
+    variable (4 variations, 2 attributes), missing-product honesty, category/price/
+    attribute/search/stock/on-sale/related queries, variation swatches, cart
+    add/update/remove with WooCommerce totals (69.98, 104.97), variable-without-variation
+    rejection, HPOS-safe customer orders, template wrappers.
+  - `tests/probes/wc_absent.php` — 33 assertions with WooCommerce installed but inactive:
+    no fabricated data anywhere, cart refuses instead of pretending, no store hooks,
+    informational (not error) admin notice, theme still boots and enqueues.
+  - `tests/probes/wc_seed.php` — idempotent fixtures built through the public CRUD API
+    (verified from an empty catalogue and on a second run).
+- Gate: **24 checks, 0 failed** (`REGRESSION OK`), including new steps `[16]` real
+  WooCommerce integration and `[17]` graceful absence + activation coexistence. Steps 12
+  (quick view) and 15 (demo products) now assert both store states instead of assuming
+  WooCommerce is absent; with a real store the demo import creates 10 real products and a
+  re-import duplicates none.
+- Defects found and fixed on the way: shim-before-WooCommerce redeclare fatal on plugin
+  activation; `WC_Product_Query` silently ignoring `meta_query`/`tax_query` (ranges and
+  facets now use the documented filter); WooCommerce 11 removed
+  `wc_get_attribute_taxonomy_id_by_name()` (use `wc_get_attribute_taxonomies()`);
+  harness gaps for `Automattic\Block_Scanner` and the Action Scheduler package.
+- Still not proven: card/shop/product-page rendering driven by these adapters (P2–P5),
+  Elementor commerce widgets (P7), browser and RTL verification.

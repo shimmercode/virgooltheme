@@ -2,9 +2,10 @@
 /**
  * UNIT test of the card renderer contract using a stub product object.
  *
- * This is NOT WooCommerce integration verification: the stub only implements the
- * methods the renderer calls. WooCommerce-present behaviour remains unverified in
- * this environment (see BLOCKERS G-3/G-7).
+ * The stub only implements the methods the renderer calls, so this verifies the
+ * rendering contract, not WooCommerce. The Quick View endpoint is checked in both
+ * store states: with a real WooCommerce present it must return real product data,
+ * and without one it must answer with an explicit error instead of inventing data.
  */
 require '/wp/wp-load.php';
 $fails = 0;
@@ -66,10 +67,28 @@ chk( '' === $renderer->render_list( array() ), 'empty product list renders nothi
 
 // Quick View endpoint must fail explicitly, not fabricate data, without WooCommerce.
 $qv = new \VIRGOL_Child\Shop\QuickView();
+
 $request = new \WP_REST_Request( 'GET', '/virgol/v1/quick-view/4242' );
 $request->set_param( 'id', 4242 );
 $result = $qv->handle( $request );
-chk( is_wp_error( $result ) && 'virgol_woocommerce_required' === $result->get_error_code(), 'quick view answers "WooCommerce required" instead of empty data' );
+
+if ( class_exists( 'WooCommerce' ) && defined( 'WC_VERSION' ) ) {
+    // Real store present: an unknown id must be a 404, never fabricated data.
+    chk( is_wp_error( $result ) && 'virgol_product_not_found' === $result->get_error_code(), 'quick view returns 404 for an unknown id (real WooCommerce)' );
+
+    $seed = (array) get_option( 'virgol_seed', array() );
+    if ( ! empty( $seed['tee'] ) ) {
+        $live = new \WP_REST_Request( 'GET', '/virgol/v1/quick-view/' . (int) $seed['tee'] );
+        $live->set_param( 'id', (int) $seed['tee'] );
+        $payload = $qv->handle( $live );
+        $data    = is_object( $payload ) && method_exists( $payload, 'get_data' ) ? (array) $payload->get_data() : (array) $payload;
+        chk( (int) ( $data['id'] ?? 0 ) === (int) $seed['tee'], 'quick view serves the seeded product (real WooCommerce)' );
+        chk( false !== strpos( (string) ( $data['price'] ?? '' ), 'span' ), 'quick view price is WooCommerce price HTML' );
+        chk( $data['in_stock'] === true, 'quick view stock comes from WooCommerce' );
+    }
+} else {
+    chk( is_wp_error( $result ) && 'virgol_woocommerce_required' === $result->get_error_code(), 'quick view answers "WooCommerce required" instead of empty data (no store)' );
+}
 
 // The endpoint must actually be routed for the front-end button to work.
 do_action( 'rest_api_init' );

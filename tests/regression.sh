@@ -289,10 +289,64 @@ echo "[15] demo library"
 php_run scripts/demo_reset.php >/dev/null
 demo="$(php_run scripts/demo_library.php)"
 if echo "$demo" | grep -q "RESULT: ALL PASSED"; then
-	ok "manifest validation, design/header/footer/menu/pages import, WC skip, re-import stability"
+	ok "manifest validation, design/header/footer/menu/pages import, product content, re-import stability"
 else
 	bad "demo library failed"
 	echo "$demo" | grep -E "FAIL" | sed 's/^/        /'
+fi
+
+# 16. Real WooCommerce integration (only when a real WooCommerce is present).
+#     Nothing here is mocked: the suite runs against the plugin itself.
+echo "[16] real WooCommerce integration"
+wc_state="$(php_run scripts/wc_state.php)"
+if echo "$wc_state" | grep -q "WC_STATE=active"; then
+	seed="$(php_run scripts/wc_seed.php)"
+	if echo "$seed" | grep -q "WC_SEED=done"; then
+		ok "catalogue fixtures ready ($(echo "$wc_state" | awk -F= '/WC_VERSION/{print $2}'))"
+	else
+		bad "WooCommerce fixtures could not be created"
+		echo "$seed" | sed 's/^/        /'
+	fi
+	wc_suite="$(php_run scripts/wc_integration.php)"
+	if echo "$wc_suite" | grep -q "RESULT: ALL PASSED"; then
+		ok "adapters verified against real WooCommerce (product/query/variation/cart/customer)"
+	else
+		bad "WooCommerce integration suite failed"
+		echo "$wc_suite" | grep -E "FAIL" | sed 's/^/        /'
+	fi
+	wc_present=1
+else
+	skip "real WooCommerce not installed in the test tree — integration suite not run (this is a SKIP, not a pass)"
+	wc_present=0
+fi
+
+# 17. Graceful absence and coexistence: with WooCommerce installed but inactive the
+#     theme must stay stable and must never invent product data; re-activating it
+#     while the theme is active must not fatal on redeclared WooCommerce functions.
+echo "[17] graceful absence and activation coexistence"
+if [[ "${wc_present:-0}" -eq 1 ]]; then
+	off="$(php_run scripts/wc_off.php)"
+	if echo "$off" | grep -q "deactivated: yes"; then
+		absent="$(php_run scripts/wc_absent.php)"
+		if echo "$absent" | grep -q "RESULT: ALL PASSED"; then
+			ok "theme stable and honest with WooCommerce inactive"
+		else
+			bad "graceful-absence suite failed"
+			echo "$absent" | grep -E "FAIL" | sed 's/^/        /'
+		fi
+	else
+		bad "could not deactivate WooCommerce for the absence test"
+	fi
+	# Reactivation must succeed and must not collide with the theme's shims.
+	on="$(php_run scripts/wc_on.php)"
+	if echo "$on" | grep -q "activated: yes"; then
+		ok "WooCommerce re-activated while the theme was active (no redeclare fatal)"
+	else
+		bad "WooCommerce reactivation failed while the theme was active"
+		echo "$on" | sed 's/^/        /'
+	fi
+else
+	skip "WooCommerce not installed — absence path is the default state, activation coexistence untested"
 fi
 
 echo

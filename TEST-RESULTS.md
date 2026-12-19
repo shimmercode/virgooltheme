@@ -59,9 +59,9 @@ Gate: `bash tests/regression.sh` (copies `tests/probes/*.php` into the harness a
 | 6 | Design system effect | changing `design.color_primary` changes the emitted `--vgl-*` block and the rendered document; probe value removed afterwards |
 | 7 | Module gating | `[wallet]` → wallet only; `[]` → no module routes; option absent → 37 VIRGOL routes |
 
-**Still not tested (no capability in this environment):** WooCommerce-present
-behaviour, browser rendering, editor-side previews, responsive breakpoints, RTL
-visual comparison. See the "not tested" table above.
+**Superseded by the milestone-16 run below**, which has a real WooCommerce 11.4.1 in
+the test tree. Still not tested in any environment: browser rendering, editor-side
+previews, responsive breakpoints, RTL visual comparison (see the "not tested" table).
 | 8 | Header settings effect | `GET /` shows the probe announcement text, `virgol-chrome--sticky`, no search form with search disabled, no announcement bar when disabled, `<footer class="vgl-footer">` present |
 | 9 | Core ownership | theme-only, coexistence (no duplicate routes/cron, options identical), resolution action, theme update, clean install |
 | 10 | Header Builder | admin screen + subscriber refusal, POST sanitisation (unknown component/condition dropped, invalid colour rejected, clamping), front-page layout render (`data-header`, `--vgl-hb-bg`, mobile mode, no search), built-in fallback |
@@ -70,3 +70,22 @@ visual comparison. See the "not tested" table above.
 | 13 | Mega menu | 19 assertions: field sanitisation, panel markup, `data-cols`, ARIA attributes, depth-3 nesting, icons/badges, no fabricated featured/banner slots, no `javascript:` URLs |
 | 14 | Token coverage ratchet | per-file raw-literal baseline held, token references not reduced, components consume their tokens, every referenced token has a fallback (15 missing definitions found and added) |
 | 15 | Demo library | manifest validation (invalid colour/missing menu rejected), import of design + header + footer + menu + pages, WooCommerce content reported as skipped, re-import creates no duplicates |
+
+## Gate after Milestone 16 (P1 WooCommerce foundation) — 24 checks, 0 failed
+
+Same suite as milestone 15, now executed **with a real WooCommerce 11.4.1 active in the
+test tree**, plus two new steps.
+
+| # | Check | Evidence |
+|---|-------|----------|
+| 12 | Product card engine | unit contract with a stub product (elements, `-20%` chip, flags, layouts, compare gate, empty stability) **plus** live Quick View: unknown id → 404, seeded product → real name/price HTML/stock from WooCommerce |
+| 15 | Demo library | as before, **plus** with WooCommerce present: 10 demo products created through the CRUD API, tagged `_virgol_demo`, re-import duplicates none |
+| 16 | Real WooCommerce integration | 66 assertions against the plugin: `WooStatus` (11.4.1, USD, cart, HPOS), `ProductAdapter` (49.99→34.99, 30 %, 4.5/2 reviews, stock 12, category, out-of-stock, 4 variations, missing id → empty), `QueryAdapter` (category total 4, price ascending, on-sale set, 30–40 range, `pa_color` facet, search, stock, id return, related, on-sale count), `VariationAdapter` (4 variations, 1 sold out, swatch colours `#1e3a8a`/`#b91c1c`), `CartAdapter` (add 2 → 2, subtotal 69.98, update → 104.97, remove, variable-without-variation rejected, real variation accepted), `CustomerAdapter` (guest/unknown → empty), template wrappers |
+| 17 | Graceful absence + coexistence | with WooCommerce installed but inactive: no fabricated data in any adapter, cart refuses (`woocommerce_unavailable`), no store hooks hooked, informational admin notice, theme boots — 33 assertions; then **re-activation while the theme is active** succeeds with no redeclaration fatal |
+
+**Environment for step 16–17.** WooCommerce 11.4.1 from the GitHub source tag
+(`codeload.github.com`, 46.6 MB zip) with a generated `vendor/autoload_packages.php`
+(1659 classes), a minimal `vendor/wc-test-shims.php`, `vendor/block-scanner-shim.php` and
+a placeholder `packages/action-scheduler/action-scheduler.php`. 23 `wc_*` tables exist and
+were exercised. This is the real plugin, not a stub — but it is still one version on one
+SQLite-backed install, so no claim is made beyond the paths listed above.

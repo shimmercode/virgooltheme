@@ -149,9 +149,41 @@ require_once VIRGOL_CHILD_DIR . 'inc/Helpers.php';
 
 /**
  * WooCommerce shims: a theme must not fatal when WooCommerce is inactive.
- * Guarded with function_exists, so WooCommerce's own API wins when present.
+ *
+ * These are the *last* resort, never the first. Defining `wc_get_product()` or
+ * `wc_get_template_part()` before WooCommerce loads makes WooCommerce itself fatal
+ * with "cannot redeclare", so the shims are deferred to `after_setup_theme:0` —
+ * after every plugin has loaded — and skipped outright when WooCommerce is present.
+ * `function_exists` guards inside the file then make the load a no-op.
  */
-require_once VIRGOL_CHILD_DIR . 'inc/Compat/WooStubs.php';
+if ( ! function_exists( 'virgol_load_woo_shims' ) ) {
+        /**
+         * Loads the WooCommerce compatibility shims only on a store-less site.
+         */
+        function virgol_load_woo_shims(): void {
+                if ( class_exists( 'WooCommerce' ) || defined( 'WC_VERSION' ) ) {
+                        return;
+                }
+
+                $installed = defined( 'WP_PLUGIN_DIR' ) && file_exists( WP_PLUGIN_DIR . '/woocommerce/woocommerce.php' );
+
+                /*
+                 * WooCommerce is on disk but inactive, and this request is one where
+                 * it can still be switched on (wp-admin, WP-CLI, plugin activation
+                 * from an admin screen). Activation `include`s woocommerce.php in the
+                 * same request, after the theme loaded, so any WooCommerce function
+                 * defined here would collide and fatal the activation. Skip the shims
+                 * in those requests; the theme's store code is guarded by
+                 * `WooStatus` and simply does nothing.
+                 */
+                if ( $installed && ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) ) {
+                        return;
+                }
+
+                require_once VIRGOL_CHILD_DIR . 'inc/Compat/WooStubs.php';
+        }
+}
+add_action( 'after_setup_theme', 'virgol_load_woo_shims', 0 );
 
 /* ---------------------------------------------------------------------------
  * Global kernel accessor (public API of the unified theme).
@@ -229,18 +261,21 @@ add_action(
                 // 5) Storefront services (chrome, shop engine, search, digits…).
                 VIRGOL_Child\Kernel::boot();
 
-                // 6) Elementor integration — only when Elementor actually runs.
+                // 6) Store integration lifecycle (WooCommerce, when present).
+                VIRGOL\Core\Commerce\Integration::boot();
+
+                // 7) Elementor integration — only when Elementor actually runs.
                 if ( did_action( 'elementor/loaded' ) || class_exists( '\Elementor\Plugin' ) ) {
                         VIRGOL\Elementor\Kernel::instance();
                 }
 
-                // 7) Boot every registered capability module (old plugins_loaded@20).
+                // 8) Boot every registered capability module (old plugins_loaded@20).
                 $core->boot_modules();
 
-                // 8) Run pending database migrations (old plugins_loaded@25).
+                // 9) Run pending database migrations (old plugins_loaded@25).
                 $core->maybe_migrate();
 
-                // 9) Theme setup (supports, menus, sizes, Woo declaration).
+                // 10) Theme setup (supports, menus, sizes, Woo declaration).
                 VIRGOL_Child\Theme\Setup::init();
 
                 /**

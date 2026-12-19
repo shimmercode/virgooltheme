@@ -58,13 +58,36 @@ $locations = (array) get_theme_mod( 'nav_menu_locations', array() );
 chk( isset( $locations['virgol-primary'] ) && (int) $locations['virgol-primary'] === (int) $menu->term_id, 'menu assigned to the primary location' );
 
 chk( null !== get_page_by_path( 'about' ), 'page about created' );
-chk( in_array( 'products (WooCommerce is not active)', (array) $report['skipped'], true ), 'product content reported as skipped without WooCommerce (not faked)' );
+if ( class_exists( 'WooCommerce' ) && defined( 'WC_VERSION' ) ) {
+    $created_products = 0;
+    $skipped_line     = '';
+    foreach ( (array) $report['applied'] as $entry ) {
+        if ( 0 === strpos( (string) $entry, 'products:' ) ) { $created_products = (int) substr( (string) $entry, 9 ); }
+    }
+    foreach ( (array) $report['skipped'] as $entry ) {
+        if ( 0 === strpos( (string) $entry, 'products' ) ) { $skipped_line = (string) $entry; }
+    }
+    chk( $created_products > 0 && '' === $skipped_line, 'demo products created through real WooCommerce (' . $created_products . ')' );
+
+    $demo_products = get_posts( array( 'post_type' => 'product', 'numberposts' => -1, 'fields' => 'ids', 'post_status' => 'any', 'meta_key' => '_virgol_demo' ) );
+    chk( count( $demo_products ) >= $created_products, 'demo products are tagged for clean removal (' . count( $demo_products ) . ')' );
+
+    $GLOBALS['vgl_demo_products_before'] = count( $demo_products );
+} else {
+    chk( in_array( 'products (WooCommerce is not active)', (array) $report['skipped'], true ), 'product content reported as skipped without WooCommerce (not faked)' );
+}
 
 $done = DemoLibrary::completed();
 chk( isset( $done['virgol-classic'] ), 'import recorded as completed' );
 
 // Idempotency: a second import must not duplicate anything.
 $report2 = DemoLibrary::import( 'virgol-classic' );
+
+if ( isset( $GLOBALS['vgl_demo_products_before'] ) ) {
+    $after = get_posts( array( 'post_type' => 'product', 'numberposts' => -1, 'fields' => 'ids', 'post_status' => 'any', 'meta_key' => '_virgol_demo' ) );
+    chk( count( $after ) === (int) $GLOBALS['vgl_demo_products_before'], 're-import does not duplicate demo products (' . (int) $GLOBALS['vgl_demo_products_before'] . ' -> ' . count( $after ) . ')' );
+}
+
 $menus = wp_get_nav_menus();
 $matches = 0;
 foreach ( $menus as $m ) { if ( DemoLibrary::MENU_NAME === $m->name ) { $matches++; } }

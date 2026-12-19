@@ -12,6 +12,10 @@
  * active its own implementations win untouched — these definitions exist only
  * on a WooCommerce-less site, and they return neutral values.
  *
+ * The file itself is loaded from `after_setup_theme:0` (see functions.php) and
+ * never earlier: WooCommerce declares its global API at plugin load, and a shim
+ * defined before that would make WooCommerce fatal on redeclaration.
+ *
  * @package VIRGOL
  */
 

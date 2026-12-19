@@ -1,10 +1,10 @@
 # CURRENT STATUS
 
-Updated: 2026-12-19 · Branch `arena/72f399f0-virgooltheme` · HEAD `6de1ded`
+Updated: 2026-12-19 · Branch `arena/72f399f0-virgooltheme` · HEAD `8fca723` (milestone 16)
 
 ## One-line state
 
-VIRGOL is now an **independent theme** (`virgol/`, VIRGOL 2.0.0 codebase) that activates and renders on WordPress 7.2 / PHP 8.3 with zero fatals, 19 registered modules and 4 Elementor widgets. It is not yet a finished product: no WooCommerce verification, no WoodMart capability porting, no demo library, no browser screenshots.
+VIRGOL is an **independent theme** (`virgol/`, VIRGOL 2.0.0 codebase) on WordPress 7.2 / PHP 8.3: 19 modules, 4 Elementor widgets, 20-step regression gate plus a **real WooCommerce 11.4.1** integration suite (`tests/regression.sh` → 24 checks, 0 failed). Store code now runs through a single adapter layer (`app/Commerce/`) that is verified against the real plugin and proven stable when the plugin is missing. Still missing: the store *front end* rebuilt on those adapters (card/shop/product/cart), Elementor commerce widgets, the 14 remaining demos, browser and RTL verification.
 
 ## Phase scoreboard (strict statuses: Audited · Designed · Implemented · Integrated · Runtime Tested · Browser Verified · Accepted)
 
@@ -25,11 +25,22 @@ VIRGOL is now an **independent theme** (`virgol/`, VIRGOL 2.0.0 codebase) that a
 | 13 | Settings engine | Exists in source (`SettingsStore`, `SettingsSchema`); admin screens not browser-verified |
 | 14 | Design system | Exists in source; tokens emitted on frontend; not Browser Verified |
 | 15–17 | Header/footer/mega menu builders | Present in source (`builder/`), not yet exercised |
-| 18–24 | Product/shop/search/brands | Present in source (`inc/Shop/`, `templates/woocommerce/`), **cannot be verified without WooCommerce** |
+| 18–24 | Product/shop/search/brands | **Partially Runtime Tested against real WooCommerce 11.4.1.** Foundation layer verified end-to-end (`app/Commerce/`: product, query, variation, cart, customer, lifecycle — 66 assertions). The existing front-end (`inc/Shop/`, card renderer, archive) is still the pre-verification implementation; rebuilding it on the adapters is the current workstream (P2–P6) |
 | 25–31 | Commerce modules (wallet, OTP, CRM, shipping, campaigns, intelligence, reporting) | Registered, not functionally verified |
 | 32–33 | Elementor widgets & Theme Builder | 4/4 now have Content + Style controls; 2/4 have per-device layout consumed by render; Theme Builder integration not started |
 | 34–37 | Demos, admin centre, localisation, motion | Not started |
 | 38–40 | Performance/security, full QA, release | Not started |
+
+## Store integration (milestone 16)
+
+| Item | State |
+|---|---|
+| WooCommerce in the test tree | 11.4.1, active, 23 `wc_*` tables, `WC()->cart` available |
+| Adapter layer | `WooStatus`, `ProductAdapter`, `QueryAdapter`, `VariationAdapter`, `CartAdapter`, `CustomerAdapter`, `Integration` |
+| Verified with the real plugin | prices/discounts, ratings from real reviews, stock, categories, variable products and swatches, category/price/attribute/search/on-sale queries, cart add/update/remove with WooCommerce totals, HPOS-safe order reads, template wrappers |
+| Missing plugin | every adapter returns empty or refuses; no fabricated product/price/total; admin notice is informational only |
+| Plugin activation while the theme is active | succeeds — the theme's shims no longer pre-empt WooCommerce's global functions |
+| Not yet done | store *front end* on the adapters (card, archive, filters, product page, cart/drawer, fragments), Elementor commerce widgets, demo content for 14 identities |
 
 ## Verified evidence (runtime, not static)
 
@@ -45,7 +56,7 @@ VIRGOL is now an **independent theme** (`virgol/`, VIRGOL 2.0.0 codebase) that a
 | Plugin/theme coexistence | clean, plugin inert |
 | Installable package rebuilt from `virgol/` | `dist/virgol-theme.zip`, 271 files, 1.6 MB, SHA256 `559a7a5cfba6bb220a76fd638b5d92317cac665eba46d50bd89af004fd9d31b7` |
 | Package installs from a clean extraction | fresh theme dir, home 45,577 B, 0 errors |
-| Regression gate `tests/regression.sh` | **8/8 PASS** (PHP syntax 137 files, independence, identity, 19 modules, 4 widgets, rendering, no notices, no fatals) |
+| Regression gate `tests/regression.sh` | **24/24 PASS** (PHP syntax, identity, modules, rendering, settings, admin, design effect, module gating, header/footer settings, core guard, header builder, footer builder, card engine, mega menu, token ratchet, demo library, real WooCommerce integration, graceful absence + activation coexistence) |
 | WooCommerce-less safety | 101 unqualified WC calls shimmed across 28 files; shadowing test proves shims defer to WooCommerce |
 | Elementor widgets | control surfaces 7→21, 3→10, 2→5, 1→4 (ProductsGrid, CategoryTiles, MotionSlider, BuilderTemplate); all verified registered |
 
