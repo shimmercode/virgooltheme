@@ -1023,3 +1023,95 @@
         background: var(--vgl-color-surface);
         box-shadow: var(--vgl-shadow-sm);
 }
+
+/* ---------------------------------------------------------------------------
+ * Header Builder layouts (HeaderLayouts + HeaderRenderer).
+ * Values arrive as scoped custom properties; fallbacks keep Core absent safe.
+ * ------------------------------------------------------------------------- */
+.vgl-hb {
+        background: var(--vgl-hb-bg, var(--vgl-color-surface));
+        color: var(--vgl-hb-color, var(--vgl-color-text));
+        border-block-end: var(--vgl-hb-border-width, 1px) solid var(--vgl-hb-border-color, var(--vgl-color-border));
+        border-radius: var(--vgl-hb-radius, 0);
+        box-shadow: var(--vgl-hb-shadow, none);
+}
+
+.vgl-hb__row {
+        min-height: var(--vgl-hb-height, 72px);
+        display: flex;
+        align-items: center;
+}
+
+.vgl-hb__row--main {
+        min-height: var(--vgl-hb-height, 72px);
+}
+
+.vgl-hb__row--top,
+.vgl-hb__row--bottom {
+        min-height: 0;
+}
+
+.vgl-hb__inner {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        inline-size: 100%;
+        flex-wrap: wrap;
+}
+
+.vgl-hb__align--start .vgl-hb__inner   { justify-content: flex-start; }
+.vgl-hb__align--center .vgl-hb__inner  { justify-content: center; }
+.vgl-hb__align--end .vgl-hb__inner     { justify-content: flex-end; }
+.vgl-hb__align--between .vgl-hb__inner { justify-content: space-between; }
+
+.vgl-hb__item {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+}
+
+.vgl-hb__item--search {
+        flex: 1 1 240px;
+}
+
+.vgl-hb__item--nav {
+        flex: 1 1 100%;
+}
+
+/* The nav row inside a builder layout must not add its own background/padding. */
+.vgl-hb__item--nav .vgl-header--nav {
+        inline-size: 100%;
+        background: transparent;
+        padding: 0;
+}
+
+.vgl-hb--transparent {
+        position: absolute;
+        inset-inline: 0;
+        top: 0;
+        z-index: 70;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+}
+
+/* Sticky behaviour is inherited from .virgol-chrome--sticky; keep the builder
+   header aligned with it. */
+.virgol-chrome--sticky .vgl-hb__row--main {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        background: var(--vgl-hb-bg, var(--vgl-color-surface));
+}
+
+/* Per-device visibility (layout level). */
+@media (max-width: 1024px) {
+        .vgl-hb--hide-tablet { display: none !important; }
+}
+
+@media (max-width: 640px) {
+        .vgl-hb--hide-mobile { display: none !important; }
+}
+
+.vgl-hb--mobile-inline .vgl-burger { display: none; }
+.vgl-hb--mobile-drawer .vgl-nav--inline { display: none; }

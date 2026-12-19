@@ -144,6 +144,21 @@ final class Chrome {
          * ------------------------------------------------------------------
          */
         public static function header(): void {
+                /*
+                 * Header Builder layouts take precedence when one matches the current
+                 * request. With no layouts stored, no condition matched, or Core
+                 * absent, the built-in header below is the guaranteed fallback.
+                 */
+                if ( class_exists( '\\VIRGOL\\Core\\Chrome\\HeaderLayouts' ) && class_exists( '\\VIRGOL_Child\\Render\\HeaderRenderer' ) ) {
+                        $layout = \VIRGOL\Core\Chrome\HeaderLayouts::for_request();
+
+                        if ( is_array( $layout ) ) {
+                                \VIRGOL_Child\Render\HeaderRenderer::render( $layout );
+
+                                return;
+                        }
+                }
+
                 $classes = 'virgol-chrome';
 
                 if ( self::flag( 'header.sticky', true ) ) {
@@ -162,7 +177,7 @@ final class Chrome {
         /**
          * Announcement bar.
          */
-        private static function announcement_bar(): void {
+        public static function announcement_bar(): void {
                 if ( ! self::flag( 'header.show_announcement', true ) ) {
                         return;
                 }
@@ -186,51 +201,108 @@ final class Chrome {
                 ?>
                 <div class="vgl-header vgl-header--main">
                         <div class="vgl-container vgl-header__row">
-                                <button class="vgl-burger" type="button" aria-label="<?php esc_attr_e( 'منوی موبایل', 'virgol-child' ); ?>" data-virgol-drawer="open">
-                                        <span></span><span></span><span></span>
-                                </button>
-
-                                <?php self::logo(); ?>
-
+                                <?php self::component_burger(); ?>
+                                <?php self::component_logo(); ?>
                                 <?php if ( self::flag( 'header.show_search', true ) ) : ?>
-                                <div class="vgl-search" role="search">
-                                        <form role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>" data-virgol-search>
-                                                <input type="search" name="s" placeholder="<?php esc_attr_e( 'جستجوی محصولات، دسته‌ها و برندها…', 'virgol-child' ); ?>" aria-label="<?php esc_attr_e( 'جستجو', 'virgol-child' ); ?>" autocomplete="off" />
-                                                <input type="hidden" name="post_type" value="product" />
-                                                <button type="submit" aria-label="<?php esc_attr_e( 'جستجو', 'virgol-child' ); ?>">
-                                                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M21 21l-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z"/></svg>
-                                                </button>
-                                        </form>
-                                </div>
+                                <?php self::component_search(); ?>
                                 <?php endif; ?>
-
                                 <div class="vgl-actions">
-                                        <a class="vgl-action" href="<?php echo esc_url( self::account_url() ); ?>" title="<?php esc_attr_e( 'حساب کاربری', 'virgol-child' ); ?>">
-                                                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 9a8 8 0 0 1 16 0"/></svg>
-                                                <span class="vgl-action__label"><?php esc_html_e( 'ورود / ثبت‌نام', 'virgol-child' ); ?></span>
-                                        </a>
-
-                                        <?php $wishlist_url = self::wishlist_url(); ?>
-                                        <a class="vgl-action vgl-action--wishlist" href="<?php echo esc_url( $wishlist_url ); ?>" title="<?php esc_attr_e( 'علاقه‌مندی‌ها', 'virgol-child' ); ?>">
-                                                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 20.5C7 16.5 3 13.3 3 9.5 3 6.5 5.4 4.5 8 4.5c1.6 0 3 .8 4 2 1-1.2 2.4-2 4-2 2.6 0 5 2 5 5 0 3.8-4 7-9 11Z"/></svg>
-                                                <span class="vgl-action__label"><?php esc_html_e( 'علاقه‌مندی', 'virgol-child' ); ?></span>
-                                        </a>
-
-                                        <a class="vgl-action vgl-action--cart" href="<?php echo esc_url( self::cart_url() ); ?>" title="<?php esc_attr_e( 'سبد خرید', 'virgol-child' ); ?>">
-                                                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l1.5 12.5a1 1 0 0 1-1 1.1H5.5a1 1 0 0 1-1-1.1L6 7Zm2 0a4 4 0 1 1 8 0"/></svg>
-                                                <span class="vgl-cart-badge-wrap"><?php echo self::cart_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in method. ?></span>
-                                                <span class="vgl-cart-total"><?php echo wp_kses_post( self::cart_total() ); // Woo-generated price HTML, sanitized. ?></span>
-                                        </a>
+                                        <?php self::component_account(); ?>
+                                        <?php self::component_wishlist(); ?>
+                                        <?php self::component_cart(); ?>
                                 </div>
                         </div>
                 </div>
                 <?php
         }
 
+        /*
+         * ------------------------------------------------------------------
+         * HEADER COMPONENTS
+         *
+         * One implementation per component, shared by the legacy header and the
+         * Header Builder renderer, so a builder layout and the default header can
+         * never drift apart.
+         * ------------------------------------------------------------------
+         */
+
+        /**
+         * Mobile drawer trigger.
+         */
+        public static function component_burger(): void {
+                ?>
+                <button class="vgl-burger" type="button" aria-label="<?php esc_attr_e( 'منوی موبایل', 'virgol-child' ); ?>" data-virgol-drawer="open">
+                        <span></span><span></span><span></span>
+                </button>
+                <?php
+        }
+
+        /**
+         * Logo component.
+         */
+        public static function component_logo(): void {
+                self::logo();
+        }
+
+        /**
+         * Search component (wrapper + form).
+         */
+        public static function component_search(): void {
+                ?>
+                <div class="vgl-search" role="search">
+                        <form role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>" data-virgol-search>
+                                <input type="search" name="s" placeholder="<?php esc_attr_e( 'جستجوی محصولات، دسته‌ها و برندها…', 'virgol-child' ); ?>" aria-label="<?php esc_attr_e( 'جستجو', 'virgol-child' ); ?>" autocomplete="off" />
+                                <input type="hidden" name="post_type" value="product" />
+                                <button type="submit" aria-label="<?php esc_attr_e( 'جستجو', 'virgol-child' ); ?>">
+                                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M21 21l-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z"/></svg>
+                                </button>
+                        </form>
+                </div>
+                <?php
+        }
+
+        /**
+         * Account link component.
+         */
+        public static function component_account(): void {
+                ?>
+                <a class="vgl-action" href="<?php echo esc_url( self::account_url() ); ?>" title="<?php esc_attr_e( 'حساب کاربری', 'virgol-child' ); ?>">
+                        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 9a8 8 0 0 1 16 0"/></svg>
+                        <span class="vgl-action__label"><?php esc_html_e( 'ورود / ثبت‌نام', 'virgol-child' ); ?></span>
+                </a>
+                <?php
+        }
+
+        /**
+         * Wishlist link component.
+         */
+        public static function component_wishlist(): void {
+                $wishlist_url = self::wishlist_url();
+                ?>
+                <a class="vgl-action vgl-action--wishlist" href="<?php echo esc_url( $wishlist_url ); ?>" title="<?php esc_attr_e( 'علاقه‌مندی‌ها', 'virgol-child' ); ?>">
+                        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 20.5C7 16.5 3 13.3 3 9.5 3 6.5 5.4 4.5 8 4.5c1.6 0 3 .8 4 2 1-1.2 2.4-2 4-2 2.6 0 5 2 5 5 0 3.8-4 7-9 11Z"/></svg>
+                        <span class="vgl-action__label"><?php esc_html_e( 'علاقه‌مندی', 'virgol-child' ); ?></span>
+                </a>
+                <?php
+        }
+
+        /**
+         * Cart link component (badge + total).
+         */
+        public static function component_cart(): void {
+                ?>
+                <a class="vgl-action vgl-action--cart" href="<?php echo esc_url( self::cart_url() ); ?>" title="<?php esc_attr_e( 'سبد خرید', 'virgol-child' ); ?>">
+                        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l1.5 12.5a1 1 0 0 1-1 1.1H5.5a1 1 0 0 1-1-1.1L6 7Zm2 0a4 4 0 1 1 8 0"/></svg>
+                        <span class="vgl-cart-badge-wrap"><?php echo self::cart_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in method. ?></span>
+                        <span class="vgl-cart-total"><?php echo wp_kses_post( self::cart_total() ); // Woo-generated price HTML, sanitized. ?></span>
+                </a>
+                <?php
+        }
+
         /**
          * NAV bar with mega menu (desktop).
          */
-        private static function header_nav(): void {
+        public static function header_nav(): void {
                 ?>
                 <div class="vgl-header vgl-header--nav">
                         <div class="vgl-container vgl-header__navrow">
@@ -324,7 +396,7 @@ final class Chrome {
         /**
          * Mobile off-canvas drawer.
          */
-        private static function mobile_drawer(): void {
+        public static function mobile_drawer(): void {
                 ?>
                 <div class="vgl-drawer" data-virgol-drawer-panel hidden>
                         <div class="vgl-drawer__backdrop" data-virgol-drawer="close"></div>
@@ -375,7 +447,7 @@ final class Chrome {
          *
          * @param bool $compact Compact variant for drawer.
          */
-        private static function logo( bool $compact = false ): void {
+        public static function logo( bool $compact = false ): void {
                 ?>
                 <a class="vgl-logo<?php echo $compact ? ' vgl-logo--compact' : ''; ?>" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="VIRGOL">
                         <svg class="vgl-logo__mark" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">

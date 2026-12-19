@@ -178,6 +178,33 @@ else
 	ok "theme-only, coexistence, migration and clean install"
 fi
 
+# 10. Header Builder: admin screen, save pipeline, frontend selection, fallback.
+echo "[10] header builder"
+php_run scripts/hb_setup.php >/dev/null
+hb_admin="$(php_run scripts/hb_admin_render.php)"
+hb_sub="$(php_run scripts/hb_subscriber.php)"
+php_run scripts/hb_save_post.php >/dev/null
+hb_verify="$(php_run scripts/hb_verify.php)"
+
+hb_ok=1
+echo "$hb_admin" | grep -q "RESULT: ALL PASSED" || { bad "header admin screen failed"; hb_ok=0; }
+echo "$hb_sub" | grep -qi "not allowed" || { bad "subscriber could open the header screen"; hb_ok=0; }
+echo "$hb_verify" | grep -q "RESULT: ALL PASSED" || { bad "header save pipeline failed"; hb_ok=0; }
+
+render_run "/" >/dev/null
+home_html="$WP/render/home.html"
+grep -q 'data-header="admin-made"' "$home_html" || { bad "saved layout not rendered on the front page"; hb_ok=0; }
+grep -q -- '--vgl-hb-bg:#abcdef' "$home_html" || { bad "layout background not applied"; hb_ok=0; }
+grep -q 'vgl-hb--mobile-inline' "$home_html" || { bad "layout mobile behaviour not applied"; hb_ok=0; }
+grep -q 'data-virgol-search' "$home_html" && { bad "search rendered although the layout excludes it"; hb_ok=0; }
+
+php_run scripts/hb_reset.php >/dev/null
+render_run "/" >/dev/null
+grep -q 'data-header=' "$home_html" && { bad "layout still active after reset"; hb_ok=0; }
+grep -q 'class="virgol-chrome' "$home_html" || { bad "built-in header fallback missing"; hb_ok=0; }
+
+[[ $hb_ok -eq 1 ]] && ok "admin screen, save, condition/priority selection, styling, fallback"
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1
