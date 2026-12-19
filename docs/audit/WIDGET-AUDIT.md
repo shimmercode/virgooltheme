@@ -20,9 +20,9 @@ Control counts come from `get_controls()` plus `Controls_Manager::get_control_fr
 | Widget | Sections | Controls (before) | Style controls | Per-device layout | Status |
 |---|---:|---:|---:|---|---|
 | ProductsGrid | 2 → **5** | 7 → **21** | 0 → **10** | 0 → **3** (desktop/tablet/mobile) | **Implemented, registration verified**; render path unproven |
-| CategoryTiles | 1 | 3 | 0 | 0 | Registered only — **not complete** |
-| MotionSlider | 1 | 2 | 0 | 0 | Registered only — **not complete** |
-| BuilderTemplate | 1 | 1 | 0 | 0 | Registered only — **not complete** |
+| CategoryTiles | 1 → **3** | 3 → **10** | 0 → **6** | 0 → **2** | **Implemented** — tile bg/name size+colour/radius, tablet+mobile columns wired into render |
+| MotionSlider | 1 → **2** | 2 → **5** | 0 → **3** | 0 | **Implemented** — frame radius, shadow preset, max-width |
+| BuilderTemplate | 1 → **2** | 1 → **4** | 0 → **3** | 0 | **Implemented** — wrapper background, padding, radius |
 
 ### ProductsGrid: what was added
 
@@ -43,7 +43,10 @@ Both were found by measurement, not assumption, and both are recorded here so a 
 
 ## 4. Honest status of the widget ecosystem
 
-- 1 of 4 widgets has a control surface approaching a commercial widget.
+- 4 of 4 widgets now expose Content + Style controls (10/10, 21/21, 5/5 and 4/4 verified in the controls stack or `get_controls()`).
+- 2 of 4 (ProductsGrid, CategoryTiles) have per-device column controls that are consumed by the renderer through scoped media queries, not just declared.
+- Shadow presets use `prefix_class` and now have CSS at element level (`virgol-chrome.css`), so widgets without card markup still honour them.
+- The shared grid contract lives in one place (`virgol-chrome.css`); a duplicate copy in `virgol-woo.css` was removed.
 - 0 of 4 have been verified in the Elementor editor.
 - 0 of 4 have browser-verified frontend output (no browser binaries in this environment).
 - RTL/LTR: the widgets output through shared theme markup that is RTL-aware, but no widget-specific RTL test exists yet.

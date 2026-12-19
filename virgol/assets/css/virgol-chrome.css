@@ -984,3 +984,32 @@
 		flex: 0 0 auto;
 	}
 }
+
+/* ---------------------------------------------------------------------------
+ * Elementor shadow presets (`prefix_class` => virgol-shadow-*).
+ * Applies to the element wrapper itself, so widgets that do not render a card
+ * (motion slider, template wrapper) can still use the same preset control.
+ * ------------------------------------------------------------------------ */
+.elementor-element.virgol-shadow-none {
+	box-shadow: none;
+}
+
+.elementor-element.virgol-shadow-soft {
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.elementor-element.virgol-shadow-strong {
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+}
+
+/* Responsive column contract shared by VIRGOL Elementor widgets. */
+.virgol-grid--auto {
+	display: grid;
+	grid-template-columns: repeat(var(--vgl-cols, 4), minmax(0, 1fr));
+	gap: 24px;
+	align-items: stretch;
+}
+
+.virgol-grid--auto > * {
+	min-width: 0;
+}

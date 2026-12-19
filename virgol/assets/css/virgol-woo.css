@@ -1037,23 +1037,6 @@ body.admin-bar .vgl-chrome--sticky {
         }
 }
 
-/* ---------------------------------------------------------------------------
- * Elementor Products Grid widget: responsive column contract.
- * The widget sets --vgl-cols (per breakpoint, via Elementor responsive
- * controls) on the wrapper; this rule is the only consumer of that variable.
- * Fallback 4 matches the control default so the grid is never unstyled when
- * the widget renders outside Elementor's CSS pipeline (e.g. template preview).
- * ------------------------------------------------------------------------ */
-.virgol-products-grid .virgol-grid--auto {
-	display: grid;
-	grid-template-columns: repeat(var(--vgl-cols, 4), minmax(0, 1fr));
-	gap: 24px;
-	align-items: stretch;
-}
-
-.virgol-products-grid .virgol-grid--auto > * {
-	min-width: 0;
-}
 
 /* Products Grid shadow presets (widget `prefix_class` => virgol-shadow-*). */
 .virgol-shadow-none .virgol-card {

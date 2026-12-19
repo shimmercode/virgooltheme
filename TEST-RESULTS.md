@@ -25,7 +25,7 @@ Gate: `bash tests/regression.sh` (copies `tests/probes/*.php` into the harness a
 | WooCommerce-less rendering | render `/`, `/?s=test`, `/nonexistent-xyz` | 45,533 / 44,211 / 43,984 B, 0 errors |
 | Shim shadowing (simulated WC layer via mu-plugin) | `is_shop()` → fixture `true`, `wc_get_product()` → `'WC_SIM_PRODUCT'` | **PASS** — the theme used the fixture's API, proving the guarded shims never override WooCommerce |
 | Render with WC-sim active | render `/` | 45,983 B, 0 errors after the `virgol-woo` fix |
-| Elementor widget control surface | `get_controls()` + `Controls_Manager::get_control_from_stack()` | ProductsGrid: **21/21 controls registered** |
+| Elementor widget control surface | `get_controls()` + `Controls_Manager::get_control_from_stack()` | ProductsGrid **21/21**, CategoryTiles **10/10**, MotionSlider **5/5**, BuilderTemplate **4/4** controls registered |
 | Widget standalone render | instantiate + call `render()` | **THROWS inside Elementor core** (`Controls_Stack::sanitize_settings(): null given`) — probe artifact, no element settings; not a widget defect, and **not** counted as a pass |
 | Installable package | rebuild + extract to fresh theme dir + activate | 271 files, home 45,577 B, 0 errors |
 

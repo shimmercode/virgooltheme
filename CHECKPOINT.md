@@ -64,3 +64,10 @@ Blocked on WooCommerce and the official WoodMart package (`BLOCKERS.md` G-2/G-3)
   - Package install from a clean extraction → renders, 0 errors.
 - Defects found and fixed: fatal `is_shop()` on a WooCommerce-less site; dangling `virgol-woo` style dependency; two Elementor 4.4.3 API failures (`add_responsive_control` corrupts the stack, `add_group_control` does not register) worked around with explicit controls.
 - Known defects: `WC()` call sites (22) unexercised; widgets 2–4 still thin; no functional module tests; no browser verification.
+
+## Milestone 6 — Widget ecosystem parity (Phase 32, first slice)
+
+- Commit: this milestone.
+- Changed: `CategoryTiles.php` (+style, +per-device columns wired into render), `MotionSlider.php` (+frame style), `BuilderTemplate.php` (+wrapper style), `virgol-chrome.css` (shared `--vgl-cols` grid contract + element-level shadow presets), `virgol-woo.css` (duplicate contract removed).
+- Verified: controls registered — ProductsGrid 21/21, CategoryTiles 10/10, MotionSlider 5/5, BuilderTemplate 4/4. Regression gate 8/8.
+- Not verified: editor preview, frontend visual output, RTL widget rendering (no browser).

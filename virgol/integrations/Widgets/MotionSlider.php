@@ -95,6 +95,57 @@ final class MotionSlider extends \Elementor\Widget_Base {
 		);
 
 		$this->end_controls_section();
+		/* --------------------------- Style: frame ------------------------- */
+		$this->start_controls_section(
+			'section_style_frame',
+			array(
+				'label' => __( 'قاب اسلایدر', 'virgol-elementor' ),
+				'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
+			)
+		);
+
+		$this->add_control(
+			'frame_radius',
+			array(
+				'label'     => __( 'گردی گوشه‌ها (px)', 'virgol-elementor' ),
+				'type'      => \Elementor\Controls_Manager::SLIDER,
+				'default'   => array( 'size' => 16 ),
+				'range'     => array( 'px' => array( 'min' => 0, 'max' => 40 ) ),
+				'selectors' => array(
+					'{{WRAPPER}}' => 'border-radius: {{SIZE}}{{UNIT}}; overflow: hidden;',
+				),
+			)
+		);
+
+		$this->add_control(
+			'frame_shadow',
+			array(
+				'label'        => __( 'سایه', 'virgol-elementor' ),
+				'type'         => \Elementor\Controls_Manager::SELECT,
+				'default'      => 'soft',
+				'options'      => array(
+					'none'   => 'بدون سایه',
+					'soft'   => 'نرم',
+					'strong' => 'پررنگ',
+				),
+				'prefix_class' => 'virgol-shadow-',
+			)
+		);
+
+		$this->add_control(
+			'max_width',
+			array(
+				'label'     => __( 'حداکثر عرض (px)', 'virgol-elementor' ),
+				'type'      => \Elementor\Controls_Manager::SLIDER,
+				'range'     => array( 'px' => array( 'min' => 320, 'max' => 1920 ) ),
+				'selectors' => array(
+					'{{WRAPPER}}' => 'max-width: {{SIZE}}{{UNIT}}; margin-inline: auto;',
+				),
+			)
+		);
+
+		$this->end_controls_section();
+
 	}
 
 	/**

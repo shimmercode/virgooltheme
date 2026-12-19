@@ -89,6 +89,108 @@ final class CategoryTiles extends \Elementor\Widget_Base {
 		);
 
 		$this->end_controls_section();
+		/* -------------------------- Style: tiles -------------------------- */
+		$this->start_controls_section(
+			'section_style_tile',
+			array(
+				'label' => __( 'Tile style', 'virgol-elementor' ),
+				'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
+			)
+		);
+
+		$this->add_control(
+			'tile_bg',
+			array(
+				'label'     => __( 'Tile background', 'virgol-elementor' ),
+				'type'      => \Elementor\Controls_Manager::COLOR,
+				'selectors' => array(
+					'{{WRAPPER}} .virgol-cat-tile' => 'background-color: {{VALUE}};',
+				),
+			)
+		);
+
+		$this->add_control(
+			'name_color',
+			array(
+				'label'     => __( 'Category name colour', 'virgol-elementor' ),
+				'type'      => \Elementor\Controls_Manager::COLOR,
+				'selectors' => array(
+					'{{WRAPPER}} .virgol-cat-tile__name' => 'color: {{VALUE}};',
+				),
+			)
+		);
+
+		$this->add_control(
+			'name_font_size',
+			array(
+				'label'     => __( 'Category name size (px)', 'virgol-elementor' ),
+				'type'      => \Elementor\Controls_Manager::SLIDER,
+				'range'     => array( 'px' => array( 'min' => 10, 'max' => 32 ) ),
+				'selectors' => array(
+					'{{WRAPPER}} .virgol-cat-tile__name' => 'font-size: {{SIZE}}{{UNIT}};',
+				),
+			)
+		);
+
+		$this->add_control(
+			'tile_radius',
+			array(
+				'label'     => __( 'Tile radius (px)', 'virgol-elementor' ),
+				'type'      => \Elementor\Controls_Manager::SLIDER,
+				'default'   => array( 'size' => 14 ),
+				'range'     => array( 'px' => array( 'min' => 0, 'max' => 40 ) ),
+				'selectors' => array(
+					'{{WRAPPER}} .virgol-cat-tile' => 'border-radius: {{SIZE}}{{UNIT}}; overflow: hidden;',
+				),
+			)
+		);
+
+		$this->end_controls_section();
+
+		/* ------------------------ Style: responsive ----------------------- */
+		$this->start_controls_section(
+			'section_layout',
+			array(
+				'label' => __( 'Responsive layout', 'virgol-elementor' ),
+				'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
+			)
+		);
+
+		$this->add_control(
+			'columns_tablet',
+			array(
+				'label'   => __( 'Columns (tablet, max 1024px)', 'virgol-elementor' ),
+				'type'    => \Elementor\Controls_Manager::SELECT,
+				'default' => '2',
+				'options' => array( '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴' ),
+			)
+		);
+
+		$this->add_control(
+			'columns_mobile',
+			array(
+				'label'   => __( 'Columns (mobile, max 767px)', 'virgol-elementor' ),
+				'type'    => \Elementor\Controls_Manager::SELECT,
+				'default' => '1',
+				'options' => array( '1' => '۱', '2' => '۲' ),
+			)
+		);
+
+		$this->add_control(
+			'gap',
+			array(
+				'label'     => __( 'Gap (px)', 'virgol-elementor' ),
+				'type'      => \Elementor\Controls_Manager::SLIDER,
+				'default'   => array( 'size' => 16 ),
+				'range'     => array( 'px' => array( 'min' => 0, 'max' => 48 ) ),
+				'selectors' => array(
+					'{{WRAPPER}} .virgol-grid' => 'gap: {{SIZE}}{{UNIT}};',
+				),
+			)
+		);
+
+		$this->end_controls_section();
+
 	}
 
 	/**
@@ -114,9 +216,26 @@ final class CategoryTiles extends \Elementor\Widget_Base {
 			return;
 		}
 
-		$grid = sprintf( 'virgol-grid virgol-grid--%s', in_array( $columns, array( '2', '3', '4', '5' ), true ) ? $columns : '4' );
+		$desktop = in_array( $columns, array( '2', '3', '4', '5' ), true ) ? (int) $columns : 4;
+		$tablet  = max( 1, min( 4, (int) ( $settings['columns_tablet'] ?? 2 ) ) );
+		$mobile  = max( 1, min( 2, (int) ( $settings['columns_mobile'] ?? 1 ) ) );
 
-		echo '<div class="' . esc_attr( $grid ) . '">';
+		$wrapper_id = 'virgol-cats-' . sanitize_html_class( (string) $this->get_id() );
+
+		/*
+		 * Scoped responsive layout. Only clamped integers and an escaped generated id
+		 * reach the stylesheet; the grid itself consumes --vgl-cols (virgol-chrome.css).
+		 */
+		$css = sprintf(
+			'#%1$s .virgol-grid--auto{--vgl-cols:%2$d;}@media(max-width:1024px){#%1$s .virgol-grid--auto{--vgl-cols:%3$d;}}@media(max-width:767px){#%1$s .virgol-grid--auto{--vgl-cols:%4$d;}}',
+			esc_attr( $wrapper_id ),
+			$desktop,
+			$tablet,
+			$mobile
+		);
+
+		echo '<style>' . $css . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput -- integers + escaped id.
+		echo '<div id="' . esc_attr( $wrapper_id ) . '" class="virgol-grid virgol-grid--auto">';
 
 		foreach ( (array) $terms as $term ) {
 			$thumb_id  = (int) get_term_meta( (int) $term->term_id, 'thumbnail_id', true );

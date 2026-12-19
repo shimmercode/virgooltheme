@@ -27,7 +27,7 @@ VIRGOL is now an **independent theme** (`virgol/`, VIRGOL 2.0.0 codebase) that a
 | 15–17 | Header/footer/mega menu builders | Present in source (`builder/`), not yet exercised |
 | 18–24 | Product/shop/search/brands | Present in source (`inc/Shop/`, `templates/woocommerce/`), **cannot be verified without WooCommerce** |
 | 25–31 | Commerce modules (wallet, OTP, CRM, shipping, campaigns, intelligence, reporting) | Registered, not functionally verified |
-| 32–33 | Elementor widgets & Theme Builder | 4 registered; 1 of 4 now has a real control surface (21 controls); 3 still thin |
+| 32–33 | Elementor widgets & Theme Builder | 4/4 now have Content + Style controls; 2/4 have per-device layout consumed by render; Theme Builder integration not started |
 | 34–37 | Demos, admin centre, localisation, motion | Not started |
 | 38–40 | Performance/security, full QA, release | Not started |
 
@@ -47,7 +47,7 @@ VIRGOL is now an **independent theme** (`virgol/`, VIRGOL 2.0.0 codebase) that a
 | Package installs from a clean extraction | fresh theme dir, home 45,577 B, 0 errors |
 | Regression gate `tests/regression.sh` | **8/8 PASS** (PHP syntax 137 files, independence, identity, 19 modules, 4 widgets, rendering, no notices, no fatals) |
 | WooCommerce-less safety | 101 unqualified WC calls shimmed across 28 files; shadowing test proves shims defer to WooCommerce |
-| ProductsGrid widget | control surface 7 → **21** (content + per-device layout + style), 21/21 registered |
+| Elementor widgets | control surfaces 7→21, 3→10, 2→5, 1→4 (ProductsGrid, CategoryTiles, MotionSlider, BuilderTemplate); all verified registered |
 
 ## Known defects
 

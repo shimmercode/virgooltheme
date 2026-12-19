@@ -90,6 +90,53 @@ final class BuilderTemplate extends \Elementor\Widget_Base {
 		);
 
 		$this->end_controls_section();
+		/* -------------------------- Style: wrapper ------------------------ */
+		$this->start_controls_section(
+			'section_style_wrapper',
+			array(
+				'label' => __( 'Wrapper', 'virgol-elementor' ),
+				'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
+			)
+		);
+
+		$this->add_control(
+			'wrapper_bg',
+			array(
+				'label'     => __( 'Background', 'virgol-elementor' ),
+				'type'      => \Elementor\Controls_Manager::COLOR,
+				'selectors' => array(
+					'{{WRAPPER}}' => 'background-color: {{VALUE}};',
+				),
+			)
+		);
+
+		$this->add_control(
+			'wrapper_padding',
+			array(
+				'label'      => __( 'Padding (px)', 'virgol-elementor' ),
+				'type'       => \Elementor\Controls_Manager::SLIDER,
+				'default'    => array( 'size' => 0 ),
+				'range'      => array( 'px' => array( 'min' => 0, 'max' => 80 ) ),
+				'selectors'  => array(
+					'{{WRAPPER}}' => 'padding: {{SIZE}}{{UNIT}};',
+				),
+			)
+		);
+
+		$this->add_control(
+			'wrapper_radius',
+			array(
+				'label'     => __( 'Border radius (px)', 'virgol-elementor' ),
+				'type'      => \Elementor\Controls_Manager::SLIDER,
+				'range'     => array( 'px' => array( 'min' => 0, 'max' => 40 ) ),
+				'selectors' => array(
+					'{{WRAPPER}}' => 'border-radius: {{SIZE}}{{UNIT}}; overflow: hidden;',
+				),
+			)
+		);
+
+		$this->end_controls_section();
+
 	}
 
 	/**
