@@ -46,7 +46,7 @@ Gate: `bash tests/regression.sh` (copies `tests/probes/*.php` into the harness a
 - Every "PASS" above is backed by a PHP runtime observation, not by static inspection.
 - No test was weakened to obtain green results; the two Elementor findings (responsive/group controls) were documented as limitations and the implementation was changed to work around them, not the checks.
 
-## Gate after Milestone 7 — 12 checks, 0 failed
+## Gate after Milestone 8 — 13 checks, 0 failed
 
 | # | Check | Evidence |
 |---|-------|----------|
@@ -62,3 +62,4 @@ Gate: `bash tests/regression.sh` (copies `tests/probes/*.php` into the harness a
 **Still not tested (no capability in this environment):** WooCommerce-present
 behaviour, browser rendering, editor-side previews, responsive breakpoints, RTL
 visual comparison. See the "not tested" table above.
+| 8 | Header settings effect | `GET /` shows the probe announcement text, `virgol-chrome--sticky`, no search form with search disabled, no announcement bar when disabled, `<footer class="vgl-footer">` present |

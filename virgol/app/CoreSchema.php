@@ -133,6 +133,39 @@ final class CoreSchema {
                 }
 
                 // SMS (VGL-048) - added in Core 1.2.0.
+                $schema->add_section( 'header', __( 'Header & Footer', 'virgol-core' ) );
+
+                foreach (
+                        array(
+                                'header.show_announcement' => array(
+                                        'type'        => 'bool',
+                                        'default'     => true,
+                                        'label'       => __( 'Show announcement bar', 'virgol-core' ),
+                                        'description' => __( 'Thin bar above the main header row.', 'virgol-core' ),
+                                ),
+                                'header.announcement_text' => array(
+                                        'type'        => 'string',
+                                        'default'     => '',
+                                        'label'       => __( 'Announcement text', 'virgol-core' ),
+                                        'description' => __( 'Empty uses the built-in shipping/returns message.', 'virgol-core' ),
+                                ),
+                                'header.show_search'       => array(
+                                        'type'        => 'bool',
+                                        'default'     => true,
+                                        'label'       => __( 'Show header search', 'virgol-core' ),
+                                        'description' => __( 'Product search form in the main header row.', 'virgol-core' ),
+                                ),
+                                'header.sticky'            => array(
+                                        'type'        => 'bool',
+                                        'default'     => true,
+                                        'label'       => __( 'Sticky header', 'virgol-core' ),
+                                        'description' => __( 'Keeps the main header row at the top while scrolling.', 'virgol-core' ),
+                                ),
+                        ) as $id => $args
+                ) {
+                        $schema->add_field( 'header', $id, $args );
+                }
+
                 $schema->add_section( 'sms', __( 'SMS', 'virgol-core' ) );
                 $schema->add_field(
                         'sms',

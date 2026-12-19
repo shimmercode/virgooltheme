@@ -114,3 +114,28 @@ deployment hazard for the unified installer and is recorded as an open item.
 
 **Known limits:** no browser is available, so the above is request-level evidence
 (PHP responses, registered routes, rendered bytes) — not visual verification.
+
+## Milestone 8 — Header/footer settings with verified frontend effect
+
+The storefront chrome (`inc/Render/Chrome.php`) was fixed markup: the announcement
+text already read a settings key (`announcement_text`) that **did not exist in the
+schema**, so the customisation path was dead — every site showed the built-in
+message.
+
+Added a `header` settings section (4 fields, schema now 28 fields across logging,
+api, dashboard, data, design, header, sms) and made the chrome consume it:
+
+| Field | Type | Effect |
+|-------|------|--------|
+| `header.show_announcement` | bool | announcement bar renders only when on |
+| `header.announcement_text` | string | replaces the built-in shipping message |
+| `header.show_search` | bool | product search form in the main row |
+| `header.sticky` | bool | adds `virgol-chrome--sticky` (CSS: sticky main row) |
+
+**Proof (real front-end requests, not in-process calls):** with the settings set,
+`GET /` renders `PROBE-HEADER-TEXT`, `class="virgol-chrome virgol-chrome--sticky"`,
+zero `data-virgol-search` forms; with the announcement disabled the bar disappears;
+`<footer class="vgl-footer">` is present in every render; the settings are then
+restored to defaults by removing the keys.
+
+Gate: **13 checks, 0 failed** (step 8 added).

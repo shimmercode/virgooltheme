@@ -69,3 +69,13 @@ routes/shortcodes (single gated wiring table, default-on when the option is abse
 Next executable tasks: header/footer builder render + admin editing proof, mega-menu
 behaviour, product-card token coverage, demo manifest scaffold, and a duplicate-Core
 guard for the installer (theme `app/` vs the legacy `virgol-core` plugin).
+
+## Milestone 8
+
+The header/footer now has real options (lockup for the Theme Options framework):
+announcement bar on/off + text, header search on/off, sticky header. All four are
+consumed by the chrome renderer and proven on real front-end requests. The schema
+grew to 28 fields. Gate **13/13**.
+
+Next executable tasks: footer column/link options, mega-menu column settings,
+product-card token coverage, demo manifest scaffold, duplicate-Core guard.

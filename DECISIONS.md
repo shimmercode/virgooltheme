@@ -44,3 +44,16 @@ already see on upgraded or replaced installs.
 
 **Consequence.** A role editor can still grant `virgol_manage_core` to non-admins;
 removing `manage_options` from a role is not a supported way to hide VIRGOL screens.
+
+## D-18 — Storefront chrome reads Core settings, not hard-coded markup
+
+**Decision.** Header/footer customisation is expressed as `header.*` fields in the
+Core settings schema and consumed by `VIRGOL_Child\Render\Chrome`, which reads them
+through a `flag()` helper that tolerates a missing Core (falls back to the previous
+hard-coded behaviour).
+
+**Why.** A settings key that is not in the schema is unreachable from the admin and
+silently ignored by `get()` — the announcement text had exactly this defect.
+
+**Consequence.** New chrome options follow the same pattern: schema field first,
+then consumption, then a render-level gate assertion.

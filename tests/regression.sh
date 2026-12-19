@@ -146,6 +146,22 @@ else
 	echo "$g_wallet$g_none" | grep -E "FAIL" | sed 's/^/        /'
 fi
 
+# 8. Header settings must change the rendered storefront chrome.
+echo "[8] header settings effect"
+php_run scripts/header_set.php >/dev/null
+render_run "/" >/dev/null
+home_html="$WP/render/home.html"
+h_ok=1
+grep -q 'PROBE-HEADER-TEXT' "$home_html" || { bad "announcement text not applied"; h_ok=0; }
+grep -q 'virgol-chrome--sticky' "$home_html" || { bad "sticky header class missing"; h_ok=0; }
+grep -q 'data-virgol-search' "$home_html" && { bad "search form rendered while disabled"; h_ok=0; }
+php_run scripts/header_announce_off.php >/dev/null
+render_run "/" >/dev/null
+grep -q 'vgl-announce' "$home_html" && { bad "announcement bar rendered while disabled"; h_ok=0; }
+grep -q '<footer class="vgl-footer"' "$home_html" || { bad "footer missing"; h_ok=0; }
+php_run scripts/header_restore.php >/dev/null
+[[ $h_ok -eq 1 ]] && ok "announcement text/toggle, sticky header, search toggle, footer"
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1

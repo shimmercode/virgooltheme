@@ -109,11 +109,27 @@ final class Chrome {
         /**
          * Announcement bar text (Core settings override, else default Persian promo).
          */
+        /**
+         * Reads a boolean header/footer setting, tolerating a missing Core.
+         *
+         * @param string $id      Settings id.
+         * @param bool   $default Fallback when Core is unavailable.
+         */
+        private static function flag( string $id, bool $default ): bool {
+                $settings = function_exists( 'virgol_child' ) && null !== virgol_child() ? virgol_child()->core_settings() : null;
+
+                if ( $settings && method_exists( $settings, 'get' ) ) {
+                        return (bool) $settings->get( $id );
+                }
+
+                return $default;
+        }
+
         private static function announcement_text(): string {
                 $settings = function_exists( 'virgol_child' ) && null !== virgol_child() ? virgol_child()->core_settings() : null;
 
                 if ( $settings && method_exists( $settings, 'get' ) ) {
-                        $custom = (string) $settings->get( 'announcement_text', '' );
+                        $custom = (string) $settings->get( 'header.announcement_text' );
                         if ( '' !== $custom ) {
                                 return $custom;
                         }
@@ -128,8 +144,13 @@ final class Chrome {
          * ------------------------------------------------------------------
          */
         public static function header(): void {
+                $classes = 'virgol-chrome';
+
+                if ( self::flag( 'header.sticky', true ) ) {
+                        $classes .= ' virgol-chrome--sticky';
+                }
                 ?>
-                <div class="virgol-chrome">
+                <div class="<?php echo esc_attr( $classes ); ?>">
                         <?php self::announcement_bar(); ?>
                         <?php self::header_main(); ?>
                         <?php self::header_nav(); ?>
@@ -142,6 +163,9 @@ final class Chrome {
          * Announcement bar.
          */
         private static function announcement_bar(): void {
+                if ( ! self::flag( 'header.show_announcement', true ) ) {
+                        return;
+                }
                 ?>
                 <div class="vgl-announce">
                         <div class="vgl-container">
@@ -168,6 +192,7 @@ final class Chrome {
 
                                 <?php self::logo(); ?>
 
+                                <?php if ( self::flag( 'header.show_search', true ) ) : ?>
                                 <div class="vgl-search" role="search">
                                         <form role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>" data-virgol-search>
                                                 <input type="search" name="s" placeholder="<?php esc_attr_e( 'جستجوی محصولات، دسته‌ها و برندها…', 'virgol-child' ); ?>" aria-label="<?php esc_attr_e( 'جستجو', 'virgol-child' ); ?>" autocomplete="off" />
@@ -177,6 +202,7 @@ final class Chrome {
                                                 </button>
                                         </form>
                                 </div>
+                                <?php endif; ?>
 
                                 <div class="vgl-actions">
                                         <a class="vgl-action" href="<?php echo esc_url( self::account_url() ); ?>" title="<?php esc_attr_e( 'حساب کاربری', 'virgol-child' ); ?>">
