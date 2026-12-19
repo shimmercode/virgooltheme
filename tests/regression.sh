@@ -284,6 +284,17 @@ else
 	echo "$tok" | grep -E "FAIL|missing" | sed 's/^/        /'
 fi
 
+# 15. Demo library: validated manifests, verified import, honest skips, idempotency.
+echo "[15] demo library"
+php_run scripts/demo_reset.php >/dev/null
+demo="$(php_run scripts/demo_library.php)"
+if echo "$demo" | grep -q "RESULT: ALL PASSED"; then
+	ok "manifest validation, design/header/footer/menu/pages import, WC skip, re-import stability"
+else
+	bad "demo library failed"
+	echo "$demo" | grep -E "FAIL" | sed 's/^/        /'
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1

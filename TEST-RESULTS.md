@@ -46,7 +46,7 @@ Gate: `bash tests/regression.sh` (copies `tests/probes/*.php` into the harness a
 - Every "PASS" above is backed by a PHP runtime observation, not by static inspection.
 - No test was weakened to obtain green results; the two Elementor findings (responsive/group controls) were documented as limitations and the implementation was changed to work around them, not the checks.
 
-## Gate after Milestone 14 — 19 checks, 0 failed
+## Gate after Milestone 15 — 20 checks, 0 failed
 
 | # | Check | Evidence |
 |---|-------|----------|
@@ -69,3 +69,4 @@ visual comparison. See the "not tested" table above.
 | 12 | Product card engine | unit contract with a stub product: elements, `-20%` chip, flags, overlay/list layouts, compare gate, null/empty stability, quick-view REST route + 501 without WooCommerce |
 | 13 | Mega menu | 19 assertions: field sanitisation, panel markup, `data-cols`, ARIA attributes, depth-3 nesting, icons/badges, no fabricated featured/banner slots, no `javascript:` URLs |
 | 14 | Token coverage ratchet | per-file raw-literal baseline held, token references not reduced, components consume their tokens, every referenced token has a fallback (15 missing definitions found and added) |
+| 15 | Demo library | manifest validation (invalid colour/missing menu rejected), import of design + header + footer + menu + pages, WooCommerce content reported as skipped, re-import creates no duplicates |

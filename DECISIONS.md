@@ -138,3 +138,17 @@ badge hue, an overlay alpha) from an oversight, and it silently changes renderin
 **Consequence.** Every referenced token must also exist as a fallback in
 `virgol-layout.css`, so the storefront renders correctly without Core. New CSS
 either uses tokens or explicitly increases the baseline in review.
+
+## D-25 — A demo is a validated manifest plus a verified import
+
+**Decision.** Demos are JSON manifests that must pass `DemoLibrary::validate()` and
+be imported successfully before they appear as completed. Manifests cover design
+identity, header/footer layouts, navigation and pages.
+
+**Why.** Advertising fifteen demos whose content does not exist is the exact kind of
+fake progress this project forbids. The importer must be proven before content is
+multiplied.
+
+**Consequence.** One demo (`virgol-classic`) is complete and gate-verified; the other
+fourteen are briefs in `docs/project/DEMOS.md` and are not counted. Product content
+requires WooCommerce and is reported as skipped elsewhere.

@@ -1,0 +1,60 @@
+{
+  "id": "virgol-classic",
+  "name": "VIRGOL Classic",
+  "version": "1.0.0",
+  "description": "The storefront identity the theme ships with: blue brand colour, Vazirmatn typography, a search-centred header and a five-column footer.",
+  "palette": {
+    "primary": "#0f5ef7",
+    "secondary": "#111827"
+  },
+  "typography": {
+    "font_family": "vazirmatn",
+    "base_size": 14,
+    "radius": 10
+  },
+  "header": {
+    "rows": {
+      "main": {
+        "components": ["logo", "search", "account", "wishlist", "cart"],
+        "align": "between"
+      },
+      "bottom": {
+        "components": ["nav"],
+        "align": "between"
+      }
+    },
+    "sticky": true,
+    "transparent": false,
+    "mobile": "drawer",
+    "visibility": { "desktop": true, "tablet": true, "mobile": true },
+    "style": { "bg": "", "text": "", "height": 72, "border_width": 1, "border_color": "", "radius": 0, "shadow": "none" },
+    "priority": 50
+  },
+  "footer": {
+    "columns": [
+      { "type": "about", "title": "", "text": "", "menu": "" },
+      { "type": "links", "title": "دسترسی سریع", "text": "", "menu": "" },
+      { "type": "contact", "title": "تماس با ما", "text": "", "menu": "" },
+      { "type": "newsletter", "title": "خبرنامه", "text": "", "menu": "" }
+    ],
+    "services": true,
+    "payments": true,
+    "copyright": true,
+    "style": { "bg": "", "text": "", "padding": 48, "border_color": "" },
+    "priority": 50
+  },
+  "menu": {
+    "items": [
+      { "title": "فروشگاه", "url": "/shop/" },
+      { "title": "کالای دیجیتال", "url": "/product-category/digital/", "parent": "فروشگاه" },
+      { "title": "مد و پوشاک", "url": "/product-category/fashion/", "parent": "فروشگاه" },
+      { "title": "وبلاگ", "url": "/blog/" },
+      { "title": "تماس با ما", "url": "/contact/" }
+    ]
+  },
+  "pages": [
+    { "slug": "about", "title": "درباره ما", "content": "<p>درباره فروشگاه شما.</p>" },
+    { "slug": "contact", "title": "تماس با ما", "content": "<p>راه‌های ارتباطی.</p>" }
+  ],
+  "requires": { "woocommerce": true }
+}

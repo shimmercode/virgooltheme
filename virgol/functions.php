@@ -311,5 +311,28 @@ add_action(
         }
 );
 
+/*
+ * Demo library import: validated manifest + verified import report. Product
+ * content is reported as skipped when WooCommerce is not active, never faked.
+ */
+add_action(
+        'admin_post_virgol_demo_library_import',
+        static function (): void {
+                if ( ! \VIRGOL\Core\Permissions\PermissionManager::can_manage() ) {
+                        wp_die( esc_html__( 'You are not allowed to import demos.', 'virgol-core' ), 403 );
+                }
+
+                check_admin_referer( 'virgol_demo_library_import' );
+
+                $id     = isset( $_POST['demo'] ) ? sanitize_key( (string) wp_unslash( $_POST['demo'] ) ) : '';
+                $result = \VIRGOL\Core\Theme\DemoLibrary::import( $id );
+
+                $flag = is_wp_error( $result ) ? 'error' : 'imported';
+
+                wp_safe_redirect( add_query_arg( array( 'page' => 'virgol', 'virgol-demo' => $flag ), admin_url( 'admin.php' ) ) );
+                exit;
+        }
+);
+
 add_action( 'admin_post_virgol_demo_import', array( 'VIRGOL\Core\Theme\DemoImporter', 'handle_import' ) );
 add_action( 'admin_post_virgol_demo_purge', array( 'VIRGOL\Core\Theme\DemoImporter', 'handle_purge' ) );

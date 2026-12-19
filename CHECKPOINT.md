@@ -321,3 +321,35 @@ Gate: **19 checks, 0 failed**.
 WordPress-runtime, lists what each level may and may not claim, records that browser
 tests are unavailable here, and provides the manual verification checklist required
 before release.
+
+## Milestone 15 — Demo library (architecture verified, one demo complete)
+
+`app/Theme/DemoLibrary.php` treats a demo as a validated manifest plus a verified
+import, not a list entry:
+
+- manifests live in `virgol/demo/manifests/*.json` and are validated (required
+  keys, 6-digit palette, header components, footer columns, menu items, page
+  slugs);
+- import applies the design identity (palette, primary/secondary colour, font,
+  base size, radius), creates the header and footer layouts under
+  `demo-<id>` as the fallback, builds the navigation menu (two-pass: items, then
+  parents by title) and assigns it to `virgol-primary`, and creates pages matched
+  by slug;
+- product content runs only when WooCommerce is active and is otherwise reported
+  in `skipped` — never fabricated;
+- re-import is idempotent (layouts overwritten by id, menu reused, page slugs
+  matched, menu item count stable);
+- a successful import is recorded in `virgol_demo_active`, so "completed" reflects
+  a real run;
+- admin endpoint `admin_post_virgol_demo_library_import` (nonce + capability).
+
+**One demo is complete and verified:** `virgol-classic`. `docs/project/DEMOS.md`
+lists it in the status table and sets out 14 *planned* identities as briefs, which
+are explicitly not counted as delivered demos.
+
+**Verified (gate step 15):** 22 assertions — manifest loads and validates, invalid
+colour and missing menu are rejected, import applies design (`#0f5ef7`,
+`vazirmatn`), header components match the manifest, footer has four columns, menu
+and five items created with two nested, location assigned, page created, product
+content reported as skipped without WooCommerce, import recorded, and a second run
+duplicates nothing.

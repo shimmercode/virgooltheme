@@ -130,3 +130,14 @@ pre-release manual checklist. Gate **19/19**.
 
 Next: demo importer architecture + first genuinely distinct demo (content, menus,
 header/footer layouts, shop and product page), then the remaining demos.
+
+## Milestone 15
+
+Demo architecture is implemented and verified: manifest validation, design identity,
+header/footer layouts, navigation and pages import, honest WooCommerce skip, and
+idempotent re-import. **One demo is complete** (`virgol-classic`); 14 further
+identities are documented briefs and are not counted. Gate **20/20**.
+
+Next executable tasks: build out demos 2–15 against the proven importer, browser
+verification pass (blocked here), WooCommerce integration verification (blocked
+here), shop/category layout work, AJAX cart.
