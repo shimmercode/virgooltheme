@@ -20,20 +20,23 @@ Directive §17 protocol: identify the blocker, classify it, document it, continu
 
 ---
 
-## B-002 — WoodMart and ParsKala may not be redistributed inside VIRGOL
+## B-002 — Source reuse is permitted internally, but four restrictions remain
 
-**Class:** licensing (not technical)
-**Severity:** blocking for the product definition itself
+**Class:** licensing (revised 2026-12-19 after the internal-use directive)
+**Severity:** shapes the architecture; no longer a prohibition on reuse
 
-**Fact:** WoodMart is an Envato/ThemeForest item (Regular $69 / Extended $3,999). Both licences prohibit redistributing the item as a theme or template with source files, and prohibit extracting components into another product (Regular cl. 8 & 10; Extended cl. 7, 8 & 10). ParsKala is sold on RTL-Theme under a one-domain licence with ionCube-protected licensing code; redistribution is prohibited and the directive itself forbids bypassing those protections.
+**Reassessment:** with the product restricted to the owner's own sites and never sold or published, the *redistribution* prohibitions in `LICENSE-AND-DISTRIBUTION-AUDIT.md` stop applying. WoodMart's cl. 6 expressly allows modification and derivative works, and the "End Product" for a theme is the website itself. ParsKala permits internal modification of the open portion of its code. Elementor and Elementor Pro are GPLv3.
 
-**Consequence:** even if B-001 were resolved by supplying the files, the directive's core instruction ("consolidate the actual existing implementations … ship as `virgol-theme.zip` to customers") would produce a package that cannot legally be distributed. No engineering workaround exists; only written authorisation from the rights holders would change this.
+What still binds (see `docs/project/LICENSING-INTERNAL-USE.md`):
 
-**Mitigation applied:** the project proceeded on the directive's own fallback rule (§1.3): independent implementation of the same *functionality*, with the restriction documented and no claim of source integration.
+1. **One site per licence.** WoodMart Regular = 1 production site (+1 staging domain of that site); ParsKala = 1 domain. Each additional site needs its own purchase. A purchase-count obligation code cannot satisfy.
+2. **No publication.** Publishing the integrated build — including pushing proprietary code to a **public** Git repo — is redistribution.
+3. **Component-extraction nuance (WoodMart cl. 10).** The safe architecture is VIRGOL as a **derivative of the licensed WoodMart base** (WoodMart's `inc/`, `woocommerce/` overrides and update path intact, VIRGOL layered on top), rather than a from-scratch theme with WoodMart parts pasted in.
+4. **Protection mechanisms and vendor gating.** ionCube sections stay untouched; WoodMart's purchase code must be activated for updates/translations/image optimisation; ParsKala does not support HPOS, so HPOS must stay off or its logic must be rewritten.
 
-**Decision required from the product owner:** either (a) confirm Path C (independent implementation) as the official plan, or (b) produce a signed OEM/reseller agreement plus ionCube-free ParsKala sources for Path D.
+**Mitigation:** architecture decision recorded in `LICENSING-INTERNAL-USE.md` §6; licence counts tracked in `SOURCE-INTAKE.md` §5.
 
----
+**Decision required from the owner:** how many sites VIRGOL will serve (drives licence purchases), and confirmation of the WoodMart-derived base architecture.
 
 ## B-003 — No PHP/MySQL/WP-CLI in the sandbox
 
@@ -72,12 +75,26 @@ Directive §17 protocol: identify the blocker, classify it, document it, continu
 
 ---
 
+## B-006 — The repository is public; integrated code cannot be stored here
+
+**Class:** licensing / repository configuration
+**Severity:** blocks committing the integrated build
+
+**Fact:** `shimmercode/virgooltheme` is public. Once WoodMart and ParsKala code are integrated, committing them here equals publication of licensed proprietary source — prohibited by both licences regardless of internal use.
+
+**Mitigation available now:** `sources/` is git-ignored; the intake tool refuses to proceed silently. Integration can be developed with sources outside Git.
+
+**What would unblock it:** make the repository **private** (Settings → General → Danger zone → Change visibility). Until then the integrated build cannot be committed to this branch.
+
+---
+
 ## Status summary
 
 | ID | Blocker | Status |
 |---|---|---|
 | B-001 | Sources absent | **Open** (owner input required) |
-| B-002 | Licence prohibits source reuse | **Open** (owner decision required) |
+| B-002 | Internal-use restrictions (per-site licences, no publication, cl. 10 nuance) | **Reassessed** — reuse permitted; owner decisions listed |
 | B-003 | No native PHP/MySQL | **Mitigated** (PHP-WASM + SQLite); browser gap remains |
 | B-004 | WooCommerce/Elementor not installable | **Open** (allowlist needed) |
 | B-005 | Scope vs. session | **Partially mitigated** (roadmap) |
+| B-006 | Public repo blocks storing integrated code | **Open** (make repo private) |

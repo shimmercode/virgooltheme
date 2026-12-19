@@ -1,3 +1,6 @@
+# Licensed third-party sources — NEVER commit these (see docs/project/SOURCE-INTAKE.md)
+sources/
+
 # Build output
 dist/
 build/

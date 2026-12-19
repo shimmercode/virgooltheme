@@ -1,18 +1,21 @@
 # ROADMAP
 
-Updated: 2026-12-19
-Statuses follow the directive's vocabulary. Nothing is marked beyond the evidence recorded in `docs/qa/`.
+Updated: 2026-12-19 (re-planned for internal use only)
+
+**Strategy change:** the product is for the owner's own sites, so WoodMart's derivative-work right (cl. 6) applies. VIRGOL is planned as a **single theme that contains a licensed WoodMart base plus VIRGOL's integration layer**, with ParsKala's permitted modules folded in and Elementor/Pro integrated through their APIs. Not a WoodMart-free rewrite. See `LICENSING-INTERNAL-USE.md` §6.
+
+**Hard gate:** integration cannot begin until the sources are supplied (`SOURCE-ACCESS-AUDIT.md`) and the repository is private (`BLOCKERS.md` B-006).
 
 ## Phase status board
 
 | Phase | Scope | Status | Notes |
 |---|---|---|---|
 | 0 | Repository discovery | **Audited** | Sources absent (B-001); baseline + inventory recorded |
-| 1 | Deep source audit / feature matrix | **Partially audited** | WoodMart/ParsKala audited from external documentation only; no source to inspect (B-001). VIRGOL audit complete: nothing existed |
+| 1 | Deep source audit / feature matrix | **Blocked (source absent)** | WoodMart/ParsKala described from public documentation only; there is no source to audit (B-001, `SOURCE-ACCESS-AUDIT.md`). The source integration matrix will be filled from real file paths once packages arrive — it is deliberately not fabricated in advance |
 | 2 | Unified architecture | **Planned** (design written) | `REPOSITORY-ARCHITECTURE.md` Part B + this roadmap; no formal review gate yet |
 | 3 | Core integration | **Implemented + Runtime tested** | Bootstrap, container, modules, options, i18n, RTL, assets, security helpers |
-| 4 | Commerce ecosystem (WoodMart domain) | **Partially implemented** | Header/footer builders, product card renderer, shop toolbar, grid/list, cart drawer fragments, quick view, wishlist, swatches, badges **implemented**; WooCommerce-dependent runtime testing **blocked** (B-004). Mega menu, AJAX filters, infinite scroll, brands, sticky ATC bar: **planned** |
-| 5 | ParsKala commerce domain | **Not implemented** | Wallet, mixed payment, OTP/SMS, shipping/labels, invoices, campaigns, loyalty — require independent implementation (B-002) |
+| 4 | Commerce ecosystem (WoodMart domain) | **Blocked (source absent)** | The 0.1.0 foundation contains an independent header/footer builder, product-card renderer, toolbar, quick view, wishlist and swatches. Under the internal-use directive these are **superseded by WoodMart's original implementations** once the source is supplied — they will be replaced by reuse, not extended. Runtime testing of the current code is blocked anyway (B-004) |
+| 5 | ParsKala commerce domain | **Blocked (source absent)** | Wallet, mixed payment, OTP/SMS, shipping/labels, invoices, campaigns, loyalty — to be integrated from the supplied package, ionCube intact, HPOS off (B-002) |
 | 6 | Elementor ecosystem | **Partially implemented** | Category + base widget + 2 widgets (Products, Section title) with content/style/responsive controls. Remaining widget library: **planned** |
 | 7 | Design system + admin | **Implemented (first pass)** | Tokens, presets, Persian font system, admin control centre with live status. `theme.json`, dark preset, multi-preset library: **planned** |
 | 8 | Demos + importer | **Not implemented** | 15 demos + importer with idempotency and media handling |
@@ -24,6 +27,7 @@ Statuses follow the directive's vocabulary. Nothing is marked beyond the evidenc
 
 ## Next engineering steps (ordered, dependency-aware)
 
+0. **Unblock input**: supply WoodMart 7.5.1 + WoodMart Core, ParsKala 3.9.9 (and Elementor/Pro for reference); make the repository private. Run `tools/sources-verify.sh`, then fill `docs/integration/SOURCE-INTEGRATION-MATRIX.md` from real paths.
 1. **Close B-004** (allowlist WooCommerce/Elementor builds) → run commerce journey tests A–F and widget rendering.
 2. **Shop archive depth**: AJAX price/attribute filters with URL state, active filter chips, load-more/infinite scroll, mobile filter drawer.
 3. **Single-product builder**: gallery layout options, sticky ATC bar, tabs/accordion, related/upsell blocks, trust + shipping panels.
