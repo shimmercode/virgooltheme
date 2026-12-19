@@ -118,19 +118,35 @@ final class FrontendAssets {
 
                 // 5b) WooCommerce storefront sheet — every Woo surface (shop archive,
                 //     single product, cart, checkout, account). Conditional loading law.
-                if ( function_exists( 'is_woocommerce' ) || function_exists( 'is_cart' ) || function_exists( 'is_checkout' ) || function_exists( 'is_account_page' ) ) {
+                /*
+                 * Register unconditionally: Elementor widgets declare this handle in
+                 * get_style_depends() and must be able to resolve it on any request,
+                 * including non-Woo screens. Only the enqueue below is conditional.
+                 */
+                if ( true ) {
                         $is_woo_page = ( function_exists( 'is_woocommerce' ) && is_woocommerce() )
                                 || ( function_exists( 'is_cart' ) && is_cart() )
                                 || ( function_exists( 'is_checkout' ) && is_checkout() )
                                 || ( function_exists( 'is_account_page' ) && is_account_page() );
 
-                        if ( $is_woo_page && is_file( VIRGOL_CHILD_DIR . 'assets/css/virgol-woo.css' ) ) {
-                                wp_enqueue_style(
+                        /*
+                         * Register whenever WooCommerce exists, enqueue only on Woo
+                         * surfaces. Registering unconditionally keeps the handle
+                         * resolvable for dependents (e.g. `virgol-shop` in
+                         * Shop\ArchiveLayout) that may decide to load on a request
+                         * where `is_woocommerce()` is not the deciding signal.
+                         */
+                        if ( is_file( VIRGOL_CHILD_DIR . 'assets/css/virgol-woo.css' ) ) {
+                                wp_register_style(
                                         'virgol-woo',
                                         VIRGOL_CHILD_URL . 'assets/css/virgol-woo.css',
                                         array( 'virgol-chrome' ),
                                         (string) filemtime( VIRGOL_CHILD_DIR . 'assets/css/virgol-woo.css' )
                                 );
+
+                                if ( $is_woo_page ) {
+                                        wp_enqueue_style( 'virgol-woo' );
+                                }
                         }
                 }
 

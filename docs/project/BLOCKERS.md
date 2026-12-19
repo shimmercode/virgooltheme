@@ -122,3 +122,4 @@ Nothing above halts work: VIRGOL 2.0.0 boots clean, Elementor + Pro activate, an
 | G-8 | 68 MB of third-party archives committed at repo root of a **public** repository | owner | licence exposure; needs private repo + relocation to release assets |
 
 Workarounds in place: PHP-level render harness for front-end verification (`tests/harness/render.mjs`), so "0 PHP errors" claims are evidence-backed even though "browser verified" claims are not possible yet.
+| G-9 | WooCommerce release asset redirects to `release-assets.githubusercontent.com`, which is outside the egress allowlist | environment | WooCommerce still cannot be installed even from GitHub; `wordpress.org` also blocked | 

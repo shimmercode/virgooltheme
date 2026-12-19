@@ -27,7 +27,7 @@ VIRGOL is now an **independent theme** (`virgol/`, VIRGOL 2.0.0 codebase) that a
 | 15–17 | Header/footer/mega menu builders | Present in source (`builder/`), not yet exercised |
 | 18–24 | Product/shop/search/brands | Present in source (`inc/Shop/`, `templates/woocommerce/`), **cannot be verified without WooCommerce** |
 | 25–31 | Commerce modules (wallet, OTP, CRM, shipping, campaigns, intelligence, reporting) | Registered, not functionally verified |
-| 32–33 | Elementor widgets & Theme Builder | 4 widgets registered; control completeness unaudited |
+| 32–33 | Elementor widgets & Theme Builder | 4 registered; 1 of 4 now has a real control surface (21 controls); 3 still thin |
 | 34–37 | Demos, admin centre, localisation, motion | Not started |
 | 38–40 | Performance/security, full QA, release | Not started |
 
@@ -45,7 +45,9 @@ VIRGOL is now an **independent theme** (`virgol/`, VIRGOL 2.0.0 codebase) that a
 | Plugin/theme coexistence | clean, plugin inert |
 | Installable package rebuilt from `virgol/` | `dist/virgol-theme.zip`, 271 files, 1.6 MB, SHA256 `559a7a5cfba6bb220a76fd638b5d92317cac665eba46d50bd89af004fd9d31b7` |
 | Package installs from a clean extraction | fresh theme dir, home 45,577 B, 0 errors |
-| Regression gate `tests/regression.sh` | **7/7 PASS** (independence, identity, 19 modules, 4 widgets, rendering, no fatals) |
+| Regression gate `tests/regression.sh` | **8/8 PASS** (PHP syntax 137 files, independence, identity, 19 modules, 4 widgets, rendering, no notices, no fatals) |
+| WooCommerce-less safety | 101 unqualified WC calls shimmed across 28 files; shadowing test proves shims defer to WooCommerce |
+| ProductsGrid widget | control surface 7 → **21** (content + per-device layout + style), 21/21 registered |
 
 ## Known defects
 

@@ -16,3 +16,6 @@ Chronological decision log. ADR detail: `docs/architecture/ARCHITECTURE-DECISION
 | D-10 | 2026-12-19 | The 0.1.0 foundation moves to `archive/virgol-0.1.0/` rather than being deleted | Preserve previous work (Rule 3) | **done** |
 | D-11 | 2026-12-19 | WooCommerce functions get `function_exists`-guarded shims instead of edits at ~100 call sites | A theme must not fatal without WooCommerce; shims never shadow the real API | **accepted** |
 | D-12 | 2026-12-19 | WoodMart code may be ported only under GPL with attribution, never as a runtime dependency, never from `abzarwp/` | ADR-0002 consequence + §3 | **accepted** |
+| D-13 | 2026-12-19 | WooCommerce shims are allowed, but `WC()` is never faked | a stub object would yield misleading totals; guarded predicates cover the reachable paths | **accepted** |
+| D-14 | 2026-12-19 | Do not use `add_responsive_control()` or `add_group_control()` in VIRGOL widgets on Elementor 4.4.3 | both fail in this build (verified by measurement); explicit controls register and work | **accepted** |
+| D-15 | 2026-12-19 | Test gate includes a real PHP syntax pass (`token_get_all(TOKEN_PARSE)`) | `php -l` cannot spawn in php-wasm; this catches ParseErrors without shelling out | **accepted** |

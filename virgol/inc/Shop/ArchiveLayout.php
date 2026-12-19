@@ -57,7 +57,13 @@ final class ArchiveLayout {
 			wp_enqueue_style(
 				'virgol-shop',
 				VIRGOL_CHILD_URL . 'assets/css/virgol-shop.css',
-				array( 'virgol-woo' ),
+				/*
+				 * Depend on the WooCommerce sheet only when that handle is registered;
+				 * otherwise fall back to the chrome sheet. A theme must never enqueue
+				 * a dependency that does not exist (WP 6.9 warns, and WP 7+ will treat
+				 * it as a broken asset).
+				 */
+				wp_style_is( 'virgol-woo', 'registered' ) ? array( 'virgol-woo' ) : array( 'virgol-chrome' ),
 				(string) filemtime( $file )
 			);
 		}

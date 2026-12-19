@@ -58,6 +58,16 @@ echo "VIRGOL regression — theme: $THEME_NAME"
 echo
 
 # 1. Theme identity, independence, activation.
+# 0. PHP syntax gate (token_get_all with TOKEN_PARSE raises real ParseErrors).
+echo "[0] PHP syntax"
+lint="$(php_run scripts/lint.php)"
+if echo "$lint" | grep -q "parse errors: 0"; then
+	ok "PHP syntax clean ($(echo "$lint" | awk -F': ' '/files parsed/{print $2}') files)"
+else
+	bad "PHP parse errors detected"
+	echo "$lint" | sed 's/^/        /'
+fi
+
 echo "[1] theme identity and independence"
 out="$(php_run scripts/theme_probe.php)"
 echo "$out" | grep -q "exists: yes" || { bad "theme not detected by WordPress"; echo "$out" | sed 's/^/        /'; }

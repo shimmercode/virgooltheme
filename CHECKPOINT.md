@@ -46,3 +46,21 @@ Recovery document. If the environment resets: `git log --oneline`, read this fil
 
 **Milestone 4 — WooCommerce-dependent verification + WoodMart capability porting.**
 Blocked on WooCommerce and the official WoodMart package (`BLOCKERS.md` G-2/G-3). Unblocked parts that can proceed now: module matrix and technical-debt audit (Phase 06), Elementor control completeness audit (Phase 07/32), design-token browser verification, demo asset preparation.
+
+## Milestone 5 — Commerce compatibility + first commercial widget (Phases 02/04/17)
+
+- Commit: this milestone.
+- Changed subsystems:
+  - `virgol/inc/Compat/WooStubs.php` (new, 21 guarded shims) + `functions.php` wiring — the theme no longer fatals without WooCommerce.
+  - `virgol/inc/Design/FrontendAssets.php` — `virgol-woo` handle registered unconditionally, enqueued only on Woo surfaces.
+  - `virgol/inc/Shop/ArchiveLayout.php` — dependency resolved via `wp_style_is(...,'registered')` with chrome fallback.
+  - `virgol/integrations/Widgets/ProductsGrid.php` — rebuilt: 21 controls (content + per-device layout + style), scoped media queries, clamped integers, sanitised settings.
+  - `virgol/assets/css/virgol-woo.css` — `--vgl-cols` grid contract + shadow presets.
+  - `tests/probes/{lint,theme_probe,db_switch,core_probe,elementor_probe,virgol_theme_probe}.php`, `tests/regression.sh` (now 8 checks including a PHP syntax gate).
+- Tests executed and passed:
+  - `bash tests/regression.sh` → **8 passed, 0 failed** (syntax 137 files, independence, identity, 19 modules, 4 widgets, render, no notices, no fatals).
+  - Shim shadowing test with a WC-like fixture → theme uses the fixture's API (no shadowing).
+  - Controls: ProductsGrid **21/21 registered** (listed or in controls stack).
+  - Package install from a clean extraction → renders, 0 errors.
+- Defects found and fixed: fatal `is_shop()` on a WooCommerce-less site; dangling `virgol-woo` style dependency; two Elementor 4.4.3 API failures (`add_responsive_control` corrupts the stack, `add_group_control` does not register) worked around with explicit controls.
+- Known defects: `WC()` call sites (22) unexercised; widgets 2–4 still thin; no functional module tests; no browser verification.
