@@ -109,6 +109,9 @@ final class Kernel {
                 add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend' ), 20 );
                 add_action( 'init', array( $this, 'load_textdomain' ), 5 );
 
+                // Mega menu item fields (icon, badge, columns, featured, banner).
+                \VIRGOL_Child\Render\MenuItemFields::boot();
+
                 // Storefront chrome: mega menu location + cart fragment sync.
                 add_action( 'after_setup_theme', array( $this, 'register_menu_locations' ), 20 );
                 add_filter( 'woocommerce_add_to_cart_fragments', array( 'VIRGOL_Child\Render\Chrome', 'cart_fragments' ), 20 );

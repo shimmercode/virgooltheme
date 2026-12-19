@@ -88,6 +88,10 @@ if [[ -n "${mods:-}" ]] && (( mods >= 17 )); then ok "modules registered: $mods"
 echo "$probe" | grep -q 'virgol: 4' && ok "VIRGOL Elementor widgets: 4" || bad "VIRGOL Elementor widgets != 4"
 
 # 3. Rendering without fatal errors.
+# Start from a clean builder state so the run is independent of leftovers from
+# manual work or an interrupted previous run.
+php_run scripts/hb_reset.php >/dev/null
+php_run scripts/ft_reset.php >/dev/null
 echo "[3] rendering"
 rm -f "$WP/wp-content/debug.log"
 printf '/' > "$HARNESS/request.txt"
@@ -256,6 +260,16 @@ if echo "$card" | grep -q "RESULT: ALL PASSED"; then
 else
 	bad "product card contract failed"
 	echo "$card" | grep -E "FAIL" | sed 's/^/        /'
+fi
+
+# 13. Mega menu: item fields, sanitisation, panel markup, ARIA contract.
+echo "[13] mega menu"
+menu="$(php_run scripts/menu_render.php)"
+if echo "$menu" | grep -q "RESULT: ALL PASSED"; then
+	ok "item fields, columns, badges, nesting, ARIA, safe URLs"
+else
+	bad "mega menu contract failed"
+	echo "$menu" | grep -E "FAIL" | sed 's/^/        /'
 fi
 
 echo

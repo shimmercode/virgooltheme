@@ -112,3 +112,17 @@ card that renders invented prices or stock would be a data-integrity failure.
 **Consequence.** Compare is hidden until `virgol/card/compare_enabled` returns true.
 Swatches require a variable product. Card unit tests use a stub product and are
 labelled as such; they do not count as WooCommerce verification.
+
+## D-23 — Menus stay native, mega behaviour is metadata
+
+**Decision.** Mega menu configuration is stored as post meta on normal WordPress
+menu items, edited inside the standard Menus screen. No separate menu builder or
+duplicate menu table exists.
+
+**Why.** Users already manage menus in WordPress; a parallel system would fork
+navigation into two sources of truth and break menu plugins.
+
+**Consequence.** Every field is validated on save and again on read. Panels only
+show featured products/banners that actually exist. The accessibility contract is
+markup + keyboard JS, verified by markup assertions here and by browser testing
+where a browser is available.

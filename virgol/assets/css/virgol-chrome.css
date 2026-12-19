@@ -1209,3 +1209,177 @@
 .vgl-footer__col--about .vgl-logo {
         margin-bottom: 12px;
 }
+
+/* ---------------------------------------------------------------------------
+ * Mega menu: panel, columns, nested lists, icons, badges, mobile accordion.
+ * Logical properties throughout, so RTL and LTR share one implementation.
+ * ------------------------------------------------------------------------- */
+.vgl-menu {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+}
+
+.vgl-menu > li {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+}
+
+.vgl-menu__label {
+        padding: 8px 10px;
+}
+
+.vgl-menu__icon {
+        margin-inline-end: 4px;
+        font-size: 16px;
+        inline-size: 16px;
+        block-size: 16px;
+}
+
+.vgl-menu__badge {
+        font-size: 10px;
+        line-height: 1;
+        padding: 3px 6px;
+        border-radius: 999px;
+        margin-inline-start: 4px;
+        color: #fff;
+}
+
+.vgl-menu__badge--hot  { background: #e11d48; }
+.vgl-menu__badge--new  { background: #16a34a; }
+.vgl-menu__badge--sale { background: #d97706; }
+
+.vgl-menu__toggle {
+        border: 0;
+        background: transparent;
+        padding: 6px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        color: inherit;
+}
+
+.vgl-menu__toggle:focus-visible,
+.vgl-menu a:focus-visible {
+        outline: 2px solid var(--vgl-color-primary, #0f5ef7);
+        outline-offset: 2px;
+        border-radius: 6px;
+}
+
+.vgl-mega {
+        position: absolute;
+        inset-inline-start: 0;
+        top: 100%;
+        z-index: 90;
+        display: none;
+        inline-size: min(1100px, calc(100vw - 32px));
+        background: var(--vgl-color-surface, #fff);
+        border: 1px solid var(--vgl-color-border, #e5e7eb);
+        border-radius: var(--vgl-radius, 10px);
+        box-shadow: var(--vgl-shadow-md, 0 6px 16px rgba(15, 23, 42, .1));
+        padding-block: 16px;
+}
+
+.vgl-menu__item--mega.is-open > .vgl-mega,
+.vgl-menu__item--mega:hover > .vgl-mega,
+.vgl-menu__item--mega:focus-within > .vgl-mega {
+        display: block;
+}
+
+.vgl-mega__inner {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 20px;
+        align-items: start;
+}
+
+.vgl-mega__cols {
+        display: grid;
+        grid-template-columns: repeat(var(--vgl-mega-cols, 3), minmax(0, 1fr));
+        gap: 16px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+}
+
+.vgl-mega[data-cols="2"] .vgl-mega__cols { --vgl-mega-cols: 2; }
+.vgl-mega[data-cols="3"] .vgl-mega__cols { --vgl-mega-cols: 3; }
+.vgl-mega[data-cols="4"] .vgl-mega__cols { --vgl-mega-cols: 4; }
+.vgl-mega[data-cols="auto"] .vgl-mega__cols { --vgl-mega-cols: auto; grid-auto-flow: column; }
+
+.vgl-mega__col > a {
+        font-weight: 700;
+}
+
+.vgl-mega__sub {
+        list-style: none;
+        margin: 6px 0 0;
+        padding: 0;
+        display: grid;
+        gap: 4px;
+}
+
+.vgl-mega__sub a {
+        font-size: 13px;
+        color: var(--vgl-color-text-muted, #6b7280);
+}
+
+.vgl-mega__sub a:hover,
+.vgl-mega__sub a:focus-visible {
+        color: var(--vgl-color-primary, #0f5ef7);
+}
+
+.vgl-mega__featured {
+        min-inline-size: 200px;
+}
+
+.vgl-mega__featured-title {
+        display: block;
+        font-size: 12px;
+        color: var(--vgl-color-text-muted, #6b7280);
+        margin-bottom: 8px;
+}
+
+.vgl-mega__banner {
+        min-inline-size: 180px;
+}
+
+.vgl-mega__banner-img {
+        border-radius: var(--vgl-radius-sm, 8px);
+        display: block;
+}
+
+/* Mobile: panels become accordions inside the drawer. */
+@media (max-width: 1024px) {
+        .vgl-mega {
+                position: static;
+                inline-size: 100%;
+                box-shadow: none;
+                border: 0;
+                border-radius: 0;
+                padding-block: 0;
+        }
+
+        .vgl-menu__item--mega.is-open > .vgl-mega { display: block; }
+
+        .vgl-mega__inner {
+                grid-template-columns: 1fr;
+        }
+
+        .vgl-mega__cols {
+                grid-template-columns: 1fr;
+        }
+
+        .vgl-menu__toggle .vgl-menu__caret {
+                transition: transform 150ms ease;
+        }
+
+        .vgl-menu__item--mega.is-open > .vgl-menu__toggle .vgl-menu__caret {
+                transform: rotate(180deg);
+        }
+}

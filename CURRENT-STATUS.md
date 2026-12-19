@@ -109,3 +109,12 @@ so no store integration claim is made. Gate **17/17**.
 
 Next: Mega Menu engine (multi-column, nested, keyboard/ARIA), token coverage audit,
 demo importer architecture.
+
+## Milestone 13
+
+Mega Menu engine complete: native WP menus with item meta (columns, icon, badge,
+featured product, banner), panel + nested submenu markup, ARIA toggles, keyboard
+and accordion JS, RTL-safe CSS. Gate **18/18** with a deterministic start state
+(builders reset at the start of the run).
+
+Next: design-token coverage ratchet, demo importer architecture.

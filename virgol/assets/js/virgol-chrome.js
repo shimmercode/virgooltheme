@@ -104,3 +104,105 @@
 		initCountdowns();
 	});
 })();
+
+/* ---------------------------------------------------------------------------
+ * Mega menu behaviour.
+ *
+ * Desktop: hover/focus opens a panel, the toggle button clicks it open, Escape
+ * closes and returns focus to the toggle, arrow keys move between items.
+ * Mobile: the toggle becomes an accordion switch inside the drawer.
+ * Without JavaScript the links still work; only the panel open state is scripted.
+ * ------------------------------------------------------------------------- */
+(function () {
+	'use strict';
+
+	var mq = window.matchMedia('(max-width: 1024px)');
+
+	function items() {
+		return Array.prototype.slice.call(document.querySelectorAll('.vgl-menu__item--mega'));
+	}
+
+	function closeAll(except) {
+		items().forEach(function (item) {
+			if (item === except) { return; }
+			item.classList.remove('is-open');
+			var toggle = item.querySelector('.vgl-menu__toggle');
+			if (toggle) { toggle.setAttribute('aria-expanded', 'false'); }
+		});
+	}
+
+	function setOpen(item, open) {
+		item.classList.toggle('is-open', open);
+		var toggle = item.querySelector('.vgl-menu__toggle');
+		if (toggle) { toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+	}
+
+	document.addEventListener('click', function (event) {
+		var toggle = event.target.closest('.vgl-menu__toggle');
+
+		if (toggle) {
+			var item = toggle.closest('.vgl-menu__item--mega');
+			var open = !item.classList.contains('is-open');
+			event.preventDefault();
+			closeAll(item);
+			setOpen(item, open);
+			return;
+		}
+
+		if (!event.target.closest('.vgl-menu')) {
+			closeAll(null);
+		}
+	});
+
+	document.addEventListener('keydown', function (event) {
+		var openItem = document.querySelector('.vgl-menu__item--mega.is-open');
+
+		if ('Escape' === event.key && openItem) {
+			var toggle = openItem.querySelector('.vgl-menu__toggle');
+			closeAll(null);
+			if (toggle) { toggle.focus(); }
+			return;
+		}
+
+		if ('ArrowDown' === event.key || 'ArrowUp' === event.key) {
+			var anchor = event.target.closest('.vgl-menu a, .vgl-menu__toggle');
+			if (!anchor) { return; }
+			event.preventDefault();
+			var item = anchor.closest('li');
+			var links = Array.prototype.slice.call(
+				(item.parentElement || document).querySelectorAll('a[href], .vgl-menu__toggle')
+			).filter(function (node) { return node.offsetParent !== null; });
+			var index = links.indexOf(anchor);
+			var next = 'ArrowDown' === event.key ? links[index + 1] : links[index - 1];
+			if (next) { next.focus(); }
+		}
+	});
+
+	// Desktop hover/focus intent.
+	document.addEventListener('mouseover', function (event) {
+		if (mq.matches) { return; }
+		var item = event.target.closest('.vgl-menu__item--mega');
+		if (!item) { return; }
+		closeAll(item);
+		setOpen(item, true);
+	});
+
+	document.addEventListener('focusin', function (event) {
+		if (mq.matches) { return; }
+		var item = event.target.closest('.vgl-menu__item--mega');
+		if (!item) { return; }
+		closeAll(item);
+		setOpen(item, true);
+	});
+
+	// Leaving the header closes panels.
+	document.addEventListener('mouseleave', function () {}, true);
+
+	document.addEventListener('mouseout', function (event) {
+		if (mq.matches) { return; }
+		var item = event.target.closest('.vgl-menu__item--mega');
+		if (item && !item.contains(event.relatedTarget)) {
+			setOpen(item, false);
+		}
+	}, true);
+}());

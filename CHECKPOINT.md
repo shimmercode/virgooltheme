@@ -248,3 +248,38 @@ a null product renders `''`, an empty list renders `''`, and Quick View answers
 `wc_get_product()`, so the endpoint checks for the `WooCommerce` class itself.
 
 Gate: **17 checks, 0 failed**.
+
+## Milestone 13 — Mega Menu engine
+
+Native WordPress menus stay the source of truth; item meta adds what a mega menu
+needs. `inc/Render/MenuItemFields.php` adds per-item fields in the menu editor —
+column count (0–4), icon class, badge text + tone (hot/new/sale), featured product
+id, banner image id + link — and validates every value on save (`absint` ids,
+clamped columns, sanitised icon class, whitelisted tone, `esc_url_raw` link).
+
+`inc/Render/MegaWalker.php` was rewritten around that meta:
+
+- depth 0 opens a full-width panel with `data-cols` (2/3/4/auto);
+- depth 1 renders panel columns, depth 2+ renders a nested `vgl-mega__sub` list;
+- every parent gets a separate toggle button with `aria-expanded`, `aria-haspopup`
+  and `aria-controls` pointing at the panel id, so the link still navigates;
+- badge text/tone and icons come from meta, with the legacy `vgl-hot`/`vgl-new`
+  CSS classes still supported;
+- featured product slot renders through the card engine **only** when the product
+  exists and WooCommerce is present; banner slot only for an existing attachment.
+
+Behaviour: `assets/js/virgol-chrome.js` handles hover/focus intent, click toggles,
+Escape (closes and returns focus to the toggle), ArrowUp/ArrowDown traversal, and
+the mobile accordion. CSS (`virgol-chrome.css`) covers columns, nested lists,
+badges, focus rings, the accordion and the drawer, using logical properties so RTL
+and LTR share one implementation. Without JavaScript every link still works.
+
+**Verified (gate step 13):** 19 assertions — clamping 99→4, invalid tone→hot, icon
+sanitised, `javascript:` banner URL rejected, panel markup, `data-cols="3"`,
+`aria-expanded`/`aria-controls`/`aria-haspopup`, depth-3 nesting, icon and badge
+rendered, no featured/banner slot for missing data, no unsafe URL in the markup,
+drawer renders.
+
+**Not verified:** keyboard traversal and hover intent are browser behaviours; this
+environment has no browser (BLOCKERS G-6). The markup contract and JS source are
+verified, not the interaction.

@@ -46,7 +46,7 @@ Gate: `bash tests/regression.sh` (copies `tests/probes/*.php` into the harness a
 - Every "PASS" above is backed by a PHP runtime observation, not by static inspection.
 - No test was weakened to obtain green results; the two Elementor findings (responsive/group controls) were documented as limitations and the implementation was changed to work around them, not the checks.
 
-## Gate after Milestone 12 — 17 checks, 0 failed
+## Gate after Milestone 13 — 18 checks, 0 failed
 
 | # | Check | Evidence |
 |---|-------|----------|
@@ -67,3 +67,4 @@ visual comparison. See the "not tested" table above.
 | 10 | Header Builder | admin screen + subscriber refusal, POST sanitisation (unknown component/condition dropped, invalid colour rejected, clamping), front-page layout render (`data-header`, `--vgl-hb-bg`, mobile mode, no search), built-in fallback |
 | 11 | Footer Builder | admin screen, newsletter hook fired, layout render (`data-footer`, bg/padding/columns, tel/mailto/social/form/copyright), data-driven column removal, built-in fallback |
 | 12 | Product card engine | unit contract with a stub product: elements, `-20%` chip, flags, overlay/list layouts, compare gate, null/empty stability, quick-view REST route + 501 without WooCommerce |
+| 13 | Mega menu | 19 assertions: field sanitisation, panel markup, `data-cols`, ARIA attributes, depth-3 nesting, icons/badges, no fabricated featured/banner slots, no `javascript:` URLs |
