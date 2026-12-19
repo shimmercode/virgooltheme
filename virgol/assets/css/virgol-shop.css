@@ -1,0 +1,252 @@
+/**
+ * VIRGOL shop archive styles: toolbar, filters, pagination, list mode,
+ * category banner. Token-driven, RTL-first.
+ */
+
+/* Toolbar. */
+.virgol-toolbar__count {
+	font-size: var(--vgl-font-size-sm, 12px);
+	color: var(--vgl-color-text-muted, rgba(17, 24, 39, .62));
+}
+
+.virgol-toolbar__actions {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.virgol-view-toggle {
+	display: inline-flex;
+	border: 1px solid var(--vgl-color-border, #e5e7eb);
+	border-radius: var(--vgl-radius-sm, 8px);
+	overflow: hidden;
+}
+
+.virgol-view-toggle button {
+	border: 0;
+	background: transparent;
+	padding: 6px 10px;
+	cursor: pointer;
+	font-size: 14px;
+	line-height: 1.4;
+	color: var(--vgl-color-text-muted, rgba(17, 24, 39, .62));
+}
+
+.virgol-view-toggle button.is-active {
+	background: var(--vgl-color-primary, #0f5ef7);
+	color: #fff;
+}
+
+/* Filters sidebar. */
+.virgol-shop-filters {
+	background: var(--vgl-color-surface, #fff);
+	border: 1px solid var(--vgl-color-border, #e5e7eb);
+	border-radius: var(--vgl-radius-lg, 16px);
+	padding: 14px;
+	align-self: start;
+}
+
+.virgol-filter-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 12px;
+	font-weight: 700;
+}
+
+.virgol-filter-reset {
+	border: 0;
+	background: transparent;
+	color: var(--vgl-color-danger, #dc2626);
+	cursor: pointer;
+	font-size: var(--vgl-font-size-sm, 12px);
+	font-family: inherit;
+}
+
+.virgol-filter-group {
+	border-top: 1px solid var(--vgl-color-border, #e5e7eb);
+	padding-block: 12px;
+}
+
+.virgol-filter-title {
+	font-size: var(--vgl-font-size-sm, 12px);
+	font-weight: 700;
+	color: var(--vgl-color-text, #111827);
+	margin-bottom: 8px;
+}
+
+.virgol-filter-price {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+}
+
+.virgol-filter-price input {
+	border: 1px solid var(--vgl-color-border, #e5e7eb);
+	border-radius: var(--vgl-radius-sm, 8px);
+	padding: 6px 8px;
+	font-family: inherit;
+	width: 100%;
+}
+
+.virgol-filter-options label,
+.virgol-filter-check {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: var(--vgl-font-size-sm, 12px);
+	color: var(--vgl-color-text, #111827);
+	padding-block: 4px;
+	cursor: pointer;
+}
+
+.virgol-filter-extras {
+	border-top: 1px solid var(--vgl-color-border, #e5e7eb);
+	padding-block-start: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+/* Pagination. */
+.virgol-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	justify-content: center;
+	margin-block: 20px;
+}
+
+.virgol-page {
+	min-width: 36px;
+	min-height: 36px;
+	border: 1px solid var(--vgl-color-border, #e5e7eb);
+	border-radius: var(--vgl-radius-sm, 8px);
+	background: var(--vgl-color-surface, #fff);
+	cursor: pointer;
+	font-family: inherit;
+	font-size: var(--vgl-font-size-base, 14px);
+	color: var(--vgl-color-text, #111827);
+	transition: background var(--vgl-transition-fast, .15s), color var(--vgl-transition-fast, .15s);
+}
+
+.virgol-page:hover {
+	border-color: var(--vgl-color-primary, #0f5ef7);
+	color: var(--vgl-color-primary, #0f5ef7);
+}
+
+.virgol-page.is-current {
+	background: var(--vgl-color-primary, #0f5ef7);
+	border-color: var(--vgl-color-primary, #0f5ef7);
+	color: #fff;
+}
+
+/* List layout mode. */
+.virgol-layout--list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--vgl-layout-card-gap, 20px);
+}
+
+.virgol-layout--list .virgol-grid-item {
+	width: 100%;
+}
+
+/* List card variant: horizontal. */
+.virgol-card--list {
+	flex-direction: row;
+	align-items: stretch;
+}
+
+.virgol-card--list .virgol-card-media {
+	width: 200px;
+	flex: 0 0 200px;
+	aspect-ratio: auto;
+	align-self: stretch;
+}
+
+.virgol-card--list .virgol-card-body {
+	flex: 1;
+}
+
+.virgol-card--list .virgol-card-title {
+	-webkit-line-clamp: 3;
+	min-height: 0;
+}
+
+@media (max-width: 600px) {
+	.virgol-card--list {
+		flex-direction: column;
+	}
+
+	.virgol-card--list .virgol-card-media {
+		width: 100%;
+		flex: none;
+	}
+}
+
+/* Category banner. */
+.virgol-cat-banner {
+	display: flex;
+	align-items: flex-end;
+	border-radius: var(--vgl-radius-lg, 16px);
+	background-color: var(--vgl-color-surface-alt, #f7f8fa);
+	background-position: center;
+	background-size: cover;
+	overflow: hidden;
+	margin-bottom: var(--vgl-layout-card-gap, 20px);
+	position: relative;
+}
+
+.virgol-cat-banner::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(0deg, rgba(15, 23, 42, .35), rgba(15, 23, 42, 0) 55%);
+}
+
+.virgol-cat-banner__inner {
+	position: relative;
+	z-index: 1;
+	padding: 20px;
+	color: #fff;
+}
+
+.virgol-cat-banner__title {
+	margin: 0 0 6px;
+	font-size: var(--vgl-font-size-h3, 27px);
+	color: #fff;
+	text-shadow: 0 1px 8px rgba(0, 0, 0, .4);
+}
+
+.virgol-cat-banner__desc {
+	font-size: var(--vgl-font-size-sm, 12px);
+	line-height: 1.9;
+	max-width: 640px;
+	color: rgba(255, 255, 255, .92);
+}
+
+.virgol-cat-banner__count {
+	background: rgba(255, 255, 255, .92);
+	color: var(--vgl-color-text, #111827);
+}
+
+/* Infinite sentinel. */
+.virgol-infinite-sentinel {
+	height: 1px;
+	width: 100%;
+}
+
+/* Shop layout with filters. */
+.virgol-shop-layout {
+	display: grid;
+	grid-template-columns: 260px 1fr;
+	gap: var(--vgl-layout-card-gap, 20px);
+	align-items: start;
+}
+
+@media (max-width: 1023px) {
+	.virgol-shop-layout {
+		grid-template-columns: 1fr;
+	}
+}

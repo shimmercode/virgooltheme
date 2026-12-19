@@ -1,0 +1,101 @@
+/**
+ * VIRGOL layout system - consumes --vgl-layout-* tokens (child-owned)
+ * and --vgl-* design tokens (Core-owned). RTL-first: logical properties.
+ */
+
+/* Safe fallbacks when Core is absent - never render unstyled. */
+:root {
+	--vgl-color-primary: #0f5ef7;
+	--vgl-color-secondary: #111827;
+	--vgl-color-text: #111827;
+	--vgl-color-text-muted: rgba(17, 24, 39, .62);
+	--vgl-color-surface: #fff;
+	--vgl-color-surface-alt: #f7f8fa;
+	--vgl-color-border: #e5e7eb;
+	--vgl-color-danger: #dc2626;
+	--vgl-color-success: #16a34a;
+	--vgl-radius: 10px;
+	--vgl-radius-sm: 8px;
+	--vgl-radius-lg: 16px;
+	--vgl-shadow-sm: 0 1px 2px rgba(15, 23, 42, .06);
+	--vgl-shadow-md: 0 6px 16px rgba(15, 23, 42, .1);
+	--vgl-font-family: 'Vazirmatn', 'Estedad', Tahoma, sans-serif;
+	--vgl-font-size-base: 14px;
+	--vgl-font-size-h1: 43px;
+	--vgl-font-size-h2: 34px;
+	--vgl-font-size-h3: 27px;
+	--vgl-font-size-h4: 22px;
+	--vgl-font-size-h5: 18px;
+	--vgl-font-size-h6: 14px;
+	--vgl-transition-base: 250ms cubic-bezier(.4, 0, .2, 1);
+}
+
+/* Layout tokens fallback (child owns these). */
+:root {
+	--vgl-layout-container: 1280px;
+	--vgl-layout-gutter: 16px;
+	--vgl-layout-card-gap: 20px;
+	--vgl-layout-header-height: 72px;
+}
+
+body {
+	font-family: var(--vgl-font-family);
+}
+
+/* Container utilities. */
+.virgol-container {
+	max-width: var(--vgl-layout-container, 1280px);
+	margin-inline: auto;
+	padding-inline: var(--vgl-layout-gutter, 16px);
+}
+
+.virgol-container--narrow {
+	max-width: var(--vgl-layout-container-narrow, 900px);
+}
+
+/* Grid system: token-driven columns, mobile-first. */
+.virgol-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--vgl-layout-card-gap, 20px);
+}
+
+.virgol-grid--1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.virgol-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.virgol-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.virgol-grid--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (min-width: 768px) {
+	.virgol-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.virgol-grid--4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+	.virgol-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1200px) {
+	.virgol-grid--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+.virgol-grid--list {
+	grid-template-columns: 1fr;
+}
+
+/* Section scaffolding. */
+.virgol-section {
+	margin-block: var(--vgl-layout-section-space, 64px);
+}
+
+.virgol-section--sm {
+	margin-block: var(--vgl-layout-section-space-sm, 32px);
+}
+
+/* Responsive helpers (logical, RTL-safe). */
+.virgol-hide-mobile { display: none; }
+
+@media (min-width: 768px) {
+	.virgol-hide-mobile { display: revert; }
+	.virgol-hide-desktop { display: none; }
+	.virgol-container { padding-inline: var(--vgl-layout-gutter-lg, 24px); }
+}

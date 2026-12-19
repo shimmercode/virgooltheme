@@ -1,0 +1,36 @@
+/**
+ * VIRGOL Core - Local font faces (Vazirmatn, OFL license).
+ * Referenced only by the VIRGOL admin surface.
+ */
+
+@font-face {
+	font-family: Vazirmatn;
+	src: url("../fonts/vazirmatn/Vazirmatn-Regular.ttf") format("truetype");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: Vazirmatn;
+	src: url("../fonts/vazirmatn/Vazirmatn-Medium.ttf") format("truetype");
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: Vazirmatn;
+	src: url("../fonts/vazirmatn/Vazirmatn-SemiBold.ttf") format("truetype");
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: Vazirmatn;
+	src: url("../fonts/vazirmatn/Vazirmatn-Bold.ttf") format("truetype");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}

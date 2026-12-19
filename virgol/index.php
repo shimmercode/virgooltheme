@@ -1,54 +1,58 @@
 <?php
 /**
- * Main template: blog index and generic fallback.
+ * VIRGOL — Blog index (fallback listing template).
  *
- * @package Virgol
+ * @package VIRGOL
  */
+
+declare( strict_types = 1 );
 
 defined( 'ABSPATH' ) || exit;
 
 get_header();
+
+if ( class_exists( 'VIRGOL_Child\Render\Chrome' ) ) {
+	VIRGOL_Child\Render\Chrome::page_title_band();
+}
 ?>
-<div class="vg-container vg-layout">
-	<div class="vg-layout__primary">
-		<?php if ( have_posts() ) : ?>
-			<header class="vg-page-head">
-				<h1 class="vg-page-head__title">
-					<?php
-					if ( is_home() && ! is_front_page() ) {
-						single_post_title();
-					} else {
-						echo esc_html( get_bloginfo( 'name', 'display' ) );
-					}
-					?>
-				</h1>
-			</header>
-
-			<div class="vg-post-grid">
-				<?php
-				while ( have_posts() ) :
-					the_post();
-					get_template_part( 'template-parts/content', get_post_type() );
-				endwhile;
+<main id="vgl-content" class="vgl-main vgl-container" role="main">
+	<?php if ( have_posts() ) : ?>
+		<div class="vgl-post-grid">
+			<?php
+			while ( have_posts() ) :
+				the_post();
 				?>
-			</div>
-
+				<article <?php post_class( 'vgl-post-card' ); ?>>
+					<?php if ( has_post_thumbnail() ) : ?>
+						<a class="vgl-post-card__thumb" href="<?php the_permalink(); ?>"><?php the_post_thumbnail( 'virgol-card' ); ?></a>
+					<?php endif; ?>
+					<div class="vgl-post-card__body">
+						<h2 class="vgl-post-card__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
+						<div class="vgl-post-card__meta"><?php echo esc_html( get_the_date() ); ?></div>
+						<p class="vgl-post-card__excerpt"><?php echo esc_html( get_the_excerpt() ); ?></p>
+						<a class="virgol-btn virgol-btn--ghost" href="<?php the_permalink(); ?>"><?php esc_html_e( 'ادامه مطلب', 'virgol' ); ?></a>
+					</div>
+				</article>
+				<?php
+			endwhile;
+			?>
+		</div>
+		<nav class="vgl-pagination" aria-label="<?php esc_attr_e( 'صفحه‌بندی', 'virgol' ); ?>">
 			<?php
 			the_posts_pagination(
 				array(
-					'mid_size'  => 1,
-					'prev_text' => esc_html__( 'Previous', 'virgol' ),
-					'next_text' => esc_html__( 'Next', 'virgol' ),
-					'class'     => 'vg-pagination',
+					'prev_text' => '&rsaquo;',
+					'next_text' => '&lsaquo;',
 				)
 			);
 			?>
-		<?php else : ?>
-			<?php get_template_part( 'template-parts/content', 'none' ); ?>
-		<?php endif; ?>
-	</div>
-
-	<?php get_sidebar(); ?>
-</div>
+		</nav>
+	<?php else : ?>
+		<section class="vgl-empty">
+			<h1><?php esc_html_e( 'مطلبی یافت نشد', 'virgol' ); ?></h1>
+			<p><?php esc_html_e( 'هنوز محتوایی در این بخش منتشر نشده است.', 'virgol' ); ?></p>
+		</section>
+	<?php endif; ?>
+</main>
 <?php
 get_footer();

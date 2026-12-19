@@ -1,0 +1,468 @@
+/**
+ * VIRGOL homepage sections - hero, USP, categories, offers, grids, banners, brands.
+ */
+
+.virgol-home {
+        padding-top: 22px;
+        background: var(--vgl-color-surface, #fff);
+}
+
+/* ------------------------------- Section head ----------------------------- */
+.vgl-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin: 0 0 20px;
+}
+
+.vgl-section-head h2,
+.vgl-brands__title {
+        margin: 0;
+        font-family: var(--vgl-font-display, Estedad, inherit);
+        font-size: 21px;
+        font-weight: 800;
+        color: var(--vgl-color-text, #111827);
+        position: relative;
+        padding-inline-start: 14px;
+}
+
+.vgl-section-head h2::before,
+.vgl-brands__title::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 4px;
+        height: 22px;
+        border-radius: 4px;
+        background: linear-gradient(180deg, var(--vgl-color-primary, #0f5ef7), #7c3aed);
+}
+
+.vgl-section-head__link {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--vgl-color-primary, #0f5ef7);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: gap .2s;
+}
+
+.vgl-section-head__link::after {
+        content: "‹";
+        font-size: 16px;
+        line-height: 1;
+}
+
+.vgl-section-head__link:hover {
+        gap: 10px;
+}
+
+.vgl-home__section {
+        margin-bottom: 44px;
+}
+
+/* --------------------------------- Hero ---------------------------------- */
+.vgl-home__hero {
+        margin-bottom: 26px;
+}
+
+.virgol-motion-slider .vgl-ms,
+.vgl-home__hero .vgl-ms {
+        border-radius: var(--vgl-radius-lg, 18px);
+        overflow: hidden;
+        box-shadow: 0 26px 60px rgba(11, 18, 32, .14);
+        /* Identity placeholder while scenes paint (and behind slide-in motion). */
+        background: linear-gradient(135deg, #0f5ef7 0%, #101b33 55%, #7c3aed 100%);
+}
+
+.vgl-home__hero .vgl-ms__caption {
+        padding-bottom: 22px;
+}
+
+.vgl-home__hero .vgl-ms__title {
+        font-family: var(--vgl-font-display, Estedad, inherit);
+        font-weight: 800;
+        text-shadow: 0 2px 18px rgba(0, 0, 0, .4);
+}
+
+.vgl-home__hero .vgl-ms__cta {
+        background: var(--vgl-color-primary, #0f5ef7);
+        border-radius: 999px;
+        box-shadow: 0 8px 22px rgba(15, 94, 247, .45);
+}
+
+.vgl-hero-static .vgl-hero-static__box {
+        position: relative;
+        border-radius: var(--vgl-radius-lg, 18px);
+        background:
+                radial-gradient(1200px 400px at 90% -10%, rgba(124, 58, 237, .5), transparent 60%),
+                radial-gradient(900px 380px at 10% 110%, rgba(15, 94, 247, .45), transparent 55%),
+                linear-gradient(135deg, #0b1220 0%, #101b33 60%, #0b1220 100%);
+        color: #fff;
+        padding: 64px 48px;
+        box-shadow: 0 26px 60px rgba(11, 18, 32, .22);
+        overflow: hidden;
+}
+
+.vgl-hero-static__eyebrow {
+        display: inline-block;
+        background: rgba(255, 255, 255, .12);
+        border: 1px solid rgba(255, 255, 255, .18);
+        border-radius: 999px;
+        padding: 5px 16px;
+        font-size: 12.5px;
+        font-weight: 700;
+        margin-bottom: 18px;
+}
+
+.vgl-hero-static__box h2 {
+        margin: 0 0 12px;
+        font-family: var(--vgl-font-display, Estedad, inherit);
+        font-size: clamp(26px, 4vw, 42px);
+        font-weight: 800;
+        line-height: 1.35;
+}
+
+.vgl-hero-static__box p {
+        margin: 0 0 26px;
+        font-size: 15px;
+        opacity: .85;
+        max-width: 560px;
+        line-height: 1.9;
+}
+
+.vgl-hero-static__box .virgol-btn {
+        box-shadow: 0 10px 28px rgba(15, 94, 247, .45);
+}
+
+/* --------------------------------- USP ----------------------------------- */
+.vgl-home__usp {
+        margin-bottom: 34px;
+}
+
+.vgl-usp {
+        display: flex;
+        align-items: stretch;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--vgl-color-primary-soft, rgba(15, 94, 247, .05));
+        border: 1px solid var(--vgl-color-border, #eef0f4);
+        border-radius: var(--vgl-radius-lg, 16px);
+        padding: 16px 22px;
+}
+
+.vgl-usp__item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 12.5px;
+        color: var(--vgl-color-text-muted, rgba(17, 24, 39, .6));
+}
+
+.vgl-usp__item b {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--vgl-color-text, #111827);
+}
+
+.vgl-usp__sep {
+        width: 1px;
+        background: var(--vgl-color-border, #e5e7eb);
+}
+
+/* ------------------------------ Category grid ---------------------------- */
+.vgl-catgrid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 14px;
+}
+
+.vgl-catgrid__tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 20px 12px 16px;
+        background: #fff;
+        border: 1px solid var(--vgl-color-border, #eef0f4);
+        border-radius: var(--vgl-radius-lg, 16px);
+        text-decoration: none;
+        transition: transform .25s, box-shadow .25s, border-color .25s;
+        text-align: center;
+}
+
+.vgl-catgrid__tile:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 40px rgba(11, 18, 32, .1);
+        border-color: color-mix(in srgb, var(--tile-accent, #0f5ef7) 45%, transparent);
+}
+
+.vgl-catgrid__thumb {
+        width: 64px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 18px;
+        color: var(--tile-accent, #0f5ef7);
+        background: color-mix(in srgb, var(--tile-accent, #0f5ef7) 12%, #fff);
+        overflow: hidden;
+}
+
+.vgl-catgrid__thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+}
+
+.vgl-catgrid__name {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--vgl-color-text, #111827);
+}
+
+.vgl-catgrid__count {
+        font-size: 11.5px;
+        color: var(--vgl-color-text-muted, rgba(17, 24, 39, .5));
+}
+
+/* ------------------------------- Offers bar ------------------------------ */
+.vgl-offerbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        background: linear-gradient(135deg, #1f1147, #3b1a63 55%, #1f1147);
+        border-radius: var(--vgl-radius-lg, 16px);
+        padding: 16px 24px;
+        color: #fff;
+        margin-bottom: 18px;
+        box-shadow: 0 18px 45px rgba(59, 26, 99, .3);
+}
+
+.vgl-offerbar__head {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+}
+
+.vgl-offerbar__head h2 {
+        margin: 0;
+        font-family: var(--vgl-font-display, Estedad, inherit);
+        font-size: 19px;
+        font-weight: 800;
+        color: #fff;
+}
+
+.virgol-body .vgl-offerbar__head h2 {
+        color: #fff;
+}
+
+.vgl-offerbar__icon {
+        display: inline-flex;
+        width: 38px;
+        height: 38px;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f59e0b, #f43f5e);
+        border-radius: 12px;
+        color: #fff;
+}
+
+.vgl-offerbar .vgl-section-head__link {
+        color: #fbbf24;
+}
+
+.vgl-countdown {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        direction: ltr;
+        font-variant-numeric: tabular-nums;
+}
+
+.vgl-countdown span {
+        min-width: 34px;
+        background: rgba(255, 255, 255, .14);
+        border: 1px solid rgba(255, 255, 255, .18);
+        border-radius: 9px;
+        text-align: center;
+        padding: 4px 6px;
+        font-size: 14px;
+        font-weight: 800;
+}
+
+.vgl-countdown i {
+        font-style: normal;
+        opacity: .6;
+        font-weight: 800;
+}
+
+/* --------------------------------- Grids --------------------------------- */
+.vgl-grid {
+        display: grid;
+        gap: 14px;
+}
+
+.vgl-grid--4 {
+        grid-template-columns: repeat(4, 1fr);
+}
+
+/* ------------------------------- Promo banners --------------------------- */
+.vgl-promos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+}
+
+.vgl-promo {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        border-radius: var(--vgl-radius-lg, 18px);
+        padding: 34px 34px;
+        color: #fff;
+        text-decoration: none;
+        overflow: hidden;
+        min-height: 170px;
+        justify-content: center;
+        box-shadow: 0 20px 50px rgba(11, 18, 32, .16);
+        transition: transform .25s;
+}
+
+.vgl-promo:hover {
+        transform: translateY(-3px);
+}
+
+.vgl-promo--a {
+        background:
+                radial-gradient(600px 260px at 110% 120%, rgba(124, 58, 237, .55), transparent 60%),
+                linear-gradient(135deg, #0f5ef7, #2563eb 70%, #1e40af);
+}
+
+.vgl-promo--b {
+        background:
+                radial-gradient(600px 260px at -10% -20%, rgba(8, 145, 178, .6), transparent 60%),
+                linear-gradient(135deg, #065f46, #059669 70%, #047857);
+}
+
+.vgl-promo__tag {
+        background: rgba(255, 255, 255, .16);
+        border: 1px solid rgba(255, 255, 255, .22);
+        border-radius: 999px;
+        padding: 3px 14px;
+        font-size: 12px;
+        font-weight: 700;
+}
+
+.vgl-promo__title {
+        font-family: var(--vgl-font-display, Estedad, inherit);
+        font-size: clamp(17px, 2.4vw, 23px);
+        font-weight: 800;
+        line-height: 1.5;
+}
+
+.vgl-promo__cta {
+        font-size: 13px;
+        font-weight: 700;
+        opacity: .92;
+}
+
+/* --------------------------------- Brands -------------------------------- */
+.vgl-home__brands {
+        background: var(--vgl-color-surface-alt, #f7f8fb);
+        border-radius: var(--vgl-radius-lg, 18px);
+        padding: 30px 0 34px;
+        margin-bottom: 0;
+}
+
+.vgl-home__brands .vgl-container {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+}
+
+.vgl-brands__row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+}
+
+.vgl-brand {
+        background: #fff;
+        border: 1px solid var(--vgl-color-border, #e8ebf1);
+        border-radius: 12px;
+        padding: 12px 26px;
+        font-family: var(--vgl-font-display, Estedad, inherit);
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--vgl-color-text-muted, #64748b);
+        text-decoration: none;
+        letter-spacing: .4px;
+        transition: color .2s, border-color .2s, transform .2s;
+}
+
+.vgl-brand:hover {
+        color: var(--vgl-color-primary, #0f5ef7);
+        border-color: var(--vgl-color-primary, #0f5ef7);
+        transform: translateY(-2px);
+}
+
+/* ------------------------------ Responsive ------------------------------- */
+@media (max-width: 1024px) {
+        .vgl-catgrid {
+                grid-template-columns: repeat(3, 1fr);
+        }
+
+        .vgl-grid--4 {
+                grid-template-columns: repeat(3, 1fr);
+        }
+
+        .vgl-usp {
+                flex-wrap: wrap;
+        }
+
+        .vgl-usp__sep {
+                display: none;
+        }
+
+        .vgl-usp__item {
+                flex: 1 1 45%;
+        }
+}
+
+@media (max-width: 768px) {
+        .vgl-catgrid {
+                grid-template-columns: repeat(2, 1fr);
+        }
+
+        .vgl-grid--4 {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+        }
+
+        .vgl-promos {
+                grid-template-columns: 1fr;
+        }
+
+        .vgl-offerbar {
+                flex-direction: column;
+                align-items: flex-start;
+        }
+
+        .vgl-offerbar__head {
+                flex-wrap: wrap;
+        }
+
+        .vgl-hero-static .vgl-hero-static__box {
+                padding: 40px 24px;
+        }
+}

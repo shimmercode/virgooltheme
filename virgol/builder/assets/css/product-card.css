@@ -1,0 +1,195 @@
+/**
+ * VIRGOL product card (unified renderer styles).
+ * Token-driven, RTL-first. Hover effects: lift / zoom / reveal-cart.
+ */
+
+.virgol-product-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	background: var(--vgl-color-surface, #fff);
+	border: 1px solid var(--vgl-color-border, #e5e7eb);
+	border-radius: var(--vgl-radius-lg, 16px);
+	overflow: hidden;
+	box-shadow: var(--vgl-shadow-sm, 0 1px 2px rgba(15, 23, 42, .06));
+	transition: transform var(--vgl-transition-base, .25s), box-shadow var(--vgl-transition-base, .25s);
+	direction: rtl;
+}
+
+/* Card media. */
+.virgol-card-media {
+	display: block;
+	position: relative;
+	aspect-ratio: 1 / 1;
+	overflow: hidden;
+	background: var(--vgl-color-surface-alt, #f7f8fa);
+}
+
+.virgol-card-media img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	transition: transform var(--vgl-transition-slow, .4s ease);
+}
+
+.virgol-card-media--empty {
+	display: block;
+	width: 100%;
+	height: 100%;
+	min-height: 160px;
+	background: linear-gradient(135deg, var(--vgl-color-surface-alt, #f7f8fa), var(--vgl-color-border, #e5e7eb));
+}
+
+/* Discount badge anchored to media. */
+.virgol-card-badge {
+	position: absolute;
+	inset-inline-start: 10px;
+	top: 10px;
+	z-index: 2;
+	box-shadow: var(--vgl-shadow-sm, 0 1px 2px rgba(15, 23, 42, .06));
+}
+
+/* Card body. */
+.virgol-card-body {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px;
+	flex: 1;
+}
+
+.virgol-card-title {
+	margin: 0;
+	font-size: var(--vgl-font-size-base, 14px);
+	font-weight: 500;
+	line-height: 1.7;
+}
+
+.virgol-card-title a {
+	color: var(--vgl-color-text, #111827);
+	text-decoration: none;
+	transition: color var(--vgl-transition-fast, .15s);
+}
+
+.virgol-card-title a:hover {
+	color: var(--vgl-color-primary, #0f5ef7);
+}
+
+/* Two-line clamp for uniform grid heights. */
+.virgol-card-title {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	min-height: calc(2 * 1.7em);
+}
+
+/* Rating. */
+.virgol-card-rating {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: var(--vgl-font-size-sm, 12px);
+	color: var(--vgl-color-text-muted, rgba(17, 24, 39, .62));
+}
+
+.virgol-card-rating__score {
+	color: var(--vgl-color-warning, #d97706);
+	font-weight: 700;
+}
+
+/* Price. */
+.virgol-card-price {
+	margin-top: auto;
+	font-size: var(--vgl-font-size-base, 14px);
+	color: var(--vgl-color-text, #111827);
+	line-height: 1.6;
+}
+
+.virgol-card-price del {
+	color: var(--vgl-color-text-faint, rgba(17, 24, 39, .42));
+	font-size: var(--vgl-font-size-sm, 12px);
+	margin-inline-end: 6px;
+}
+
+.virgol-card-price ins {
+	text-decoration: none;
+	color: var(--vgl-color-primary, #0f5ef7);
+	font-weight: 700;
+}
+
+/* Stock. */
+.virgol-card-stock--out .virgol-badge {
+	color: var(--vgl-color-text-muted, rgba(17, 24, 39, .62));
+}
+
+/* Add to cart. */
+.virgol-card-cart {
+	width: 100%;
+}
+
+/* -------------------------------- Hover FX -------------------------------- */
+.virgol-hover--lift:hover {
+	transform: translateY(-4px);
+	box-shadow: var(--vgl-shadow-lg, 0 16px 40px rgba(15, 23, 42, .16));
+}
+
+.virgol-hover--zoom .virgol-card-media img:hover {
+	transform: scale(1.06);
+}
+
+.virgol-hover--reveal-cart .virgol-card-cart {
+	opacity: 0;
+	transform: translateY(6px);
+	transition: opacity var(--vgl-transition-base, .25s), transform var(--vgl-transition-base, .25s);
+}
+
+.virgol-hover--reveal-cart:hover .virgol-card-cart {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+/* Reveal-cart fallback: always visible on touch devices. */
+@media (hover: none) {
+	.virgol-hover--reveal-cart .virgol-card-cart {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* Preset: minimal - flatter surfaces. */
+.virgol-card--minimal {
+	border-color: transparent;
+	box-shadow: none;
+}
+
+.virgol-card--minimal:hover {
+	box-shadow: var(--vgl-shadow-md, 0 6px 16px rgba(15, 23, 42, .1));
+}
+
+/* Preset: bold - stronger emphasis. */
+.virgol-card--bold .virgol-card-title {
+	font-weight: 700;
+	font-size: var(--vgl-font-size-lg, 16px);
+}
+
+.virgol-card--bold .virgol-card-price {
+	font-size: var(--vgl-font-size-lg, 16px);
+}
+
+/* Preset: wide - horizontal media (grid pairs with virgol-grid--list). */
+.virgol-card--wide .virgol-card-media {
+	aspect-ratio: 4 / 3;
+}
+
+/* Grid item wrapper. */
+.virgol-grid-item {
+	min-width: 0;
+}
+
+/* Empty grid state. */
+.virgol-empty__icon {
+	font-size: 32px;
+	margin-bottom: 8px;
+	opacity: .6;
+}

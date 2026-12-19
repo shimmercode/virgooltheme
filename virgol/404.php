@@ -1,28 +1,27 @@
 <?php
 /**
- * 404 page.
+ * VIRGOL — 404 template.
  *
- * @package Virgol
+ * @package VIRGOL
  */
+
+declare( strict_types = 1 );
 
 defined( 'ABSPATH' ) || exit;
 
 get_header();
 ?>
-<div class="vg-container vg-page vg-page--404">
-	<div class="vg-empty">
-		<p class="vg-empty__code" aria-hidden="true">404</p>
-		<h1 class="vg-empty__title"><?php esc_html_e( 'Page not found', 'virgol' ); ?></h1>
-		<p class="vg-empty__text">
-			<?php esc_html_e( 'The page you were looking for has moved or never existed. Try a search instead.', 'virgol' ); ?>
-		</p>
-		<?php get_search_form(); ?>
-		<p>
-			<a class="vg-btn vg-btn--primary" href="<?php echo esc_url( home_url( '/' ) ); ?>">
-				<?php esc_html_e( 'Back to home', 'virgol' ); ?>
-			</a>
-		</p>
-	</div>
-</div>
+<main id="vgl-content" class="vgl-main vgl-container" role="main">
+	<section class="vgl-404">
+		<div class="vgl-404__code">۴۰۴</div>
+		<h1><?php esc_html_e( 'صفحه مورد نظر یافت نشد', 'virgol' ); ?></h1>
+		<p><?php esc_html_e( 'ممکن است نشانی را اشتباه وارد کرده باشید یا این صفحه حذف شده باشد.', 'virgol' ); ?></p>
+		<div class="vgl-404__actions">
+			<a class="virgol-btn virgol-btn--primary" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'صفحه اصلی', 'virgol' ); ?></a>
+			<a class="virgol-btn virgol-btn--outline" href="<?php echo esc_url( home_url( '/shop/' ) ); ?>"><?php esc_html_e( 'فروشگاه', 'virgol' ); ?></a>
+		</div>
+		<div class="vgl-404__search"><?php get_search_form(); ?></div>
+	</section>
+</main>
 <?php
 get_footer();

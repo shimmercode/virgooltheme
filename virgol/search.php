@@ -1,62 +1,48 @@
 <?php
 /**
- * Search results.
+ * VIRGOL — Search results template (blog/search fallback).
+ * Product search is handled by the shop archive + live search overlay.
  *
- * @package Virgol
+ * @package VIRGOL
  */
+
+declare( strict_types = 1 );
 
 defined( 'ABSPATH' ) || exit;
 
 get_header();
+
+if ( class_exists( 'VIRGOL_Child\Render\Chrome' ) ) {
+	VIRGOL_Child\Render\Chrome::page_title_band();
+}
 ?>
-<div class="vg-container vg-layout">
-	<div class="vg-layout__primary">
-		<header class="vg-page-head">
-			<h1 class="vg-page-head__title">
-				<?php
-				printf(
-					/* translators: %s: search query. */
-					esc_html__( 'Results for “%s”', 'virgol' ),
-					esc_html( get_search_query() )
-				);
-				?>
-			</h1>
-			<p class="vg-page-head__desc">
-				<?php
-				printf(
-					/* translators: %d: number of results. */
-					esc_html( _n( '%d result', '%d results', (int) $GLOBALS['wp_query']->found_posts, 'virgol' ) ),
-					(int) $GLOBALS['wp_query']->found_posts
-				);
-				?>
-			</p>
-		</header>
-
-		<?php if ( have_posts() ) : ?>
-			<div class="vg-post-grid">
-				<?php
-				while ( have_posts() ) :
-					the_post();
-					get_template_part( 'template-parts/content', get_post_type() );
-				endwhile;
-				?>
-			</div>
+<main id="vgl-content" class="vgl-main vgl-container" role="main">
+	<?php if ( have_posts() ) : ?>
+		<div class="vgl-post-grid">
 			<?php
-			the_posts_pagination(
-				array(
-					'mid_size'  => 1,
-					'prev_text' => esc_html__( 'Previous', 'virgol' ),
-					'next_text' => esc_html__( 'Next', 'virgol' ),
-					'class'     => 'vg-pagination',
-				)
-			);
+			while ( have_posts() ) :
+				the_post();
+				?>
+				<article <?php post_class( 'vgl-post-card' ); ?>>
+					<div class="vgl-post-card__body">
+						<h2 class="vgl-post-card__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
+						<p class="vgl-post-card__excerpt"><?php echo esc_html( get_the_excerpt() ); ?></p>
+					</div>
+				</article>
+				<?php
+			endwhile;
 			?>
-		<?php else : ?>
-			<?php get_template_part( 'template-parts/content', 'none' ); ?>
-		<?php endif; ?>
-	</div>
-
-	<?php get_sidebar(); ?>
-</div>
+		</div>
+		<nav class="vgl-pagination">
+			<?php the_posts_pagination( array( 'prev_text' => '&rsaquo;', 'next_text' => '&lsaquo;' ) ); ?>
+		</nav>
+	<?php else : ?>
+		<section class="vgl-empty">
+			<h1><?php esc_html_e( 'موردی برای جستجوی شما یافت نشد', 'virgol' ); ?></h1>
+			<p><?php echo esc_html( sprintf( __( 'عبارت جستجو: «%s»', 'virgol' ), get_search_query() ) ); ?></p>
+			<?php get_search_form(); ?>
+		</section>
+	<?php endif; ?>
+</main>
 <?php
 get_footer();

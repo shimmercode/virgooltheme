@@ -1,61 +1,44 @@
-# Changelog
+# Changelog — VIRGOL (unified theme)
 
-All notable changes to VIRGOL are documented here. The format follows
-Keep a Changelog; the project uses semantic versioning.
+Format: this changelog starts at the unified single-theme product. Historical entries for the six-package product line (Core 1.0.0 → 1.2.0 and the package releases) are preserved in the legacy repositories and release archives; they are **internal history**, not part of the customer-facing product anymore.
 
-## [0.1.0] — 2026-12-19
+## 2.0.0 — 2026-12-18
+
+**The unified release.** Everything ships inside one WordPress theme: storefront, builders, Motion engine, Iranian capability modules, unified Persian RTL administration.
 
 ### Added
 
-**Core**
-- Theme bootstrap (`functions.php` + `inc/Core`) with a PSR-4 autoloader, a small
-  service container, a module registry and compatibility gates for PHP,
-  WooCommerce, Elementor, Elementor Pro and HPOS.
-- Settings schema (`inc/Options/Schema.php`) as the single source of truth for
-  defaults, validation, admin controls and design tokens.
-- Options store with per-field sanitisation, memoisation and default seeding on
-  activation.
+- Single installable theme `virgol-theme-2.0.0.zip` (WP theme uploader path verified by `Theme_Upgrader`).
+- Design system: global tokens (color/typography/spacing/radius/shadows/breakpoints), component library, Persian fonts (Vazirmatn), RTL-first.
+- Header & Footer builders with multi-layout surfaces, sticky/transparent behaviour, announcement bar, mega menu (auto product-category mega with children), mobile off-canvas drawer.
+- Product card engine: hover gallery, sale badge, wishlist, quick view, variable-product support — all data-driven from WooCommerce.
+- Shop archive: grid/list, AJAX filters, live search (REST), toolbar, active-filter chips.
+- Visual Builder: canvas editor (add/remove/duplicate/reorder layers, select, inspector, undo/redo, responsive modes, display conditions, template library, import/export) with server-rendered frontend output.
+- Motion Slider engine: scenes, layers, keyframes, easing, in/out animations, duration timeline, touch slider; frontend output reflects saved documents.
+- Elementor integration: 4 native widgets (Builder Template, Category Tiles, Motion Slider, Products Grid) — soft dependency.
+- Iranian modules (independently toggleable via the module registry): SMS OTP auth (+ Mock gateway), geo/provinces, address book, invoicing, postal label, order tracking, wallet (append-only ledger + solvency + idempotency + audited admin adjustments), loyalty, live search engine, customer dashboard, warranty, favorites, account security, campaigns, abandoned cart, price alerts, bundles.
+- Demo importer & purge (tag-scoped, idempotent, data-safe) with dashboard buttons.
+- Unified Persian RTL admin dashboard (overview, modules, settings, logs, Visual Builder) under a single menu.
+- HPOS support (orders stored HPOS-first; verified with real order operations).
 
-**Design system**
-- Token generator producing CSS custom properties for colour, typography,
-  spacing, radius, shadow, container width, motion and easing.
-- Three font presets including a self-hosted Persian font (Vazirmatn, OFL).
-- RTL stylesheet; logical CSS properties used across components.
+### Fixed (this verification round, pre-GA)
 
-**Header / footer**
-- Declarative header layouts (classic, centered, minimal) with sticky and
-  transparent modes, search panel, account/wishlist/cart actions and an
-  off-canvas mobile navigation.
-- Footer layouts (4 columns, 3 columns, minimal) plus four footer widget areas.
-- Inline SVG icon set and a filterable element/layout registry.
+- Demo Motion Slider scenes were written to a legacy meta key (`_vgl_scenes`) while the renderer reads the canonical key — the demo hero rendered empty. Now persists through the official slider document writer. (`40a162d`)
+- Builder/slider documents stored JSON with `\uXXXX` escapes, which WordPress meta storage unslashes on write — Persian text corrupted. Documents now stored with `JSON_UNESCAPED_UNICODE`. (`40a162d`)
+- Visual Builder container components referenced a renderer class through the wrong namespace; every section/columns render failed silently. Fixed to the `Render` namespace FQN. (`40a162d`)
+- Persian-digit conversion corrupted HTML character references in prices (`&#36;` → invalid entity rendered as raw text). Digit conversion is now entity-aware. (`2b98c08`)
 
-**Commerce**
-- WooCommerce integration layer with wrappers, grid density, shop toolbar,
-  grid/list switching, cart drawer fragments, AJAX quick view, wishlist
-  (user meta for members, cookie for guests) and variation swatch dots.
-- Canonical `Virgol\Woo\ProductCard` renderer shared by the archive and widgets.
+### Security & data
 
-**Elementor**
-- VIRGOL widget category, base widget with shared controls, `Products` grid
-  widget (real WooCommerce queries) and `Section title` widget.
+- Nonce + capability checks on every admin-post/REST mutation; direct file access guards; sanitize/escape on all outputs.
+- Wallet ledger is append-only: no UPDATE/DELETE paths exist for balance rows; balance is the SUM of deltas; overdraft rejected outside audited admin adjustments.
+- Demo purge is meta-tag scoped; users, orders, wallet ledgers and untagged content are never touched.
 
-**Admin**
-- Appearance → VIRGOL control centre: schema-driven tabs, validated saving,
-  reset-to-defaults and a live system-status screen.
+### Known limits (declared)
 
-**Assets**
-- Token-driven base stylesheet, WooCommerce stylesheet loaded only on commerce
-  screens, admin stylesheet, and a dependency-free interaction script
-  (drawers, search, quick view, wishlist, view switching, cart fragments).
+- Real SMS/payment provider delivery requires customer credentials (Mock/COO paths verified); performance benchmarking and multi-site not exercised in this QA round — see `docs/TEST-REPORT.md` §6.
 
-**Docs**
-- Project audit set under `docs/project` (baseline, source inventory, licence
-  audit, dependency map, existing-theme audit, blockers, roadmap).
+## Historical (internal, for traceability)
 
-### Known limitations
-
-- WooCommerce and Elementor could not be executed in the build sandbox; their
-  integrations are implemented and statically verified but not yet runtime
-  tested. See `docs/project/BLOCKERS.md`.
-- The demo importer, wallet/OTP/shipping modules, SEO/performance audits and the
-  full browser QA matrix from the directive are not part of this build yet.
+- virgol-core 1.0.0 → 1.2.0 (canonical Git history and release archives preserved; canonical schema v1.2: InnoDB, utf8mb4, versioned migrations).
+- Legacy package releases (child, visual-builder, elementor, modules, motion-slider) — superseded by this unified theme; kept only as development history.

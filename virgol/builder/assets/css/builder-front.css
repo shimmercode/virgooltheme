@@ -1,0 +1,89 @@
+/**
+ * VIRGOL Visual Builder - frontend styles for rendered templates.
+ * Token-driven, RTL-first, mirrors the preview CSS in builder.js.
+ */
+
+.virgol-section {
+	margin-bottom: var(--vgl-layout-card-gap, 20px);
+}
+
+.virgol-section--full {
+	width: 100%;
+}
+
+.virgol-columns {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: var(--vgl-layout-card-gap, 20px);
+}
+
+.virgol-columns--1 { grid-template-columns: 1fr; }
+.virgol-columns--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.virgol-columns--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.virgol-columns--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+@media (max-width: 767px) {
+	.virgol-columns--stack { grid-template-columns: 1fr; }
+
+	.virgol-columns--3,
+	.virgol-columns--4 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.virgol-column--center {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+.virgol-column--span-2 { grid-column: span 2; }
+.virgol-column--span-3 { grid-column: span 3; }
+
+.virgol-align-start { text-align: start; }
+.virgol-align-center { text-align: center; }
+.virgol-align-end { text-align: end; }
+
+.virgol-heading {
+	margin: 0 0 12px;
+	font-weight: 700;
+	color: var(--vgl-color-text, #111827);
+	line-height: 1.5;
+}
+
+.virgol-text p {
+	margin: 0 0 8px;
+	line-height: 1.9;
+	color: var(--vgl-color-text, #111827);
+}
+
+.virgol-btn-wrap {
+	margin: 8px 0;
+}
+
+.virgol-btn-wrap[data-align="center"] { text-align: center; }
+.virgol-btn-wrap[data-align="end"] { text-align: start; }
+
+.virgol-image {
+	margin: 0;
+}
+
+.virgol-image img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+.virgol-divider {
+	border: 0;
+	border-top: 1px solid var(--vgl-color-border, #e5e7eb);
+	margin: 16px 0;
+}
+
+.virgol-spacer {
+	width: 100%;
+}
+
+.virgol-shortcode-widget {
+	width: 100%;
+}

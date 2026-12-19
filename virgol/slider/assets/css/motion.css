@@ -1,0 +1,93 @@
+/**
+ * VIRGOL Motion Slider - public styles (VGL-073).
+ *
+ * Layout contract: the wrapper reserves the exact box via inline
+ * aspect-ratio; scenes stack absolutely inside it. The engine only mutates
+ * transform/opacity -> zero CLS at any point of the load/animation.
+ * RTL-safe: no directional properties are touched anywhere.
+ */
+
+.vgl-ms {
+	position: relative;
+	overflow: hidden;
+	contain: layout paint;
+	isolation: isolate;
+	background: #111214; /* dark-neutral placeholder until images paint */
+}
+
+.vgl-ms__scene {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	transform-origin: 50% 50%;
+	will-change: transform, opacity;
+	backface-visibility: hidden;
+}
+
+.vgl-ms__scene:first-child {
+	opacity: 1; /* No-JS / reduced-motion static fallback. */
+}
+
+.vgl-ms__img {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: var(--vgl-ms-fit, cover);
+	display: block;
+}
+
+.vgl-ms__caption {
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	padding: clamp(12px, 4%, 32px);
+	color: #fff;
+	text-align: start;
+	background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+}
+
+.vgl-ms__title {
+	margin: 0;
+	font-size: clamp(1.1rem, 3vw, 1.9rem);
+	line-height: 1.4;
+}
+
+.vgl-ms__subtitle {
+	margin: 4px 0 10px;
+	font-size: clamp(0.85rem, 2vw, 1.05rem);
+	opacity: 0.9;
+}
+
+.vgl-ms__cta {
+	display: inline-block;
+	padding: 8px 18px;
+	border-radius: 6px;
+	background: #e11d48;
+	color: #fff;
+	text-decoration: none;
+	font-weight: 600;
+}
+
+.vgl-ms__cta:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
+
+/**
+ * Reduced-motion fallback: first scene only, nothing ever animates.
+ */
+@media (prefers-reduced-motion: reduce) {
+	.vgl-ms__scene {
+		will-change: auto;
+	}
+
+	.vgl-ms__scene:first-child {
+		opacity: 1 !important;
+		transform: none !important;
+	}
+
+	.vgl-ms__scene:not(:first-child) {
+		opacity: 0 !important;
+	}
+}

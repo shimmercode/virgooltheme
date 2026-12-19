@@ -1,0 +1,986 @@
+/**
+ * VIRGOL chrome - header, mega menu, footer, page band, drawer.
+ * Token-driven (virgol-layout-tokens) and RTL-first.
+ */
+
+/* ------------------------------ Foundations ------------------------------ */
+.virgol-body {
+        background: var(--vgl-color-surface, #ffffff);
+        color: var(--vgl-color-text, #111827);
+}
+
+.virgol-body .website-wrapper {
+        background: var(--vgl-color-surface, #fff);
+}
+
+.vgl-container {
+        width: 100%;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 16px;
+}
+
+.virgol-main {
+        min-height: 40vh;
+        display: block;
+}
+
+.vgl-content-wrap {
+        padding-top: 24px;
+        padding-bottom: 48px;
+}
+
+.virgol-body .virgol-main > .container,
+.virgol-body .virgol-main .main-container {
+        width: 100%;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 16px;
+}
+
+/* ---------------------------- Announcement bar --------------------------- */
+.vgl-announce {
+        background: var(--vgl-announce-bg, #0b1220);
+        color: #e7ecf5;
+        font-size: var(--vgl-font-size-sm, 12.5px);
+}
+
+.vgl-announce .vgl-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 36px;
+}
+
+.vgl-announce__text {
+        margin: 0;
+        opacity: .92;
+        letter-spacing: .1px;
+}
+
+.vgl-announce__links {
+        display: flex;
+        gap: 14px;
+}
+
+.vgl-announce__links a {
+        color: #b9c5db;
+        text-decoration: none;
+        transition: color var(--vgl-transition-base, .25s);
+}
+
+.vgl-announce__links a:hover {
+        color: #fff;
+}
+
+/* ------------------------------- Header ---------------------------------- */
+.vgl-header {
+        background: var(--vgl-color-surface, #fff);
+        position: relative;
+        z-index: 60;
+}
+
+.vgl-header--main {
+        border-bottom: 1px solid var(--vgl-color-border, #eef0f4);
+}
+
+.vgl-header__row {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        min-height: 74px;
+}
+
+/* Logo */
+.vgl-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        flex-shrink: 0;
+}
+
+.vgl-logo__mark {
+        display: block;
+}
+
+.vgl-logo__text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.25;
+}
+
+.vgl-logo__text strong {
+        font-family: var(--vgl-font-display, Estedad, inherit);
+        font-size: 21px;
+        font-weight: 800;
+        color: var(--vgl-color-text, #111827);
+        letter-spacing: .5px;
+        direction: ltr;
+}
+
+.vgl-logo__text small {
+        font-size: 11px;
+        color: var(--vgl-color-text-muted, rgba(17, 24, 39, .55));
+}
+
+/* Search */
+.vgl-search {
+        flex: 1 1 auto;
+        max-width: 620px;
+}
+
+.vgl-search form {
+        display: flex;
+        align-items: center;
+        background: var(--vgl-color-surface-alt, #f4f6f9);
+        border: 1px solid transparent;
+        border-radius: var(--vgl-radius-lg, 14px);
+        overflow: hidden;
+        transition: border-color var(--vgl-transition-base, .25s), background-color var(--vgl-transition-base, .25s);
+        position: relative;
+}
+
+.vgl-search form:focus-within {
+        background: #fff;
+        border-color: var(--vgl-color-primary, #0f5ef7);
+        box-shadow: var(--vgl-shadow-primary, 0 8px 24px rgba(15, 94, 247, .14));
+}
+
+.vgl-search input[type="search"] {
+        flex: 1 1 auto;
+        width: 100%;
+        min-width: 0;
+        height: 44px;
+        border: 0;
+        background: transparent;
+        padding: 10px 18px;
+        font-family: inherit;
+        font-size: var(--vgl-font-size-base, 14px);
+        color: var(--vgl-color-text, #111827);
+        outline: none;
+        appearance: none;
+        box-shadow: none;
+        line-height: 1.6;
+        margin: 0;
+}
+
+.virgol-body .vgl-search input[type="search"]:focus,
+.virgol-body .vgl-search input[type="search"]:focus-visible {
+        outline: none;
+        box-shadow: none;
+}
+
+.vgl-search input[type="search"]::placeholder {
+        color: var(--vgl-color-text-muted, rgba(17, 24, 39, .45));
+}
+
+.vgl-search button[type="submit"] {
+        border: 0;
+        background: transparent;
+        color: var(--vgl-color-text-muted, rgba(17, 24, 39, .6));
+        padding: 8px 16px;
+        cursor: pointer;
+        transition: color var(--vgl-transition-base, .25s);
+}
+
+.vgl-search button[type="submit"]:hover {
+        color: var(--vgl-color-primary, #0f5ef7);
+}
+
+/* Suggestions panel (progressively enhanced by virgol-frontend.js) */
+.vgl-search .virgol-search-suggestions {
+        position: absolute;
+        inset-inline: 0;
+        top: calc(100% + 8px);
+        background: #fff;
+        border: 1px solid var(--vgl-color-border, #eef0f4);
+        border-radius: var(--vgl-radius-lg, 14px);
+        box-shadow: 0 18px 48px rgba(11, 18, 32, .14);
+        z-index: 90;
+        overflow: hidden;
+        display: none;
+        direction: rtl;
+}
+
+.vgl-search .virgol-search-suggestions.is-open {
+        display: block;
+}
+
+.virgol-suggestion-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px;
+        text-decoration: none;
+        color: var(--vgl-color-text, #111827);
+        border-bottom: 1px solid var(--vgl-color-border, #f2f4f8);
+        transition: background-color .15s;
+}
+
+.virgol-suggestion-item:last-child {
+        border-bottom: 0;
+}
+
+.virgol-suggestion-item:hover {
+        background: var(--vgl-color-primary-soft, rgba(15, 94, 247, .06));
+}
+
+.virgol-suggestion-item img {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+        border-radius: 8px;
+        flex-shrink: 0;
+        background: #fff;
+}
+
+/* Actions */
+.vgl-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+}
+
+.vgl-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 12px;
+        border-radius: var(--vgl-radius, 10px);
+        color: var(--vgl-color-text, #111827);
+        text-decoration: none;
+        transition: background-color var(--vgl-transition-base, .25s), color var(--vgl-transition-base, .25s);
+        position: relative;
+}
+
+.vgl-action:hover {
+        background: var(--vgl-color-primary-soft, rgba(15, 94, 247, .08));
+        color: var(--vgl-color-primary, #0f5ef7);
+}
+
+.vgl-action__label {
+        font-size: var(--vgl-font-size-sm, 12.5px);
+        font-weight: 600;
+        white-space: nowrap;
+}
+
+.vgl-action--cart {
+        background: var(--vgl-color-primary-soft, rgba(15, 94, 247, .1));
+        color: var(--vgl-color-primary, #0f5ef7);
+}
+
+.vgl-action--cart:hover {
+        background: var(--vgl-color-primary, #0f5ef7);
+        color: #fff;
+}
+
+.vgl-cart-badge-wrap {
+        position: absolute;
+        top: -3px;
+        inset-inline-start: 24px;
+}
+
+/* Deterministic placement on the icon corner (dir-aware, physical props). */
+[dir="rtl"] .vgl-cart-badge-wrap {
+        inset-inline-start: auto;
+        right: 12px;
+        left: auto;
+}
+
+[dir="ltr"] .vgl-cart-badge-wrap {
+        inset-inline-start: auto;
+        left: 12px;
+        right: auto;
+}
+
+.virgol-cart-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 19px;
+        height: 19px;
+        padding: 0 5px;
+        background: var(--vgl-color-danger, #e11d48);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 999px;
+        line-height: 1;
+        box-shadow: 0 0 0 2px #fff;
+}
+
+.virgol-cart-badge:not(.has-items) {
+        background: var(--vgl-color-text-muted, #9aa3b2);
+}
+
+.vgl-cart-total {
+        font-size: var(--vgl-font-size-sm, 12.5px);
+        font-weight: 700;
+        white-space: nowrap;
+}
+
+/* ------------------------------- Nav bar --------------------------------- */
+.vgl-header--nav {
+        border-bottom: 1px solid var(--vgl-color-border, #eef0f4);
+        position: sticky;
+        top: 0;
+        z-index: 80;
+        background: rgba(255, 255, 255, .96);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 2px 10px rgba(11, 18, 32, .04);
+}
+
+.vgl-header__navrow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        min-height: 50px;
+}
+
+.vgl-nav {
+        flex: 1;
+        min-width: 0;
+}
+
+.vgl-menu {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+}
+
+.vgl-menu__item {
+        position: relative;
+}
+
+.vgl-menu > .vgl-menu__item > a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 12px 14px;
+        font-size: var(--vgl-font-size-base, 14px);
+        font-weight: 600;
+        color: var(--vgl-color-text, #111827);
+        text-decoration: none;
+        border-radius: var(--vgl-radius, 10px);
+        transition: color var(--vgl-transition-base, .25s), background-color var(--vgl-transition-base, .25s);
+}
+
+.vgl-menu > .vgl-menu__item > a:hover {
+        color: var(--vgl-color-primary, #0f5ef7);
+        background: var(--vgl-color-primary-soft, rgba(15, 94, 247, .07));
+}
+
+.vgl-menu__caret {
+        transition: transform .25s;
+}
+
+.vgl-menu__item--mega:hover .vgl-menu__caret {
+        transform: rotate(180deg);
+}
+
+.vgl-menu__badge {
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 999px;
+        color: #fff;
+        line-height: 1.6;
+}
+
+.vgl-menu__badge--hot {
+        background: var(--vgl-color-danger, #e11d48);
+}
+
+.vgl-menu__badge--new {
+        background: var(--vgl-color-success, #16a34a);
+}
+
+.vgl-hot-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border-radius: var(--vgl-radius, 10px);
+        background: linear-gradient(135deg, #e11d48, #f43f5e);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 6px 18px rgba(225, 29, 72, .3);
+        transition: transform var(--vgl-transition-base, .25s), box-shadow var(--vgl-transition-base, .25s);
+        flex-shrink: 0;
+}
+
+.vgl-hot-link:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 24px rgba(225, 29, 72, .4);
+        color: #fff;
+}
+
+/* Mega panel */
+.vgl-menu__item--mega:hover .vgl-mega {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+}
+
+.vgl-mega {
+        position: absolute;
+        top: 100%;
+        inset-inline-end: 0;
+        min-width: 340px;
+        background: #fff;
+        border: 1px solid var(--vgl-color-border, #eef0f4);
+        border-radius: 0 0 var(--vgl-radius-lg, 14px) var(--vgl-radius-lg, 14px);
+        box-shadow: 0 24px 60px rgba(11, 18, 32, .16);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(8px);
+        transition: opacity .2s, transform .2s, visibility .2s;
+        z-index: 95;
+}
+
+.vgl-mega .vgl-container {
+        padding: 18px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+}
+
+.vgl-mega__cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2px 22px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+}
+
+.vgl-mega__cols a {
+        display: block;
+        padding: 7px 2px;
+        color: var(--vgl-color-text, #334155);
+        text-decoration: none;
+        font-size: 13.5px;
+        border-radius: 8px;
+        transition: color .2s, padding .2s;
+}
+
+.vgl-mega__cols a:hover {
+        color: var(--vgl-color-primary, #0f5ef7);
+        padding-inline-start: 8px;
+}
+
+.vgl-mega__all {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--vgl-color-primary, #0f5ef7);
+        text-decoration: none;
+}
+
+/* ------------------------------ Page band -------------------------------- */
+.vgl-pageband {
+        background: var(--vgl-color-surface-alt, #f7f8fb);
+        border-bottom: 1px solid var(--vgl-color-border, #eef0f4);
+        padding: 18px 0;
+}
+
+.vgl-breadcrumb {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 12.5px;
+        color: var(--vgl-color-text-muted, rgba(17, 24, 39, .6));
+}
+
+.vgl-breadcrumb a {
+        color: inherit;
+        text-decoration: none;
+        transition: color .2s;
+}
+
+.vgl-breadcrumb a:hover {
+        color: var(--vgl-color-primary, #0f5ef7);
+}
+
+.vgl-breadcrumb__sep {
+        opacity: .5;
+}
+
+/* ------------------------------ Mobile burger ---------------------------- */
+.vgl-burger {
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4.5px;
+        width: 42px;
+        height: 42px;
+        padding: 10px;
+        background: var(--vgl-color-surface-alt, #f4f6f9);
+        border: 0;
+        border-radius: var(--vgl-radius, 10px);
+        cursor: pointer;
+}
+
+.vgl-burger span {
+        display: block;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--vgl-color-text, #111827);
+}
+
+/* -------------------------------- Drawer --------------------------------- */
+.vgl-drawer__backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(11, 18, 32, .5);
+        z-index: 98;
+        opacity: 0;
+        transition: opacity .25s;
+}
+
+.vgl-drawer__panel {
+        position: fixed;
+        top: 0;
+        inset-inline-end: 0;
+        width: min(320px, 86vw);
+        height: 100dvh;
+        background: #fff;
+        z-index: 99;
+        transform: translateX(100%);
+        transition: transform .3s cubic-bezier(.25, .8, .35, 1);
+        display: flex;
+        flex-direction: column;
+        box-shadow: -18px 0 50px rgba(11, 18, 32, .2);
+}
+
+[dir="rtl"] .vgl-drawer__panel {
+        transform: translateX(-100%);
+}
+
+.vgl-drawer.is-open .vgl-drawer__panel {
+        transform: translateX(0);
+}
+
+.vgl-drawer.is-open .vgl-drawer__backdrop {
+        opacity: 1;
+}
+
+.vgl-drawer__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--vgl-color-border, #eef0f4);
+}
+
+.vgl-drawer__close {
+        width: 38px;
+        height: 38px;
+        border: 0;
+        background: var(--vgl-color-surface-alt, #f4f6f9);
+        border-radius: 10px;
+        font-size: 22px;
+        cursor: pointer;
+        color: var(--vgl-color-text, #111827);
+}
+
+.vgl-drawer__body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+}
+
+.vgl-drawer__menu {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+}
+
+.vgl-drawer__menu a {
+        display: block;
+        padding: 11px 12px;
+        border-radius: 10px;
+        color: var(--vgl-color-text, #111827);
+        text-decoration: none;
+        font-size: 14.5px;
+        font-weight: 500;
+        transition: background-color .2s;
+}
+
+.vgl-drawer__menu a:hover {
+        background: var(--vgl-color-primary-soft, rgba(15, 94, 247, .07));
+        color: var(--vgl-color-primary, #0f5ef7);
+}
+
+.vgl-drawer__actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+}
+
+/* -------------------------------- Footer --------------------------------- */
+.vgl-footer {
+        margin-top: 56px;
+        background: var(--vgl-footer-bg, #0b1220);
+        color: #c3cdde;
+}
+
+/* Services strip overlapping the page bottom */
+.vgl-footer__services {
+        background: var(--vgl-color-surface, #fff);
+        color: var(--vgl-color-text, #111827);
+        transform: translateY(-30px);
+        margin-bottom: -8px;
+}
+
+.vgl-footer__services .vgl-container {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1px;
+        background: var(--vgl-color-border, #eef0f4);
+        border-radius: var(--vgl-radius-lg, 16px);
+        box-shadow: 0 22px 55px rgba(11, 18, 32, .1);
+        overflow: hidden;
+}
+
+.vgl-service {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #fff;
+        padding: 20px 22px;
+}
+
+.vgl-service__icon {
+        color: var(--vgl-color-primary, #0f5ef7);
+        display: inline-flex;
+        flex-shrink: 0;
+}
+
+.vgl-service__text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.5;
+}
+
+.vgl-service__text strong {
+        font-size: 14px;
+        font-weight: 700;
+}
+
+.vgl-service__text small {
+        font-size: 12px;
+        color: var(--vgl-color-text-muted, rgba(17, 24, 39, .55));
+}
+
+.vgl-footer__main {
+        padding: 26px 0 8px;
+}
+
+.vgl-footer__grid {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr 1fr 1fr;
+        gap: 34px;
+}
+
+.vgl-footer__about p {
+        font-size: 13px;
+        line-height: 2;
+        opacity: .85;
+        margin: 12px 0 0;
+}
+
+.vgl-footer__contact {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+}
+
+.vgl-footer__about .vgl-logo__text strong {
+        color: #fff;
+}
+
+.vgl-footer__about .vgl-logo__text small {
+        color: #8fa0bd;
+}
+
+.vgl-footer__col h4 {
+        margin: 0 0 14px;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 700;
+}
+
+.vgl-footer__col ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+}
+
+.vgl-footer__col a {
+        color: #aab7cd;
+        font-size: 13px;
+        text-decoration: none;
+        transition: color .2s, padding .2s;
+}
+
+.vgl-footer__col a:hover {
+        color: #fff;
+        padding-inline-end: 6px;
+}
+
+.vgl-footer__payments {
+        border-top: 1px solid rgba(255, 255, 255, .08);
+        padding: 16px 0;
+}
+
+.vgl-footer__payments .vgl-container {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+}
+
+.vgl-footer__payments-label {
+        font-size: 12px;
+        opacity: .7;
+}
+
+.vgl-footer__badges {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+}
+
+.vgl-paybadge {
+        background: rgba(255, 255, 255, .08);
+        border: 1px solid rgba(255, 255, 255, .1);
+        color: #dbe4f2;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 8px;
+}
+
+.vgl-footer__copyright {
+        border-top: 1px solid rgba(255, 255, 255, .08);
+        padding: 16px 0;
+        font-size: 12.5px;
+}
+
+.vgl-footer__copyright .vgl-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+}
+
+.vgl-footer__copyright p {
+        margin: 0;
+        opacity: .8;
+}
+
+.vgl-footer__copyright strong {
+        color: #fff;
+}
+
+.vgl-footer__hint {
+        opacity: .5;
+}
+
+/* --------------------------- Favorites buttons --------------------------- */
+.vgl-fav-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: 1px solid var(--vgl-color-border, #e5e7eb);
+        background: #fff;
+        color: var(--vgl-color-text-muted, #64748b);
+        border-radius: 999px;
+        min-width: 34px;
+        height: 34px;
+        padding: 0 10px;
+        cursor: pointer;
+        font-size: 15px;
+        transition: color .2s, border-color .2s, transform .2s, background-color .2s;
+}
+
+.vgl-fav-btn:hover {
+        color: var(--vgl-color-danger, #e11d48);
+        border-color: var(--vgl-color-danger, #e11d48);
+        transform: translateY(-1px);
+}
+
+.vgl-fav-btn.is-active {
+        color: #fff;
+        background: var(--vgl-color-danger, #e11d48);
+        border-color: var(--vgl-color-danger, #e11d48);
+}
+
+.virgol-product-card {
+        position: relative;
+}
+
+.vgl-fav-btn--card {
+        position: absolute;
+        top: 10px;
+        inset-inline-start: 10px;
+        z-index: 5;
+        background: rgba(255, 255, 255, .92);
+        box-shadow: 0 4px 14px rgba(11, 18, 32, .12);
+}
+
+.vgl-fav-btn--single .vgl-fav-btn__label {
+        font-size: 12.5px;
+        font-weight: 600;
+}
+
+.vgl-single-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 14px;
+}
+
+/* ------------------------------ Responsive ------------------------------- */
+/* The VIRGOL chrome owns the mobile navigation identity: the parent's
+   sticky toolbar duplicates the header actions, so it is retired on the
+   storefront (parent theme untouched; option remains available). */
+.wd-toolbar {
+        display: none !important;
+}
+
+@media (max-width: 1024px) {
+        .vgl-action__label,
+        .vgl-cart-total {
+                display: none;
+        }
+
+        .vgl-footer__grid {
+                grid-template-columns: 1fr 1fr;
+        }
+
+        .vgl-footer__services .vgl-container {
+                grid-template-columns: repeat(2, 1fr);
+        }
+}
+
+@media (max-width: 768px) {
+        .vgl-burger {
+                display: flex;
+        }
+
+        .vgl-header__row {
+                min-height: 62px;
+                gap: 12px;
+        }
+
+        .vgl-search {
+                order: 4;
+                flex-basis: 100%;
+                max-width: none;
+                padding-bottom: 10px;
+        }
+
+        .vgl-header--nav {
+                display: none;
+        }
+
+        .vgl-announce__links {
+                display: none;
+        }
+
+        .vgl-announce .vgl-container {
+                justify-content: center;
+        }
+
+        .vgl-footer__services {
+                transform: none;
+                margin-top: -46px;
+                border-radius: 16px 16px 0 0;
+        }
+
+        .vgl-footer__services .vgl-container {
+                grid-template-columns: 1fr;
+        }
+
+        .vgl-footer__grid {
+                grid-template-columns: 1fr;
+                gap: 22px;
+        }
+}
+
+/* ------------------------------------------------------------------
+ * Skip link (a11y) + mobile announcement polish.
+ * ------------------------------------------------------------------ */
+
+.vgl-skip-link {
+	background: var(--vgl-color-primary, #0f5ef7);
+	border-radius: 0 0 10px 10px;
+	color: #fff;
+	left: 50%;
+	opacity: 0;
+	padding: 8px 18px;
+	position: fixed;
+	top: 0;
+	transform: translateX(-50%) translateY(-100%);
+	transition: transform .2s ease, opacity .2s ease;
+	z-index: 100000;
+}
+
+.vgl-skip-link:focus {
+	opacity: 1;
+	transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 768px) {
+	.vgl-announce .vgl-container {
+		gap: 8px;
+	}
+
+	.vgl-announce__text {
+		font-size: 11px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		max-width: 100%;
+	}
+}
+
+@media (max-width: 768px) {
+	.vgl-header__row {
+		flex-wrap: wrap;
+	}
+
+	.vgl-burger {
+		flex: 0 0 auto;
+	}
+
+	.vgl-logo {
+		flex: 1 1 auto;
+	}
+
+	.vgl-actions {
+		flex: 0 0 auto;
+	}
+}

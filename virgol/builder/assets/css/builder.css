@@ -1,0 +1,359 @@
+/**
+ * VIRGOL Visual Builder - editor UI (admin, RTL-first).
+ */
+
+.virgol-builder-wrap {
+	margin-inline-end: 0;
+}
+
+.virgol-builder-app {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+/* -------------------------------- Toolbar -------------------------------- */
+.vgl-toolbar {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 10px 14px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 10px;
+}
+
+.vgl-template-select,
+.vgl-title-input {
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	padding: 6px 10px;
+	font-family: inherit;
+}
+
+.vgl-title-input {
+	min-width: 200px;
+}
+
+.vgl-devices {
+	display: inline-flex;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.vgl-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 14px;
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 13px;
+	transition: background 150ms ease;
+}
+
+.vgl-btn:hover {
+	background: #e9e9eb;
+}
+
+.vgl-btn.is-active {
+	background: #2271b1;
+	color: #fff;
+	border-color: #2271b1;
+}
+
+.vgl-btn--primary {
+	background: var(--vgl-color-primary, #0f5ef7);
+	border-color: var(--vgl-color-primary, #0f5ef7);
+	color: #fff;
+	font-weight: 600;
+}
+
+.vgl-btn--primary:hover {
+	background: var(--vgl-color-primary-hover, #0d51d4);
+	color: #fff;
+}
+
+.vgl-btn--ghost {
+	background: rgba(15, 94, 247, .08);
+	border-color: transparent;
+	color: var(--vgl-color-primary, #0f5ef7);
+}
+
+/* --------------------------------- Layout --------------------------------- */
+.vgl-main {
+	display: grid;
+	grid-template-columns: 250px 1fr 300px;
+	gap: 12px;
+	align-items: start;
+}
+
+@media (max-width: 1100px) {
+	.vgl-main {
+		grid-template-columns: 1fr;
+	}
+}
+
+.vgl-panel {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 10px;
+	min-height: 480px;
+}
+
+.vgl-panel--library {
+	padding: 10px;
+}
+
+.vgl-panel--canvas {
+	padding: 20px;
+	background: #f0f0f1;
+	overflow: auto;
+}
+
+.vgl-panel--side {
+	padding: 10px;
+	position: sticky;
+	top: 40px;
+}
+
+.vgl-panel-title {
+	font-weight: 700;
+	padding-bottom: 8px;
+	border-bottom: 1px solid #dcdcde;
+	margin-bottom: 10px;
+}
+
+/* -------------------------------- Library --------------------------------- */
+.vgl-lib-group-title {
+	font-size: 12px;
+	font-weight: 700;
+	color: #50575e;
+	margin: 10px 0 6px;
+}
+
+.vgl-lib-item {
+	padding: 8px 12px;
+	border: 1px dashed #c3c4c7;
+	border-radius: 8px;
+	margin-bottom: 6px;
+	cursor: grab;
+	font-size: 13px;
+	background: #f6f7f7;
+	transition: border-color 150ms ease, background 150ms ease;
+	user-select: none;
+}
+
+.vgl-lib-item:hover {
+	border-color: var(--vgl-color-primary, #0f5ef7);
+	background: #fff;
+}
+
+/* --------------------------------- Canvas --------------------------------- */
+.vgl-frame {
+	max-width: 1280px;
+	margin-inline: auto;
+	transition: max-width 300ms ease;
+}
+
+.vgl-frame--tablet {
+	max-width: 768px;
+}
+
+.vgl-frame--mobile {
+	max-width: 420px;
+}
+
+.vgl-node {
+	position: relative;
+	border: 1px solid #c3c4c7;
+	border-radius: 8px;
+	background: #fff;
+	margin-bottom: 10px;
+	cursor: pointer;
+}
+
+.vgl-node:hover {
+	border-color: #2271b1;
+}
+
+.vgl-node.is-selected {
+	border-color: var(--vgl-color-primary, #0f5ef7);
+	box-shadow: 0 0 0 2px rgba(15, 94, 247, .18);
+}
+
+.vgl-node--container {
+	background: #fbfbfc;
+}
+
+.vgl-node-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 4px 10px;
+	background: #f0f0f1;
+	border-bottom: 1px solid #dcdcde;
+	border-start-start-radius: 8px;
+	border-start-end-radius: 8px;
+}
+
+.vgl-node-type {
+	font-size: 11px;
+	font-weight: 700;
+	color: #50575e;
+}
+
+.vgl-node-actions {
+	display: inline-flex;
+	gap: 4px;
+}
+
+.vgl-node-btn {
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+	font-size: 12px;
+	padding: 2px 6px;
+	border-radius: 4px;
+	line-height: 1.4;
+}
+
+.vgl-node-btn:hover {
+	background: #dcdcde;
+}
+
+.vgl-node-btn--danger:hover {
+	background: #d63638;
+	color: #fff;
+}
+
+.vgl-node-children {
+	padding: 10px;
+}
+
+.vgl-node-preview {
+	padding: 18px 12px;
+	color: #646970;
+	font-size: 13px;
+}
+
+/* Drop zones. */
+.vgl-drop-empty,
+.vgl-drop-tail,
+.vgl-drop-inner {
+	border: 2px dashed #c3c4c7;
+	border-radius: 8px;
+	padding: 24px;
+	text-align: center;
+	color: #8c8f94;
+	font-size: 13px;
+	transition: border-color 150ms ease, background 150ms ease;
+}
+
+.vgl-drop-inner {
+	padding: 12px;
+	margin-top: 6px;
+}
+
+.vgl-drop-empty.is-dropping,
+.vgl-drop-tail.is-dropping,
+.vgl-drop-inner.is-dropping,
+.vgl-node.is-dropping {
+	border-color: var(--vgl-color-primary, #0f5ef7);
+	background: rgba(15, 94, 247, .06);
+}
+
+/* -------------------------------- Settings -------------------------------- */
+.vgl-settings-head {
+	padding-bottom: 6px;
+	border-bottom: 1px solid #dcdcde;
+	margin-bottom: 8px;
+}
+
+.vgl-settings-empty {
+	color: #8c8f94;
+	padding: 16px 0;
+	font-size: 13px;
+}
+
+.vgl-control {
+	margin-bottom: 10px;
+}
+
+.vgl-control label {
+	display: block;
+	font-size: 12px;
+	font-weight: 600;
+	color: #50575e;
+	margin-bottom: 4px;
+}
+
+.vgl-control input[type="text"],
+.vgl-control input[type="number"],
+.vgl-control select,
+.vgl-control textarea {
+	width: 100%;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	padding: 6px 8px;
+	font-family: inherit;
+}
+
+/* ------------------------------- Conditions -------------------------------- */
+.vgl-conditions {
+	margin-top: 16px;
+	border-top: 1px solid #dcdcde;
+	padding-top: 10px;
+}
+
+.vgl-condition-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	font-size: 12px;
+	padding: 6px 8px;
+	background: #f6f7f7;
+	border-radius: 6px;
+	margin-bottom: 6px;
+}
+
+/* -------------------------------- Preview --------------------------------- */
+.vgl-preview-modal {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, .55);
+	z-index: 100000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.vgl-preview-inner {
+	width: min(1100px, 92vw);
+	height: min(760px, 88vh);
+	background: #fff;
+	border-radius: 12px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+
+.vgl-preview-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 10px 14px;
+	border-bottom: 1px solid #dcdcde;
+}
+
+.vgl-preview-iframe {
+	flex: 1;
+	border: 0;
+	width: 100%;
+}

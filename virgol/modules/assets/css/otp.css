@@ -1,0 +1,5 @@
+.virgol-otp{border:1px solid var(--vgl-color-border,#e5e7eb);border-radius:var(--vgl-radius-lg,16px);padding:16px;margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.virgol-otp__row{display:flex;gap:8px}
+.virgol-otp__mobile,.virgol-otp__code{border:1px solid var(--vgl-color-border,#e5e7eb);border-radius:var(--vgl-radius-sm,8px);padding:9px 12px;font-family:inherit;flex:1;max-width:220px}
+.virgol-otp__message{font-size:var(--vgl-font-size-sm,12px);color:var(--vgl-color-primary,#0f5ef7)}
+.virgol-otp__message.virgol-otp__message--error{color:var(--vgl-color-danger,#dc2626)}

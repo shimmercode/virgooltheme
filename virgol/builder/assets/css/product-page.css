@@ -1,0 +1,311 @@
+/**
+ * VIRGOL single product page styles (VGL-033..036).
+ */
+
+/* Layout: gallery + summary side by side (RTL). */
+.virgol-product-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	gap: var(--vgl-layout-card-gap, 20px);
+	align-items: start;
+}
+
+@media (max-width: 900px) {
+	.virgol-product-layout {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* -------------------------------- Gallery --------------------------------- */
+.virgol-gallery {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.virgol-gallery__main {
+	position: relative;
+	border: 1px solid var(--vgl-color-border, #e5e7eb);
+	border-radius: var(--vgl-radius-lg, 16px);
+	overflow: hidden;
+	background: var(--vgl-color-surface-alt, #f7f8fa);
+	cursor: zoom-in;
+}
+
+.virgol-gallery__main img {
+	width: 100%;
+	height: auto;
+	display: block;
+}
+
+.virgol-gallery__main.virgol-zooming img {
+	transform: scale(1.6);
+	transition: transform 200ms ease;
+}
+
+.virgol-gallery__thumbs {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.virgol-gallery__thumb {
+	width: 64px;
+	height: 64px;
+	padding: 0;
+	border: 1px solid var(--vgl-color-border, #e5e7eb);
+	border-radius: var(--vgl-radius-sm, 8px);
+	overflow: hidden;
+	cursor: pointer;
+	background: var(--vgl-color-surface-alt, #f7f8fa);
+}
+
+.virgol-gallery__thumb img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.virgol-gallery__thumb.is-active {
+	border-color: var(--vgl-color-primary, #0f5ef7);
+}
+
+.virgol-gallery__extra {
+	align-self: flex-start;
+	border: 1px solid var(--vgl-color-border, #e5e7eb);
+	border-radius: var(--vgl-radius-sm, 8px);
+	background: var(--vgl-color-surface, #fff);
+	padding: 6px 12px;
+	font-family: inherit;
+	font-size: var(--vgl-font-size-sm, 12px);
+	cursor: pointer;
+	color: var(--vgl-color-text, #111827);
+}
+
+/* -------------------------------- Summary --------------------------------- */
+.virgol-product-summary {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.virgol-product-summary__title {
+	margin: 0;
+	font-size: var(--vgl-font-size-h3, 27px);
+	line-height: 1.5;
+	color: var(--vgl-color-text, #111827);
+}
+
+.virgol-product-summary__price {
+	font-size: var(--vgl-font-size-h4, 22px);
+	font-weight: 700;
+	color: var(--vgl-color-text, #111827);
+}
+
+.virgol-product-summary__price del {
+	font-size: var(--vgl-font-size-base, 14px);
+	color: var(--vgl-color-text-faint, rgba(17, 24, 39, .42));
+	margin-inline-end: 8px;
+}
+
+.virgol-product-summary__price ins {
+	text-decoration: none;
+	color: var(--vgl-color-primary, #0f5ef7);
+}
+
+/* Swatches. */
+.virgol-product-summary__swatches {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.virgol-product-summary__swatch-label {
+	font-size: var(--vgl-font-size-sm, 12px);
+	color: var(--vgl-color-text-muted, rgba(17, 24, 39, .62));
+}
+
+.virgol-swatch {
+	border: 1px solid var(--vgl-color-border, #e5e7eb);
+	border-radius: var(--vgl-radius-sm, 8px);
+	background: var(--vgl-color-surface, #fff);
+	padding: 5px 12px;
+	cursor: pointer;
+	font-family: inherit;
+	font-size: var(--vgl-font-size-sm, 12px);
+	color: var(--vgl-color-text, #111827);
+	transition: border-color var(--vgl-transition-fast, .15s), background var(--vgl-transition-fast, .15s);
+}
+
+.virgol-swatch.is-active {
+	border-color: var(--vgl-color-primary, #0f5ef7);
+	background: var(--vgl-color-primary-soft, rgba(15, 94, 247, .1));
+	color: var(--vgl-color-primary, #0f5ef7);
+}
+
+.virgol-product-summary__cart {
+	align-self: flex-start;
+	min-width: 200px;
+}
+
+.virgol-product-summary__unavailable {
+	color: var(--vgl-color-danger, #dc2626);
+	font-size: var(--vgl-font-size-sm, 12px);
+}
+
+.virgol-product-summary__meta {
+	font-size: var(--vgl-font-size-sm, 12px);
+	color: var(--vgl-color-text-muted, rgba(17, 24, 39, .62));
+}
+
+/* --------------------------------- Tabs ------------------------------------ */
+.virgol-product-tabs__nav {
+	display: flex;
+	gap: 4px;
+	border-bottom: 2px solid var(--vgl-color-border, #e5e7eb);
+	margin-bottom: 14px;
+	overflow-x: auto;
+}
+
+.virgol-tab {
+	border: 0;
+	background: transparent;
+	padding: 10px 16px;
+	cursor: pointer;
+	font-family: inherit;
+	font-size: var(--vgl-font-size-base, 14px);
+	color: var(--vgl-color-text-muted, rgba(17, 24, 39, .62));
+	border-bottom: 2px solid transparent;
+	margin-bottom: -2px;
+	white-space: nowrap;
+}
+
+.virgol-tab.is-active {
+	color: var(--vgl-color-primary, #0f5ef7);
+	border-bottom-color: var(--vgl-color-primary, #0f5ef7);
+	font-weight: 700;
+}
+
+.virgol-tab-panel {
+	display: none;
+	line-height: 1.9;
+	color: var(--vgl-color-text, #111827);
+}
+
+.virgol-tab-panel.is-active {
+	display: block;
+}
+
+.virgol-attrs-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.virgol-attrs-table th,
+.virgol-attrs-table td {
+	border: 1px solid var(--vgl-color-border, #e5e7eb);
+	padding: 8px 12px;
+	text-align: start;
+	font-size: var(--vgl-font-size-sm, 12px);
+}
+
+.virgol-attrs-table th {
+	width: 180px;
+	background: var(--vgl-color-surface-alt, #f7f8fa);
+}
+
+/* FAQ. */
+.virgol-faq__item {
+	border: 1px solid var(--vgl-color-border, #e5e7eb);
+	border-radius: var(--vgl-radius, 10px);
+	margin-bottom: 8px;
+	background: var(--vgl-color-surface, #fff);
+}
+
+.virgol-faq__item summary {
+	cursor: pointer;
+	padding: 10px 14px;
+	font-weight: 500;
+	color: var(--vgl-color-text, #111827);
+}
+
+.virgol-faq__answer {
+	padding: 0 14px 12px;
+	font-size: var(--vgl-font-size-sm, 12px);
+	color: var(--vgl-color-text-muted, rgba(17, 24, 39, .62));
+	line-height: 1.9;
+}
+
+/* Related. */
+.virgol-related-title {
+	font-size: var(--vgl-font-size-h4, 22px);
+	color: var(--vgl-color-text, #111827);
+	margin: 24px 0 14px;
+}
+
+/* Sticky bar. */
+.virgol-sticky-bar {
+	position: fixed;
+	inset-inline: 0;
+	bottom: 0;
+	z-index: var(--vgl-z-header, 120);
+	background: var(--vgl-color-surface, #fff);
+	border-top: 1px solid var(--vgl-color-border, #e5e7eb);
+	box-shadow: var(--vgl-shadow-lg, 0 16px 40px rgba(15, 23, 42, .16));
+	display: none;
+	align-items: center;
+	gap: 12px;
+	padding: 10px var(--vgl-layout-gutter, 16px);
+	direction: rtl;
+}
+
+.virgol-sticky-bar.is-visible {
+	display: flex;
+}
+
+.virgol-sticky-bar__thumb {
+	width: 44px;
+	height: 44px;
+	object-fit: contain;
+	border-radius: var(--vgl-radius-sm, 8px);
+	background: var(--vgl-color-surface-alt, #f7f8fa);
+}
+
+.virgol-sticky-bar__info {
+	flex: 1;
+	min-width: 0;
+}
+
+.virgol-sticky-bar__title {
+	font-size: var(--vgl-font-size-sm, 12px);
+	font-weight: 500;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: var(--vgl-color-text, #111827);
+}
+
+.virgol-sticky-bar__price {
+	font-size: var(--vgl-font-size-sm, 12px);
+	color: var(--vgl-color-primary, #0f5ef7);
+	font-weight: 700;
+}
+
+/* Lightbox. */
+.virgol-lightbox {
+	position: fixed;
+	inset: 0;
+	z-index: var(--vgl-z-modal, 300);
+	background: rgba(0, 0, 0, .85);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+}
+
+.virgol-lightbox img {
+	max-width: min(900px, 90vw);
+	max-height: 88vh;
+	border-radius: var(--vgl-radius, 10px);
+}

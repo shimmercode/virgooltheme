@@ -1,23 +1,27 @@
 <?php
 /**
- * Site footer and closing markup.
+ * VIRGOL — Footer template.
  *
- * @package Virgol
+ * The storefront footer (services strip, link columns, payment marks,
+ * Jalali copyright) is rendered by VIRGOL_Child\Render\Chrome::footer().
+ *
+ * @package VIRGOL
  */
+
+declare( strict_types = 1 );
 
 defined( 'ABSPATH' ) || exit;
 
-$virgol_container = \Virgol\Core\Bootstrap::instance()->container();
-$virgol_builder   = $virgol_container->get( 'builder' );
-?>
-</main><!-- #vg-main -->
+/**
+ * Fires before the VIRGOL footer renders (after main content).
+ */
+do_action( 'virgol/before_footer' );
 
-<?php
-if ( $virgol_builder instanceof \Virgol\Builder\Builder ) {
-	$virgol_builder->footer();
+if ( class_exists( 'VIRGOL_Child\Render\Chrome' ) ) {
+	VIRGOL_Child\Render\Chrome::footer();
 }
 ?>
-
+</div><!-- /#vgl-content -->
 <?php wp_footer(); ?>
 </body>
 </html>

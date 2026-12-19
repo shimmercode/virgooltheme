@@ -1,0 +1,191 @@
+/**
+ * VIRGOL Motion Slider - admin editor styles (VGL-073).
+ *
+ * RTL-first: every spacing uses logical properties (margin-inline-*,
+ * padding-inline-*), so the editor is correct in RTL and LTR alike.
+ * Dark-neutral palette consistent with the WordPress admin.
+ */
+
+.vgl-ms-editor {
+	background: #1d2327;
+	color: #e6e8ea;
+	border-radius: 6px;
+	padding: 14px 16px;
+	margin-block-end: 12px;
+}
+
+.vgl-ms-editor__hint {
+	margin: 0 0 12px;
+	color: #b6bcc1;
+	font-size: 12px;
+	line-height: 1.8;
+}
+
+.vgl-ms-editor__config {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 20px;
+	padding: 10px 12px;
+	background: #23282d;
+	border: 1px solid #3c434a;
+	border-radius: 4px;
+}
+
+.vgl-ms-editor__config label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: #d6dadd;
+	font-size: 12px;
+}
+
+.vgl-ms-editor__config input[type="number"],
+.vgl-ms-editor__config select {
+	background: #2c3338;
+	color: #e6e8ea;
+	border-color: #3c434a;
+	border-radius: 3px;
+	min-height: 28px;
+}
+
+.vgl-ms-editor__toolbar {
+	margin-block: 12px 8px;
+}
+
+.vgl-ms-editor__scenes {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.vgl-ms-scene {
+	background: #23282d;
+	border: 1px solid #3c434a;
+	border-radius: 6px;
+	padding: 12px;
+}
+
+.vgl-ms-scene__head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-block-end: 10px;
+}
+
+.vgl-ms-scene__label {
+	color: #f0c33c;
+	font-size: 13px;
+}
+
+.vgl-ms-scene__head .button {
+	margin-inline-start: auto;
+}
+
+.vgl-ms-scene__head .button + .button {
+	margin-inline-start: 6px;
+}
+
+.vgl-ms-scene__fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 10px 16px;
+}
+
+.vgl-ms-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.vgl-ms-field__label {
+	color: #b6bcc1;
+	font-size: 11px;
+}
+
+.vgl-ms-field input,
+.vgl-ms-field select {
+	background: #2c3338;
+	color: #e6e8ea;
+	border: 1px solid #3c434a;
+	border-radius: 3px;
+	padding: 4px 8px;
+	min-height: 30px;
+}
+
+.vgl-ms-scene__keyframes {
+	margin-block-start: 12px;
+	padding-block-start: 10px;
+	border-block-start: 1px dashed #3c434a;
+}
+
+.vgl-ms-scene__kf-title {
+	margin: 0 0 8px;
+	color: #b6bcc1;
+	font-size: 11px;
+}
+
+.vgl-ms-kf {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px;
+	padding: 8px;
+	margin-block-end: 8px;
+	background: #2c3338;
+	border-radius: 4px;
+}
+
+.vgl-ms-kf__cell {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.vgl-ms-kf__label {
+	color: #959ca3;
+	font-size: 10px;
+}
+
+.vgl-ms-kf input {
+	inline-size: 78px;
+	background: #1d2327;
+	color: #e6e8ea;
+	border: 1px solid #3c434a;
+	border-radius: 3px;
+	padding: 3px 6px;
+}
+
+.vgl-ms-kf .button {
+	margin-inline-start: auto;
+}
+
+.vgl-ms-btn--danger {
+	color: #f0a3a3 !important;
+	border-color: #7b2e2e !important;
+}
+
+.vgl-ms-btn--danger:hover {
+	background: #3a2020 !important;
+}
+
+.vgl-ms-editor__preview-label {
+	display: block;
+	margin-block: 12px 4px;
+	color: #b6bcc1;
+	font-size: 11px;
+}
+
+.vgl-ms-editor__preview {
+	inline-size: 100%;
+	background: #14171a;
+	color: #8ee0b0;
+	border: 1px solid #3c434a;
+	border-radius: 4px;
+	padding: 10px;
+	direction: ltr;
+	text-align: start;
+	font-family: Consolas, Monaco, monospace;
+	font-size: 11px;
+	line-height: 1.6;
+	resize: vertical;
+}

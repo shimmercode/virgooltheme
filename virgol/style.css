@@ -1,30 +1,23 @@
 /*
 Theme Name: VIRGOL
-Theme URI: https://example.com/virgol
-Author: VIRGOL
-Author URI: https://example.com
-Description: VIRGOL is an independent, Elementor-ready WooCommerce theme with a full header/footer builder, a token-based design system, RTL/Persian support and a professional admin control centre. Built to run with or without Elementor, and to degrade gracefully without WooCommerce.
-Version: 0.1.0
-Requires at least: 6.4
-Tested up to: 7.2
+Theme URI: https://virgol.local
+Author: VIRGOL Team
+Author URI: https://virgol.local
+Description: VIRGOL — قالب مستقل، کامل و حرفه‌ای فروشگاه اینترنتی وردپرس/ووکامرس برای ایران. سازنده هدر و فوتر، مگا منو، جستجوی زنده، فیلترهای AJAX، سیستم کارت محصول، ویجت‌بیلور بصری، موشن اسلایدر، کیف پول، باشگاه مشتریان، فاکتور، احراز هویت پیامکی و بومی‌سازی کامل فارسی. همه‌ی قابلیت‌ها درون یک قالب یکپارچه ارائه می‌شوند؛ بدون نیاز به افزونه اجباری یا قالب والد.
+Requires at least: 6.5
+Tested up to: 6.8
 Requires PHP: 7.4
+Version: 2.0.0
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: virgol
-Tags: e-commerce, woocommerce, rtl-language-support, custom-colors, custom-menu, custom-logo, featured-images, block-styles, wide-blocks, translation-ready
+Tags: e-commerce, rtl-language-support, custom-logo, custom-menu, featured-images, threaded-comments, translation-ready, block-styles, wide-blocks
 */
 
 /*
- * The compiled stylesheet lives in assets/css and is enqueued by
- * Virgol\Support\Assets. This file intentionally contains only the theme
- * header plus a minimal no-JS fallback so that the theme is never unstyled.
+ * ویروگل — قالب یکپارچه فروشگاهی
+ * This file is the WordPress theme stylesheet header. All design tokens,
+ * components and layouts are enqueued by the theme's asset pipeline
+ * (see inc/Design/FrontendAssets.php and app/DesignSystem/DesignSystem.php).
+ * Never load this file directly; it exists for theme metadata only.
  */
-
-.visually-hidden {
-	position: absolute !important;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	clip: rect(0 0 0 0);
-	white-space: nowrap;
-}

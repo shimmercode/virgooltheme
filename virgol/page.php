@@ -1,46 +1,34 @@
 <?php
 /**
- * Static page.
+ * VIRGOL — Static page template.
  *
- * @package Virgol
+ * @package VIRGOL
  */
+
+declare( strict_types = 1 );
 
 defined( 'ABSPATH' ) || exit;
 
 get_header();
+
+if ( class_exists( 'VIRGOL_Child\Render\Chrome' ) ) {
+	VIRGOL_Child\Render\Chrome::page_title_band();
+}
 ?>
-<div class="vg-container vg-page">
+<main id="vgl-content" class="vgl-main vgl-container" role="main">
 	<?php
 	while ( have_posts() ) :
 		the_post();
 		?>
-		<article id="post-<?php the_ID(); ?>" <?php post_class( 'vg-entry' ); ?>>
-			<?php if ( ! is_front_page() ) : ?>
-				<header class="vg-entry__head">
-					<h1 class="vg-entry__title"><?php the_title(); ?></h1>
-				</header>
-			<?php endif; ?>
-
-			<div class="vg-entry__content entry-content">
-				<?php
-				the_content();
-
-				wp_link_pages(
-					array(
-						'before' => '<nav class="vg-entry__pages">',
-						'after'  => '</nav>',
-					)
-				);
-				?>
-			</div>
+		<article <?php post_class( 'vgl-page' ); ?>>
+			<?php the_content(); ?>
 		</article>
-
 		<?php
 		if ( comments_open() || get_comments_number() ) {
 			comments_template();
 		}
 	endwhile;
 	?>
-</div>
+</main>
 <?php
 get_footer();
