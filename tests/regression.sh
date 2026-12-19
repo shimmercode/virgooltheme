@@ -112,6 +112,16 @@ else
 	echo "$sm" | grep -E "FAIL|SKIP" | sed 's/^/        /'
 fi
 
+# 5. Admin screens render for an administrator, refuse a subscriber.
+echo "[5] admin screens"
+adm="$(php_run scripts/admin_smoke.php)"
+if echo "$adm" | grep -q "RESULT: ALL PASSED"; then
+	ok "dashboard/modules/settings/logs render; capability enforced"
+else
+	bad "admin screen smoke test failed"
+	echo "$adm" | grep -E "FAIL" | sed 's/^/        /'
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1

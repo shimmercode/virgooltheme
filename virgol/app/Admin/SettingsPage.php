@@ -45,6 +45,17 @@ final class SettingsPage {
          * Renders the form.
          */
         public function render(): void {
+                /*
+                 * submit_button() lives in wp-admin/includes/template.php. It is
+                 * present in a normal admin request, but this page can also render
+                 * from a context that never loaded the admin templates (smoke tests,
+                 * a future REST preview, an admin-ajax handler). Load the include
+                 * only when it is actually missing instead of assuming the request.
+                 */
+                if ( ! function_exists( 'submit_button' ) ) {
+                        require_once ABSPATH . 'wp-admin/includes/template.php';
+                }
+
                 /** @var SettingsStore $settings */
                 $settings = $this->deps['settings'];
 
