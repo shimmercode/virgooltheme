@@ -199,6 +199,15 @@ final class Kernel {
                 add_action( 'plugins_loaded', array( $this, 'maybe_migrate' ), 25 );
                 add_action( 'rest_api_init', array( $this, 'init_rest' ) );
                 add_action( 'admin_menu', array( $this, 'init_admin' ) );
+                /*
+                 * Self-healing capability: activate() grants `virgol_manage_core`
+                 * once, but a site that was upgraded (or whose theme was replaced)
+                 * never runs the activation hook again, so administrators keep
+                 * being denied the settings/logs save handlers while the UI stays
+                 * visible. Re-asserting on admin_init is idempotent (the grant
+                 * checks has_cap first) and costs one option read per admin request.
+                 */
+                add_action( 'admin_init', array( \VIRGOL\Core\Permissions\PermissionManager::class, 'register_capability' ), 1 );
                 add_action( 'admin_enqueue_scripts', array( $this, 'init_assets' ) );
                 add_action( 'wp_enqueue_scripts', array( $this, 'init_design_tokens' ), 1 );
                 add_action( CleanupService::HOOK, array( $this, 'run_cleanup' ) );

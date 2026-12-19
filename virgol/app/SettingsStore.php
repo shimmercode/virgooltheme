@@ -89,6 +89,17 @@ final class SettingsStore implements SettingsStoreInterface {
 			throw new \InvalidArgumentException( sprintf( 'VIRGOL settings: unknown field "%s".', $id ) );
 		}
 
+		/*
+		 * Reject invalid input instead of resetting the field to its default.
+		 * sanitize() returns the default for an invalid value, which would let a
+		 * stale or tampered form silently discard a valid stored setting (e.g. an
+		 * enum whose option list changed). Keeping the current value is the safe
+		 * behaviour: a rejected write is a no-op.
+		 */
+		if ( null !== $this->schema->validate( $field, $value ) ) {
+			return $this->get( $id );
+		}
+
 		$clean = $this->schema->sanitize( $field, $value );
 
 		$stored         = $this->stored();

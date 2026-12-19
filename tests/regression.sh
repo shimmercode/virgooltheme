@@ -102,6 +102,16 @@ else
 	ok "no fatal or parse errors"
 fi
 
+# 4. Settings persistence, module toggling, capability enforcement.
+echo "[4] settings, modules, capability"
+sm="$(php_run scripts/settings_modules.php)"
+if echo "$sm" | grep -q "RESULT: ALL PASSED"; then
+	ok "settings round-trip, sanitization, module toggle, capability"
+else
+	bad "settings/module/capability checks failed"
+	echo "$sm" | grep -E "FAIL|SKIP" | sed 's/^/        /'
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1

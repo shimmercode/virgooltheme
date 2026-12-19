@@ -46,6 +46,17 @@ final class PermissionManager implements PermissionManagerInterface {
 	}
 
 	/**
+	 * Static convenience wrapper used by screen/save guards.
+	 *
+	 * Same verdict as `can()`, so a guard never denies an administrator merely
+	 * because the custom capability was never persisted to the role (upgraded
+	 * sites, imported databases, role-management plugins).
+	 */
+	public static function can_manage(): bool {
+		return ( new self() )->can();
+	}
+
+	/**
 	 * {@inheritDoc}
 	 */
 	public function can( int $user_id = 0 ): bool {

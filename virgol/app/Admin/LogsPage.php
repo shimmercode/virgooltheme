@@ -206,7 +206,7 @@ final class LogsPage {
 		/** @var SettingsStore $settings */
 		$settings = $this->deps['settings'];
 
-		if ( ! current_user_can( PermissionManager::CAPABILITY ) ) {
+		if ( ! PermissionManager::can_manage() ) {
 			wp_die( esc_html__( 'You are not allowed to manage VIRGOL.', 'virgol-core' ), 403 );
 		}
 

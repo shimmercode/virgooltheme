@@ -165,7 +165,7 @@ final class SettingsPage {
                 /** @var Logger $logger */
                 $logger = $this->deps['logger'];
 
-                if ( ! current_user_can( PermissionManager::CAPABILITY ) ) {
+                if ( ! PermissionManager::can_manage() ) {
                         wp_die( esc_html__( 'شما مجاز به مدیریت ویروگل نیستید.', 'virgol-core' ), 403 );
                 }
 
