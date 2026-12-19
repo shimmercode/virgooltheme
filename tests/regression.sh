@@ -399,6 +399,38 @@ else
 	skip "no WooCommerce — filter endpoint verified only through its empty-state contract"
 fi
 
+# 21. Single product page rendered by a real request (simple + variable product).
+echo "[21] single product page (real products)"
+if [[ "${wc_present:-0}" -eq 1 ]]; then
+	render_run "/product/virgol-classic-tee/" "/product/virgol-hoodie/" >/dev/null
+	product_page="$(php_run scripts/product_page_probe.php)"
+	if echo "$product_page" | grep -q "RESULT: ALL PASSED"; then
+		ok "layout, gallery, real cart form, variations, tabs, related, benefits, sticky bar"
+	else
+		bad "product page suite failed"
+		echo "$product_page" | grep -E "FAIL" | sed 's/^/        /'
+	fi
+else
+	skip "no WooCommerce — no product page to render"
+fi
+
+# 22. Cart: classic cart page with a real item, store cart block shell, cart drawer.
+echo "[22] cart page and drawer"
+if [[ "${wc_present:-0}" -eq 1 ]]; then
+	php_run scripts/cart_fixture.php >/dev/null
+	render_run "/vlg-test-cart/?add-to-cart=152" "/cart/" >/dev/null
+	cart_page="$(php_run scripts/cart_page_probe.php)"
+	php_run scripts/cart_fixture_cleanup.php >/dev/null
+	if echo "$cart_page" | grep -q "RESULT: ALL PASSED"; then
+		ok "real cart line, totals, coupon, checkout, drawer from WooCommerce cart, fragments, empty state"
+	else
+		bad "cart suite failed"
+		echo "$cart_page" | grep -E "FAIL" | sed 's/^/        /'
+	fi
+else
+	skip "no WooCommerce — cart not rendered"
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1

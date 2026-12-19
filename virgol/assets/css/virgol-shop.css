@@ -250,3 +250,135 @@
 		grid-template-columns: 1fr;
 	}
 }
+
+/* ---------------------------------------------------------------------------
+ * Cart drawer (built from WooCommerce cart fragments; no layout role in the page).
+ * ------------------------------------------------------------------------- */
+.vgl-cart-drawer {
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	display: flex;
+	justify-content: flex-start;
+}
+
+.vgl-cart-drawer[hidden] {
+	display: none;
+}
+
+.vgl-cart-drawer__backdrop {
+	position: absolute;
+	inset: 0;
+	background: var(--vgl-overlay, rgba(15, 23, 42, .55));
+}
+
+.vgl-cart-drawer__panel {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	gap: var(--vgl-space-4, 16px);
+	width: min(420px, 92vw);
+	max-height: 100%;
+	overflow-y: auto;
+	padding: var(--vgl-space-5, 20px);
+	background: var(--vgl-color-surface, #fff);
+	box-shadow: var(--vgl-shadow-lg, 0 24px 60px rgba(15, 23, 42, .25));
+}
+
+.vgl-cart-drawer__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--vgl-space-3, 12px);
+}
+
+.vgl-cart-drawer__title {
+	margin: 0;
+	font-size: var(--vgl-font-size-lg, 1.15rem);
+}
+
+.vgl-cart-drawer__count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 1.75em;
+	padding: 0 .35em;
+	border-radius: 999px;
+	background: var(--vgl-color-primary, #0f5ef7);
+	color: var(--vgl-color-on-primary, #fff);
+	font-size: var(--vgl-font-size-sm, .8rem);
+}
+
+.vgl-cart-drawer__close {
+	border: 0;
+	background: transparent;
+	font-size: 1.5rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.vgl-cart-drawer__items {
+	display: flex;
+	flex-direction: column;
+	gap: var(--vgl-space-3, 12px);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.vgl-cart-drawer__item {
+	display: grid;
+	grid-template-columns: 64px 1fr;
+	gap: var(--vgl-space-3, 12px);
+	align-items: start;
+	padding-bottom: var(--vgl-space-3, 12px);
+	border-bottom: 1px solid var(--vgl-color-border, #e5e7eb);
+}
+
+.vgl-cart-drawer__thumb img {
+	display: block;
+	width: 64px;
+	height: 64px;
+	object-fit: cover;
+	border-radius: var(--vgl-radius-sm, 8px);
+}
+
+.vgl-cart-drawer__name {
+	display: block;
+	font-weight: 600;
+	color: inherit;
+	text-decoration: none;
+}
+
+.vgl-cart-drawer__variation,
+.vgl-cart-drawer__qty {
+	color: var(--vgl-color-text-muted, #6b7280);
+	font-size: var(--vgl-font-size-sm, .8rem);
+}
+
+.vgl-cart-drawer__line {
+	font-weight: 600;
+}
+
+.vgl-cart-drawer__foot {
+	display: flex;
+	flex-direction: column;
+	gap: var(--vgl-space-3, 12px);
+	margin-top: auto;
+}
+
+.vgl-cart-drawer__subtotal {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.vgl-cart-drawer__actions {
+	display: grid;
+	gap: var(--vgl-space-2, 8px);
+}
+
+html.vgl-cart-drawer-open {
+	overflow: hidden;
+}

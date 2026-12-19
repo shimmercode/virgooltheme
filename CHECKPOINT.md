@@ -444,3 +444,34 @@ duplicates nothing.
 - Gate: **28 checks, 0 failed** — new steps `[18]` product cards on real products,
   `[19]` shop archive rendered by a real request (including page 2), `[20]` filter
   endpoint on WooCommerce's own query.
+
+## Milestone 18 — Product page extras, cart page and cart drawer on real WooCommerce
+
+- Changed subsystems:
+  - `virgol/inc/Shop/ProductPage.php` — sticky buy bar (real thumbnail, name, price HTML
+    and the product's own cart action; “choose options” jumps to the real variations
+    form) and a filterable benefits row under the summary.
+  - `virgol/assets/js/virgol-product.js`, `virgol/assets/css/virgol-woo.css` — sticky bar
+    behaviour and styles, all consuming design tokens.
+  - `virgol/inc/Shop/CartDrawer.php` — drawer built from
+    `CartAdapter::snapshot()` (line items, quantities, WooCommerce line totals and
+    subtotal), registered as the WooCommerce fragment `div.vgl-cart-drawer`, with an
+    accessible dialog shell, focus handling and an honest empty state.
+  - `virgol/assets/js/virgol-cart-drawer.js`, `virgol/assets/css/virgol-shop.css` — open on
+    the header cart trigger or WooCommerce's `added_to_cart`, Escape/backdrop close,
+    focus trap, `wc_fragment_refresh` integration, rebinding after fragment swaps.
+  - `virgol/inc/Kernel.php` — both services registered once.
+- Environment: the harness `front.php` now populates `$_REQUEST` from the query string
+  (WooCommerce form handlers read `$_REQUEST`), which made real `?add-to-cart` requests
+  testable.
+- Tests: `product_page_probe.php` (23 assertions on the simple and variable product
+  pages), `cart_page_probe.php` (24 assertions: classic cart page with a real line,
+  the store's Cart-block page, drawer contents, fragment registration, empty state),
+  `cart_fixture.php` / `cart_fixture_cleanup.php` fixtures.
+- Defect found and fixed: two CSS additions referenced `--vgl-radius-md` and
+  `--vgl-container`, which the token ratchet (step 14) rejected — mapped to the existing
+  `--vgl-radius-lg` and `--vgl-layout-container` instead of inventing tokens.
+- Known limitation recorded: the store's own cart page uses WooCommerce's **Cart block**,
+  whose items are rendered client-side; the probe therefore verifies that page's block
+  shell and the server-rendered cart through the classic `[woocommerce_cart]` shortcode.
+- Gate: **30 checks, 0 failed** — new steps `[21]` product page and `[22]` cart + drawer.

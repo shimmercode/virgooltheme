@@ -219,3 +219,23 @@ argument shape (`meta` clause list, `include` ids), not raw `WP_Query` args.
 **Why.** A parallel `WP_Query` drifted from the archive (wrong price/attribute
 intersections) and two modules had already silently broken against it: GeoIran's city
 filter set `meta_query` and SearchEngine's synonym expansion relied on `posts_where`.
+
+## D-32 — The cart drawer is a WooCommerce fragment, not a parallel cart
+
+**Decision.** The drawer renders from `CartAdapter::snapshot()` and is registered as the
+`div.vgl-cart-drawer` WooCommerce fragment, so quantity changes and AJAX add-to-cart keep
+it correct through WooCommerce's own refresh mechanism. It never stores cart state.
+
+**Why.** A drawer with its own copy of the cart is the fastest way to show a total that
+disagrees with checkout. Gate step `[22]` compares the drawer subtotal against
+`WC()->cart->get_cart_subtotal()`.
+
+## D-33 — Block-rendered store pages are verified for what the server actually emits
+
+**Decision.** For pages WooCommerce renders with blocks (Cart), the gate asserts the block
+shell and theme wrapper and verifies server-rendered cart markup via the classic
+`[woocommerce_cart]` shortcode page it creates and removes itself.
+
+**Why.** Claiming “cart page verified” from a client-rendered block would be dishonest;
+claiming nothing would hide a real regression. The limitation is documented in
+TEST-RESULTS.

@@ -101,3 +101,14 @@ SQLite-backed install, so no claim is made beyond the paths listed above.
 
 **Still not tested anywhere:** browser rendering, Elementor editor previews, responsive
 breakpoints, RTL visual comparison.
+
+## Gate after Milestone 18 — 30 checks, 0 failed
+
+| # | Check | Evidence |
+|---|-------|----------|
+| 21 | Single product page (real request) | simple and variable product pages rendered: theme gallery/summary/extras columns, WooCommerce gallery, real `add-to-cart` form posting the product id, quantity input, tabs, related products, benefits row, sticky bar with threshold, variations form with `data-product_variations` and both `pa_color`/`pa_size` selects, “choose options” in the sticky bar, canonical URL |
+| 22 | Cart page and drawer | classic cart page with a real `?add-to-cart` request: cart form, cart line for the added product, totals table, coupon form, update-cart, checkout action, theme container; the store's Cart-block page inside the theme template; drawer: real line names/keys/quantity, WooCommerce subtotal (`$۶۹.۹۸`), cart/checkout links, `role="dialog"`/`aria-modal`, close control, registered fragment `div.vgl-cart-drawer`, empty state with no stale lines |
+
+**Known limitation.** The store cart page is WooCommerce's Cart *block*; its line items are
+rendered client-side, so server HTML only carries the block shell. Server-rendered cart
+markup is verified through the classic `[woocommerce_cart]` shortcode.

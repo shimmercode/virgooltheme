@@ -100,6 +100,8 @@ final class Kernel {
                 $this->services['product-actions']  = new ProductActions();
                 $this->services['archive-layout']   = new Shop\ArchiveLayout();
                 $this->services['quick-view']       = new Shop\QuickView();
+                $this->services['cart-drawer']      = new Shop\CartDrawer();
+                $this->services['product-page']     = new Shop\ProductPage();
         }
 
         /**
@@ -123,6 +125,8 @@ final class Kernel {
                 $this->get( 'storefront-digits' )->register();
                 $this->get( 'product-actions' )->register();
                 $this->get( 'archive-layout' )->register();
+                $this->get( 'cart-drawer' )->register();
+                $this->get( 'product-page' )->register();
 
                 // Render pipeline entry points (VGL-017).
                 add_action( 'wp_body_open', array( $this->get( 'render-pipeline' ), 'after_body_open' ), 20 );

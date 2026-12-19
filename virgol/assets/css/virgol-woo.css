@@ -1184,3 +1184,74 @@ body.admin-bar .vgl-chrome--sticky {
 }
 
 body.virgol-qv-open { overflow: hidden; }
+
+/* ---------------------------------------------------------------------------
+ * Single product page: benefits row + sticky buy bar.
+ * ------------------------------------------------------------------------- */
+.vgl-product-benefits {
+	display: grid;
+	gap: var(--vgl-space-2, 8px);
+	margin: var(--vgl-space-4, 16px) 0 0;
+	padding: var(--vgl-space-4, 16px);
+	list-style: none;
+	border: 1px solid var(--vgl-color-border, #e5e7eb);
+	border-radius: var(--vgl-radius-lg, 16px);
+	background: var(--vgl-color-surface-2, #f8fafc);
+}
+
+.vgl-product-benefits__item {
+	display: flex;
+	align-items: center;
+	gap: var(--vgl-space-2, 8px);
+	font-size: var(--vgl-font-size-sm, .9rem);
+}
+
+.vgl-sticky-buy {
+	position: fixed;
+	inset-inline: 0;
+	bottom: 0;
+	z-index: 9000;
+	background: var(--vgl-color-surface, #fff);
+	border-top: 1px solid var(--vgl-color-border, #e5e7eb);
+	box-shadow: var(--vgl-shadow-lg, 0 -12px 32px rgba(15, 23, 42, .12));
+}
+
+.vgl-sticky-buy[hidden] {
+	display: none;
+}
+
+.vgl-sticky-buy__inner {
+	display: flex;
+	align-items: center;
+	gap: var(--vgl-space-3, 12px);
+	max-width: var(--vgl-layout-container, 1280px);
+	margin: 0 auto;
+	padding: var(--vgl-space-2, 8px) var(--vgl-space-4, 16px);
+}
+
+.vgl-sticky-buy__thumb img {
+	display: block;
+	width: 48px;
+	height: 48px;
+	object-fit: cover;
+	border-radius: var(--vgl-radius-sm, 8px);
+}
+
+.vgl-sticky-buy__text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin-inline-end: auto;
+	min-width: 0;
+}
+
+.vgl-sticky-buy__name {
+	font-weight: 600;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.vgl-sticky-buy__price {
+	font-size: var(--vgl-font-size-sm, .9rem);
+}
