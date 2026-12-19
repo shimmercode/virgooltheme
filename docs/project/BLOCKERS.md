@@ -112,3 +112,13 @@ Detail and evidence: `SOURCE-INTAKE-REPORT.md` §6.
 | G-5 | Repository is **public** while holding proprietary/encoded packages; agent token gets `403` on the visibility API | **owner** | must be switched to private — cannot be done by the agent |
 
 Nothing above halts work: VIRGOL 2.0.0 boots clean, Elementor + Pro activate, and VIRGOL's four Elementor widgets register (verified). See `../integration/ARCHITECTURE-DECISION.md`.
+
+## Environment blockers (2026-12-19, 40-phase mission)
+
+| ID | Blocker | Owner | Effect |
+|---|---|---|---|
+| G-6 | Playwright 1.66.1 is present but **no browser binaries**, and `npx playwright install` needs the blocked CDN | environment | no screenshots, no responsive-width or visual verification (Phases 34, 39, 40 cannot be satisfied as written) |
+| G-7 | `wordpress.org` egress blocked | environment | WooCommerce cannot be installed here; all WooCommerce-dependent phases stay unverified |
+| G-8 | 68 MB of third-party archives committed at repo root of a **public** repository | owner | licence exposure; needs private repo + relocation to release assets |
+
+Workarounds in place: PHP-level render harness for front-end verification (`tests/harness/render.mjs`), so "0 PHP errors" claims are evidence-backed even though "browser verified" claims are not possible yet.

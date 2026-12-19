@@ -1,0 +1,30 @@
+# SOURCE-CHECKSUMS — SHA256 of every supplied package
+# Generated 2026-12-19 on branch arena/72f399f0-virgooltheme
+# Paths are the repository-root locations after merging origin/main.
+# Verify with:  sha256sum -c docs/project/SOURCE-CHECKSUMS.txt
+# (lines below the table are in `sha256sum` format and can be checked directly)
+
+PACKAGE TABLE
+-------------
+file                              bytes        entries  unzip -t  sha256
+woodmart.zip                      18796479     4215     OK        9973f2cd9456b8a5d10cfaa31c285a912304fe4cb7536ff46f317452efb47f1b
+parskala-main-3.9.9.zip           19527265     40       OK        208112cd4e4e90ea9da3be96025be5099153d9a0e0df1ea4830ac54fb988a73e
+elementor.4.4.3.zip               24823714     4455     OK        f4132615ab68a50dcda3f00cbb0bde8b14e4fa70928710765b98bc1a5b0443fb
+elementor-pro-4.4.3-fa.zip         3738039     1860     OK        bdc5a0435690fc5913cd8b17ee30b72d2facda99eb274aa2515c6c3aeaeb9198
+virgol-theme-2.0.0.zip             1584302      269     OK        744af602c1567f0370880170a7683b03f67068525a8f8f46e18e7520e39c3cc9
+
+NESTED ARCHIVES (extracted, not separately supplied)
+----------------------------------------------------
+parskala-main-3.9.9.zip  ->  theme_package/Theme/parskala3.9.9.zip      (theme payload)
+parskala-main-3.9.9.zip  ->  theme_package/Theme/parskala-child.zip     (child theme)
+
+Note: the outer ParsKala archive holds no theme files of its own; the theme
+lives only inside the nested ZIP, so a single unzip yields nothing usable.
+
+MASTER CHECKSUMS
+----------------
+9973f2cd9456b8a5d10cfaa31c285a912304fe4cb7536ff46f317452efb47f1b  woodmart.zip
+208112cd4e4e90ea9da3be96025be5099153d9a0e0df1ea4830ac54fb988a73e  parskala-main-3.9.9.zip
+f4132615ab68a50dcda3f00cbb0bde8b14e4fa70928710765b98bc1a5b0443fb  elementor.4.4.3.zip
+bdc5a0435690fc5913cd8b17ee30b72d2facda99eb274aa2515c6c3aeaeb9198  elementor-pro-4.4.3-fa.zip
+744af602c1567f0370880170a7683b03f67068525a8f8f46e18e7520e39c3cc9  virgol-theme-2.0.0.zip

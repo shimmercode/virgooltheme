@@ -1,0 +1,55 @@
+# CURRENT STATUS
+
+Updated: 2026-12-19 · Branch `arena/72f399f0-virgooltheme` · HEAD `6de1ded`
+
+## One-line state
+
+VIRGOL is now an **independent theme** (`virgol/`, VIRGOL 2.0.0 codebase) that activates and renders on WordPress 7.2 / PHP 8.3 with zero fatals, 19 registered modules and 4 Elementor widgets. It is not yet a finished product: no WooCommerce verification, no WoodMart capability porting, no demo library, no browser screenshots.
+
+## Phase scoreboard (strict statuses: Audited · Designed · Implemented · Integrated · Runtime Tested · Browser Verified · Accepted)
+
+| Phase | Subject | Status |
+|---|---|---|
+| 01 | Environment & repository discovery | **Implemented** (`docs/project/ENVIRONMENT-INVENTORY.md`, `REPOSITORY-INVENTORY.md`, `INITIAL-PROJECT-STATE.md`) |
+| 02 | Source archive validation | **Implemented** (`docs/source/SOURCE-ARCHIVE-REPORT.md`) — five archives intact + checksummed |
+| 03 | Licensing & usage review | **Implemented** (`docs/source/SOURCE-USAGE-AND-LICENSE-MATRIX.md`) |
+| 04 | WoodMart deep audit | Audited at inventory level only; subsystem paths mapped, dependency graph partial |
+| 05 | ParsKala functional audit | Audited at accessibility level (15 encrypted files identified); readable map partial |
+| 06 | Existing VIRGOL audit | **Audited**; module matrix + debt list pending |
+| 07 | Elementor API audit | Partially audited (widget API verified at runtime; controls/dynamic tags pending) |
+| 08 | Source→VIRGOL integration matrix | Drafted (`docs/integration/SOURCE-INTEGRATION-MATRIX.md`), needs rewrite for ADR-0002 |
+| 09 | Final architecture | **Designed** (`docs/architecture/ARCHITECTURE-DECISIONS.md` ADR-0002) |
+| 10 | Bootstrap & core kernel | **Runtime Tested** — independent theme boots; WC shims fix verified |
+| 11 | Module system | Runtime Tested (19 modules register; toggling untested) |
+| 12 | Database & migration | Implemented in source (`app/Database/`, `Migrator`), untested on a real upgrade |
+| 13 | Settings engine | Exists in source (`SettingsStore`, `SettingsSchema`); admin screens not browser-verified |
+| 14 | Design system | Exists in source; tokens emitted on frontend; not Browser Verified |
+| 15–17 | Header/footer/mega menu builders | Present in source (`builder/`), not yet exercised |
+| 18–24 | Product/shop/search/brands | Present in source (`inc/Shop/`, `templates/woocommerce/`), **cannot be verified without WooCommerce** |
+| 25–31 | Commerce modules (wallet, OTP, CRM, shipping, campaigns, intelligence, reporting) | Registered, not functionally verified |
+| 32–33 | Elementor widgets & Theme Builder | 4 widgets registered; control completeness unaudited |
+| 34–37 | Demos, admin centre, localisation, motion | Not started |
+| 38–40 | Performance/security, full QA, release | Not started |
+
+## Verified evidence (runtime, not static)
+
+| Check | Result |
+|---|---|
+| Theme activation, independent | `parent required: no — independent` |
+| Home render | 45,533 B, 0 errors |
+| Search render | 44,211 B, 0 errors |
+| 404 render | 43,984 B, 0 errors |
+| PHP notices/fatals | 0 |
+| Modules registered | 19 |
+| Elementor widget types / VIRGOL widgets | 156 / 4 |
+| Plugin/theme coexistence | clean, plugin inert |
+
+## Known defects
+
+1. `WC()`-dependent call sites (22 in 10 namespaced files) remain unexercised without WooCommerce; they will only be proven in a real shop install.
+2. Theme declares "no mandatory plugin" but its shop templates assume WooCommerce; the shim layer degrades gracefully, it does not provide commerce.
+3. Harness markers (`hasHeader`, `hasTokens`, …) were written for the 0.1.0 theme and report `false` for the 2.0.0 codebase; the checks need re-baselining before they can gate anything.
+
+## Blockers (owner action)
+
+See `docs/project/BLOCKERS.md`: G-1 `woodmart-core`, G-2 official WoodMart build, G-3 WooCommerce, G-5 repository still public.
