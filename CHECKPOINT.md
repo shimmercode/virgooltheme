@@ -283,3 +283,41 @@ drawer renders.
 **Not verified:** keyboard traversal and hover intent are browser behaviours; this
 environment has no browser (BLOCKERS G-6). The markup contract and JS source are
 verified, not the interaction.
+
+## Milestone 14 — Design-token coverage (ratchet, not blind replacement)
+
+Hard-coded values were treated per component instead of being swapped globally:
+
+**New tokens** (resolver + `virgol-layout.css` fallbacks, so the theme still renders
+without Core): `--vgl-color-on-primary`, `--vgl-color-hover`, `--vgl-color-ring`,
+`--vgl-color-primary-soft`, `--vgl-color-primary-hover`, `--vgl-color-warning`,
+`--vgl-color-warning-soft`, `--vgl-color-danger-soft`, `--vgl-color-surface-2`,
+`--vgl-overlay`, `--vgl-badge-hot/new/sale`, `--vgl-shadow-lg`,
+`--vgl-shadow-primary`, `--vgl-font-size-sm`, `--vgl-font-display`,
+`--vgl-announce-bg`, `--vgl-grid-gap`, `--vgl-cols`, and a 4px spacing scale
+(`--vgl-space-1…12`).
+
+**Conversions made deliberately** (10 values across the components written in
+milestones 10–13): menu badges → `--vgl-badge-*`; discount chip and newsletter
+button text → `--vgl-color-on-primary`; Quick View scrim → `--vgl-overlay`;
+component gaps/padding → spacing tokens. Values that are intentional component
+decisions keep their literal and are counted, not hidden.
+
+**Ratchet test** (`tests/probes/token_audit.php`, gate step 14): per CSS file it
+records raw colour literals (excluding `var()` fallbacks) and token references,
+compares them with `tests/baselines/css-tokens.json`, and fails when a file gets
+worse. It also asserts that named components consume their token and that every
+referenced token has a fallback definition.
+
+**Bug caught by the new test:** 15 tokens were referenced by CSS with no fallback
+definition — the theme would have rendered those components unstyled with Core
+absent. All are now defined.
+
+Gate: **19 checks, 0 failed**.
+
+## Test taxonomy
+
+`docs/project/TEST-TAXONOMY.md` classifies every probe as unit, integration or
+WordPress-runtime, lists what each level may and may not claim, records that browser
+tests are unavailable here, and provides the manual verification checklist required
+before release.

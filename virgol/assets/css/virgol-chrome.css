@@ -1196,7 +1196,7 @@
         border: 0;
         border-radius: var(--vgl-radius-sm);
         background: var(--vgl-color-primary);
-        color: #fff;
+        color: var(--vgl-color-on-primary, #fff);
         cursor: pointer;
 }
 
@@ -1246,13 +1246,13 @@
         line-height: 1;
         padding: 3px 6px;
         border-radius: 999px;
-        margin-inline-start: 4px;
-        color: #fff;
+        margin-inline-start: var(--vgl-space-1, 4px);
+        color: var(--vgl-color-on-primary, #fff);
 }
 
-.vgl-menu__badge--hot  { background: #e11d48; }
-.vgl-menu__badge--new  { background: #16a34a; }
-.vgl-menu__badge--sale { background: #d97706; }
+.vgl-menu__badge--hot  { background: var(--vgl-badge-hot, #e11d48); }
+.vgl-menu__badge--new  { background: var(--vgl-badge-new, #16a34a); }
+.vgl-menu__badge--sale { background: var(--vgl-badge-sale, #d97706); }
 
 .vgl-menu__toggle {
         border: 0;
@@ -1294,14 +1294,14 @@
 .vgl-mega__inner {
         display: grid;
         grid-template-columns: 1fr auto auto;
-        gap: 20px;
+        gap: var(--vgl-space-5, 20px);
         align-items: start;
 }
 
 .vgl-mega__cols {
         display: grid;
         grid-template-columns: repeat(var(--vgl-mega-cols, 3), minmax(0, 1fr));
-        gap: 16px;
+        gap: var(--vgl-space-4, 16px);
         list-style: none;
         margin: 0;
         padding: 0;

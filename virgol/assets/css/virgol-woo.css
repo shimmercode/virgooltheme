@@ -721,7 +721,7 @@
 
 .woocommerce a.remove:hover {
         background: var(--vgl-color-danger, #dc2626);
-        color: #fff;
+        color: var(--vgl-color-on-primary, #fff);
 }
 
 /* ------------------------------------------------------------------ *
@@ -1082,7 +1082,7 @@ body.admin-bar .vgl-chrome--sticky {
         padding: 2px 8px;
         border-radius: var(--vgl-radius-sm, 8px);
         background: var(--vgl-color-danger, #dc2626);
-        color: #fff;
+        color: var(--vgl-color-on-primary, #fff);
         font-size: 12px;
         font-weight: 700;
 }
@@ -1117,8 +1117,8 @@ body.admin-bar .vgl-chrome--sticky {
 
 .virgol-card-actions {
         display: flex;
-        gap: 6px;
-        padding: 0 12px 12px;
+        gap: var(--vgl-space-1, 4px);
+        padding: 0 var(--vgl-space-3, 12px) var(--vgl-space-3, 12px);
         flex-wrap: wrap;
 }
 
@@ -1156,7 +1156,7 @@ body.admin-bar .vgl-chrome--sticky {
         position: fixed;
         inset: 0;
         z-index: 100000;
-        background: rgba(15, 23, 42, .55);
+        background: var(--vgl-overlay, rgba(15, 23, 42, .55));
         display: grid;
         place-items: center;
         padding: 16px;

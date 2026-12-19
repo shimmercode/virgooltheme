@@ -1,0 +1,37 @@
+{
+    "virgol-base.css": {
+        "hex": 8,
+        "rgb": 0,
+        "var": 65
+    },
+    "virgol-chrome.css": {
+        "hex": 28,
+        "rgb": 17,
+        "var": 139
+    },
+    "virgol-fonts.css": {
+        "hex": 0,
+        "rgb": 0,
+        "var": 0
+    },
+    "virgol-home.css": {
+        "hex": 28,
+        "rgb": 18,
+        "var": 31
+    },
+    "virgol-layout.css": {
+        "hex": 16,
+        "rgb": 11,
+        "var": 8
+    },
+    "virgol-shop.css": {
+        "hex": 4,
+        "rgb": 5,
+        "var": 38
+    },
+    "virgol-woo.css": {
+        "hex": 4,
+        "rgb": 3,
+        "var": 201
+    }
+}

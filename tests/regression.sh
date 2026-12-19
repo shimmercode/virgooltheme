@@ -272,6 +272,18 @@ else
 	echo "$menu" | grep -E "FAIL" | sed 's/^/        /'
 fi
 
+# 14. Design-token coverage ratchet: components must consume tokens, and no file
+# may regress (more raw colour literals, fewer token references).
+echo "[14] design token coverage"
+cp "$REPO/tests/baselines/css-tokens.json" "$HARNESS/baseline-css-tokens.json" 2>/dev/null
+tok="$(php_run scripts/token_audit.php)"
+if echo "$tok" | grep -q "RESULT: ALL PASSED"; then
+	ok "token ratchet held; every referenced token has a fallback"
+else
+	bad "design token coverage regressed"
+	echo "$tok" | grep -E "FAIL|missing" | sed 's/^/        /'
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1

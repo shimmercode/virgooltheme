@@ -126,3 +126,15 @@ navigation into two sources of truth and break menu plugins.
 show featured products/banners that actually exist. The accessibility contract is
 markup + keyboard JS, verified by markup assertions here and by browser testing
 where a browser is available.
+
+## D-24 — Token coverage is ratcheted per file, not swept globally
+
+**Decision.** Hard-coded visual values are converted one component at a time, and a
+baseline records the remaining count per CSS file. Any increase fails the gate.
+
+**Why.** A global search/replace cannot tell an intentional component decision (a
+badge hue, an overlay alpha) from an oversight, and it silently changes rendering.
+
+**Consequence.** Every referenced token must also exist as a fallback in
+`virgol-layout.css`, so the storefront renders correctly without Core. New CSS
+either uses tokens or explicitly increases the baseline in review.

@@ -145,6 +145,26 @@ final class DesignSystem {
                         'color-border'         => self::mix( $palette['primary'], '#e5e7eb', 0.08 ),
                         'color-border-strong'  => self::mix( $palette['primary'], '#9ca3af', 0.25 ),
 
+                        // Interactive states + overlays (derived, never hard-coded).
+                        'color-on-primary'     => '#ffffff',
+                        'color-hover'          => self::alpha( $palette['primary'], 0.08 ),
+                        'color-ring'           => self::alpha( $palette['primary'], 0.45 ),
+                        'overlay'              => 'rgba(15,23,42,0.55)',
+                        'badge-hot'            => $palette['danger'],
+                        'badge-new'            => $palette['success'],
+                        'badge-sale'           => $palette['warning'],
+
+                        // Spacing scale (4px base).
+                        'space-1'              => '4px',
+                        'space-2'              => '8px',
+                        'space-3'              => '12px',
+                        'space-4'              => '16px',
+                        'space-5'              => '20px',
+                        'space-6'              => '24px',
+                        'space-8'              => '32px',
+                        'space-10'             => '40px',
+                        'space-12'             => '48px',
+
                         // Typography (VGL-015).
                         'font-family'          => $font_family,
                         'font-size-base'       => $base_size . 'px',

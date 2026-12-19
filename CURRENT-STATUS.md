@@ -118,3 +118,15 @@ and accordion JS, RTL-safe CSS. Gate **18/18** with a deterministic start state
 (builders reset at the start of the run).
 
 Next: design-token coverage ratchet, demo importer architecture.
+
+## Milestone 14
+
+Design-token coverage is now enforced instead of aspirational: 20 new semantic
+tokens, 10 deliberate conversions, a per-file ratchet baseline and a fallback
+completeness check. The ratchet immediately found 15 tokens used without a
+fallback definition. Test taxonomy documented
+(`docs/project/TEST-TAXONOMY.md`), including what each level may claim and the
+pre-release manual checklist. Gate **19/19**.
+
+Next: demo importer architecture + first genuinely distinct demo (content, menus,
+header/footer layouts, shop and product page), then the remaining demos.

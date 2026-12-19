@@ -28,6 +28,34 @@
 	--vgl-font-size-h5: 18px;
 	--vgl-font-size-h6: 14px;
 	--vgl-transition-base: 250ms cubic-bezier(.4, 0, .2, 1);
+	--vgl-color-on-primary: #fff;
+	--vgl-color-hover: rgba(15, 94, 247, .08);
+	--vgl-color-ring: rgba(15, 94, 247, .45);
+	--vgl-color-primary-soft: rgba(15, 94, 247, .12);
+	--vgl-color-primary-hover: #0b4ed6;
+	--vgl-color-warning: #d97706;
+	--vgl-color-warning-soft: rgba(217, 119, 6, .14);
+	--vgl-color-danger-soft: rgba(220, 38, 38, .12);
+	--vgl-color-surface-2: #f1f3f6;
+	--vgl-overlay: rgba(15, 23, 42, .55);
+	--vgl-badge-hot: #dc2626;
+	--vgl-badge-new: #16a34a;
+	--vgl-badge-sale: #d97706;
+	--vgl-shadow-lg: 0 16px 40px rgba(15, 23, 42, .16);
+	--vgl-shadow-primary: 0 8px 24px rgba(15, 94, 247, .28);
+	--vgl-font-size-sm: 12.25px;
+	--vgl-font-display: 'Vazirmatn', Tahoma, sans-serif;
+	--vgl-announce-bg: #111827;
+	--vgl-grid-gap: 20px;
+	--vgl-cols: 4;
+	--vgl-space-1: 4px;
+	--vgl-space-2: 8px;
+	--vgl-space-3: 12px;
+	--vgl-space-4: 16px;
+	--vgl-space-5: 20px;
+	--vgl-space-6: 24px;
+	--vgl-space-8: 32px;
+	--vgl-space-12: 48px;
 }
 
 /* Layout tokens fallback (child owns these). */
