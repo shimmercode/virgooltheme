@@ -98,3 +98,17 @@ What still binds (see `docs/project/LICENSING-INTERNAL-USE.md`):
 | B-004 | WooCommerce/Elementor not installable | **Open** (allowlist needed) |
 | B-005 | Scope vs. session | **Partially mitigated** (roadmap) |
 | B-006 | Public repo blocks storing integrated code | **Open** (make repo private) |
+
+## Intake blockers (2026-12-19, after the real packages were merged)
+
+Detail and evidence: `SOURCE-INTAKE-REPORT.md` §6.
+
+| ID | Blocker | Owner | Effect |
+|---|---|---|---|
+| G-1 | `woodmart-core` >= 1.0.43 plugin not supplied | user | WoodMart cannot reach full functionality |
+| G-2 | WoodMart build is AbzarWP-repacked with SourceGuardian `abzarwp/`; dies on every request without the `ixed.8.3.*` loader | user | foundation unbootable; official XTemos package required |
+| G-3 | WooCommerce not supplied (GPL, installable normally) | agent/user | all WooCommerce templates inert; no wordpress.org egress in this sandbox |
+| G-4 | ParsKala `functions.php` + 14 files ionCube; `RTL_License_*` validates the domain | user (licence) | source reuse impossible; run unmodified only |
+| G-5 | Repository is **public** while holding proprietary/encoded packages; agent token gets `403` on the visibility API | **owner** | must be switched to private — cannot be done by the agent |
+
+Nothing above halts work: VIRGOL 2.0.0 boots clean, Elementor + Pro activate, and VIRGOL's four Elementor widgets register (verified). See `../integration/ARCHITECTURE-DECISION.md`.
