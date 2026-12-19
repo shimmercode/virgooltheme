@@ -1,0 +1,30 @@
+/*
+Theme Name: VIRGOL
+Theme URI: https://example.com/virgol
+Author: VIRGOL
+Author URI: https://example.com
+Description: VIRGOL is an independent, Elementor-ready WooCommerce theme with a full header/footer builder, a token-based design system, RTL/Persian support and a professional admin control centre. Built to run with or without Elementor, and to degrade gracefully without WooCommerce.
+Version: 0.1.0
+Requires at least: 6.4
+Tested up to: 7.2
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: virgol
+Tags: e-commerce, woocommerce, rtl-language-support, custom-colors, custom-menu, custom-logo, featured-images, block-styles, wide-blocks, translation-ready
+*/
+
+/*
+ * The compiled stylesheet lives in assets/css and is enqueued by
+ * Virgol\Support\Assets. This file intentionally contains only the theme
+ * header plus a minimal no-JS fallback so that the theme is never unstyled.
+ */
+
+.visually-hidden {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}

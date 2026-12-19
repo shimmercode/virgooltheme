@@ -1,0 +1,26 @@
+/*
+ * VIRGOL RTL adjustments.
+ * The layout uses logical properties, so only the few physical values that
+ * cannot be expressed logically are overridden here.
+ */
+
+body { letter-spacing: 0; }
+
+.vg-product-card__price,
+.vg-product-card__rating { direction: rtl; }
+
+.vg-nav__list .sub-menu {
+	text-align: start;
+}
+
+.vg-search-form__input { text-align: start; }
+
+.vg-pagination,
+.woocommerce-pagination { direction: rtl; }
+
+.vg-postnav { direction: rtl; }
+
+.vg-progress { direction: rtl; }
+
+/* Numbers inside prices must keep LTR ordering for multi-part prices */
+.woocommerce-Price-amount { unicode-bidi: plaintext; }

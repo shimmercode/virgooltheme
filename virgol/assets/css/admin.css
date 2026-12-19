@@ -1,0 +1,61 @@
+/* VIRGOL admin control centre */
+
+.vg-admin__title { margin-block-end: 16px; }
+
+.vg-admin__tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-block-end: 20px;
+	border-block-end: 1px solid #dcdcde;
+}
+
+.vg-admin__tab {
+	padding: 8px 14px;
+	text-decoration: none;
+	color: #1d2327;
+	border: 1px solid transparent;
+	border-block-end: 0;
+	border-radius: 4px 4px 0 0;
+}
+
+.vg-admin__tab.is-active {
+	background: #fff;
+	border-color: #dcdcde;
+	color: #2271b1;
+	font-weight: 600;
+}
+
+.vg-admin__grid {
+	display: grid;
+	gap: 18px;
+	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	padding: 20px;
+	margin-block-end: 16px;
+}
+
+.vg-admin__field { display: grid; gap: 6px; }
+
+.vg-admin__label { font-weight: 600; }
+
+.vg-admin__color { display: flex; align-items: center; gap: 10px; }
+
+.vg-admin__color input[type="color"] {
+	width: 48px;
+	height: 32px;
+	padding: 0;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	background: none;
+}
+
+.vg-admin__switch { display: inline-flex; align-items: center; gap: 8px; }
+
+.vg-admin__status { max-width: 900px; }
+
+.vg-admin__status th { width: 240px; }
+
+.vg-admin__footer { margin-block-start: 8px; }

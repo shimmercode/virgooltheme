@@ -1,0 +1,25 @@
+# Build output
+dist/
+build/
+*.zip
+
+# Node tooling (verification harness)
+node_modules/
+package-lock.json
+
+# Local runtime / WordPress test installs
+/tmp/
+.wordpress/
+wp-content/
+*.sqlite
+*.sqlite-journal
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Logs
+*.log

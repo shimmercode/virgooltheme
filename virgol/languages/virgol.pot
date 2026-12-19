@@ -1,0 +1,779 @@
+# Copyright (C) 2026 VIRGOL
+# This file is distributed under the GNU General Public License v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: VIRGOL 0.1.0\n"
+"Report-Msgid-Bugs-To: https://example.com/virgol\n"
+"Last-Translator: VIRGOL\n"
+"Language-Team: VIRGOL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-19 19:47+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: VIRGOL pot generator\n"
+"X-Domain: virgol\n"
+
+#: inc/Options/Schema.php
+msgid "AJAX cart drawer"
+msgstr ""
+
+#: inc/Core/Bootstrap.php
+msgid "Accent"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Accent colour"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Activate WooCommerce to display products."
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Active"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Active (optional)"
+msgstr ""
+
+#: inc/Woo/ProductCard.php
+msgid "Add to wishlist: %s"
+msgstr ""
+
+#: inc/Support/Assets.php
+msgid "Added to cart"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Additional CSS"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Advanced"
+msgstr ""
+
+#: inc/Elementor/Widgets/SectionTitle.php
+msgid "Alignment"
+msgstr ""
+
+#: inc/Builder/Elements.php
+msgid "Assign a menu to “Primary menu”."
+msgstr ""
+
+#: 404.php
+msgid "Back to home"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Base font size (px)"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Best selling"
+msgstr ""
+
+#: inc/Builder/Layout.php
+msgid "Blog sidebar"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Body line height"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Body text"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Borders"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Brand & colours"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Card background"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Card hover effect"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Card lift"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Card radius"
+msgstr ""
+
+#: inc/Builder/Elements.php
+msgid "Cart"
+msgstr ""
+
+#: inc/Elementor/Widgets/SectionTitle.php
+msgid "Center"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Centered content"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Centered logo, nav below"
+msgstr ""
+
+#: inc/Woo/ProductCard.php
+msgid "Choose options"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Classic: logo left, nav centre, actions right"
+msgstr ""
+
+#: inc/Support/Assets.php
+msgid "Close"
+msgstr ""
+
+#: inc/Builder/Builder.php inc/Support/Assets.php
+msgid "Close cart"
+msgstr ""
+
+#: inc/Builder/Builder.php inc/Support/Assets.php
+msgid "Close menu"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Columns"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Compact (no excerpt)"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Container width (px)"
+msgstr ""
+
+#: inc/Elementor/Widgets/SectionTitle.php
+msgid "Content"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Corner radius (px)"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Danger / sale"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Debug mode"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Deep"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Disabled"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Editorial serif"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Elementor"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Elementor Pro"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Enabled"
+msgstr ""
+
+#: inc/Elementor/Widgets/SectionTitle.php
+msgid "End"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Featured products"
+msgstr ""
+
+#: inc/Builder/Layout.php
+msgid "Filters and widgets shown beside the product archive."
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Flat (no shadow)"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Font system"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Footer"
+msgstr ""
+
+#: inc/Builder/Layout.php
+msgid "Footer column %d"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Footer copyright text"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Footer layout"
+msgstr ""
+
+#: inc/Builder/Builder.php inc/Core/Bootstrap.php
+msgid "Footer menu"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Four widget columns"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Grid gap"
+msgstr ""
+
+#: inc/Support/Assets.php inc/Woo/Archive.php
+msgid "Grid view"
+msgstr ""
+
+#: inc/Elementor/Widgets/SectionTitle.php
+msgid "HTML tag"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Header"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Header layout"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Heading"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Heading weight"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Image zoom"
+msgstr ""
+
+#: inc/Woo/Ajax.php
+msgid "Invalid product."
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Language / direction"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Latest products"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Layout"
+msgstr ""
+
+#: inc/Support/Assets.php inc/Woo/Archive.php
+msgid "List view"
+msgstr ""
+
+#: inc/Builder/Builder.php
+msgid "Loading cart…"
+msgstr ""
+
+#: inc/Builder/Elements.php
+msgid "Log in"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Memory limit"
+msgstr ""
+
+#: inc/Builder/Builder.php inc/Builder/Elements.php
+msgid "Menu"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Minimal (menu + copyright)"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Minimal: logo and actions only"
+msgstr ""
+
+#: inc/Core/Bootstrap.php
+msgid "Mobile menu"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Muted text"
+msgstr ""
+
+#: inc/Builder/Elements.php
+msgid "My account"
+msgstr ""
+
+#: inc/Elementor/Widgets/SectionTitle.php
+msgid "New arrivals"
+msgstr ""
+
+#: comments.php
+msgid "Newer comments"
+msgstr ""
+
+#: archive.php index.php search.php
+msgid "Next"
+msgstr ""
+
+#: inc/Builder/Builder.php
+msgid "No menu assigned yet."
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "No products found for this selection."
+msgstr ""
+
+#: inc/Woo/Archive.php
+msgid "No products match these filters"
+msgstr ""
+
+#: template-parts/content-none.php
+msgid "No results matched your search. Try different keywords."
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "None"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Not active"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Not active (optional)"
+msgstr ""
+
+#: template-parts/content-none.php
+msgid "Nothing found"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Number of products"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Off"
+msgstr ""
+
+#: comments.php
+msgid "Older comments"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "On"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "On sale"
+msgstr ""
+
+#: inc/Support/Assets.php
+msgid "Open cart"
+msgstr ""
+
+#: inc/Support/Assets.php
+msgid "Open menu"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Optional. Leave empty for all categories."
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "PHP version"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Page background"
+msgstr ""
+
+#: 404.php
+msgid "Page not found"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Persian (Vazirmatn)"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Preload the primary font"
+msgstr ""
+
+#: archive.php index.php search.php
+msgid "Previous"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Price colour"
+msgstr ""
+
+#: inc/Core/Bootstrap.php
+msgid "Primary"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Primary colour"
+msgstr ""
+
+#: inc/Builder/Elements.php inc/Core/Bootstrap.php
+msgid "Primary menu"
+msgstr ""
+
+#: inc/Builder/Builder.php
+msgid "Privacy"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Product card layout"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Product category slug"
+msgstr ""
+
+#: inc/Woo/Ajax.php
+msgid "Product not found."
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Product title colour"
+msgstr ""
+
+#: inc/Woo/Archive.php
+msgid "Product view"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Products"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Products grid"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Products per page"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Products per row"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Quick view button"
+msgstr ""
+
+#: inc/Woo/ProductCard.php
+msgid "Quick view: %s"
+msgstr ""
+
+#: template-parts/content.php
+msgid "Read more"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Remove WordPress emoji script"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Reset all settings to defaults"
+msgstr ""
+
+#: inc/Woo/Archive.php
+msgid "Reset filters"
+msgstr ""
+
+#: search.php
+msgid "Results for “%s”"
+msgstr ""
+
+#: inc/Woo/ProductCard.php
+msgid "Sale"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Save changes"
+msgstr ""
+
+#: inc/Builder/Elements.php searchform.php
+msgid "Search"
+msgstr ""
+
+#: searchform.php
+msgid "Search products…"
+msgstr ""
+
+#: searchform.php
+msgid "Search…"
+msgstr ""
+
+#: inc/Elementor/Widgets/SectionTitle.php
+msgid "Section title"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Settings were reset to their defaults."
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Shadow style"
+msgstr ""
+
+#: inc/Builder/Builder.php inc/Options/Schema.php
+msgid "Shop"
+msgstr ""
+
+#: inc/Builder/Layout.php
+msgid "Shop sidebar"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Show product search"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Show quick actions"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Show rating"
+msgstr ""
+
+#: header.php
+msgid "Skip to content"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Soft"
+msgstr ""
+
+#: inc/Woo/ProductCard.php
+msgid "Sold out"
+msgstr ""
+
+#: inc/Support/Assets.php
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Source"
+msgstr ""
+
+#: inc/Elementor/Widgets/SectionTitle.php
+msgid "Spacing between title and subtitle"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Spacing unit (px)"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Standard"
+msgstr ""
+
+#: inc/Elementor/Widgets/SectionTitle.php
+msgid "Start"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Sticky add-to-cart bar on product pages"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Sticky header"
+msgstr ""
+
+#: inc/Builder/Builder.php
+msgid "Store links"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php inc/Elementor/Widgets/SectionTitle.php
+msgid "Style"
+msgstr ""
+
+#: inc/Elementor/Widgets/SectionTitle.php
+msgid "Subtitle"
+msgstr ""
+
+#: inc/Elementor/Widgets/SectionTitle.php
+msgid "Subtitle colour"
+msgstr ""
+
+#: inc/Elementor/Widgets/SectionTitle.php
+msgid "Subtitle typography"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Success"
+msgstr ""
+
+#: inc/Core/Bootstrap.php
+msgid "Surface"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Surface / cards"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "System UI"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "System status"
+msgstr ""
+
+#: inc/Core/Bootstrap.php
+msgid "Text"
+msgstr ""
+
+#: 404.php
+msgid "The page you were looking for has moved or never existed. Try a search instead."
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Theme directory"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "Theme version"
+msgstr ""
+
+#: template-parts/content-none.php
+msgid "There is no content here yet."
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Three widget columns"
+msgstr ""
+
+#: inc/Elementor/Widgets/SectionTitle.php
+msgid "Title"
+msgstr ""
+
+#: inc/Elementor/Widgets/SectionTitle.php
+msgid "Title colour"
+msgstr ""
+
+#: inc/Elementor/Widgets/SectionTitle.php
+msgid "Title typography"
+msgstr ""
+
+#: inc/Core/Bootstrap.php
+msgid "Top bar menu"
+msgstr ""
+
+#: inc/Elementor/Widgets/Products.php
+msgid "Top rated"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Transparent header on the front page"
+msgstr ""
+
+#: inc/Woo/Archive.php
+msgid "Try removing a filter or widening your search."
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Type scale ratio"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Typography"
+msgstr ""
+
+#: inc/Admin/Panel.php inc/Elementor/Integration.php
+msgid "VIRGOL"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "VIRGOL control centre"
+msgstr ""
+
+#: inc/Core/Bootstrap.php
+msgid "VIRGOL requires PHP %1$s or newer. This server runs PHP %2$s. The theme has not been loaded."
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "VIRGOL settings"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Variation swatches"
+msgstr ""
+
+#: inc/Woo/Ajax.php
+msgid "View full details"
+msgstr ""
+
+#: inc/Builder/Layout.php
+msgid "Widgets shown beside posts and archives."
+msgstr ""
+
+#: inc/Builder/Layout.php
+msgid "Widgets shown in this footer column."
+msgstr ""
+
+#: inc/Builder/Elements.php inc/Options/Schema.php
+msgid "Wishlist"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "WooCommerce"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "WooCommerce HPOS"
+msgstr ""
+
+#: inc/Woo/Integration.php
+msgid "WooCommerce is not active. VIRGOL’s shop, cart, wishlist and product modules stay dormant until WooCommerce is activated. The rest of the theme works normally."
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "WordPress version"
+msgstr ""
+
+#: inc/Admin/Panel.php
+msgid "You are not allowed to do that."
+msgstr ""
+
+#: inc/Builder/Builder.php
+msgid "Your cart"
+msgstr ""
+
+#: inc/Options/Schema.php
+msgid "Zoom and lift"
+msgstr ""
+
+#: inc/Builder/Builder.php
+msgid "© %1$s %2$s. All rights reserved."
+msgstr ""
