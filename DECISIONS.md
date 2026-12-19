@@ -19,3 +19,28 @@ Chronological decision log. ADR detail: `docs/architecture/ARCHITECTURE-DECISION
 | D-13 | 2026-12-19 | WooCommerce shims are allowed, but `WC()` is never faked | a stub object would yield misleading totals; guarded predicates cover the reachable paths | **accepted** |
 | D-14 | 2026-12-19 | Do not use `add_responsive_control()` or `add_group_control()` in VIRGOL widgets on Elementor 4.4.3 | both fail in this build (verified by measurement); explicit controls register and work | **accepted** |
 | D-15 | 2026-12-19 | Test gate includes a real PHP syntax pass (`token_get_all(TOKEN_PARSE)`) | `php -l` cannot spawn in php-wasm; this catches ParseErrors without shelling out | **accepted** |
+
+## D-16 — Module activation is enforced at wiring time, from one table
+
+**Decision.** All module hooks are registered in `modules/Kernel::wire_hooks()`
+from a single table keyed by module id, and only for modules whose id is in
+`virgol_active_modules`. An absent option means "fresh install — every module on".
+
+**Why.** Module classes used to wire their own `rest_api_init` callbacks, so the
+admin toggle changed a label but left REST routes, shortcodes and admin-post
+handlers live. Keying by service name also silently mismatched activation ids.
+
+**Consequence.** Disabling a module now removes its surface for real. Tests that
+change the option need a second request: hooks are wired at boot.
+
+## D-17 — Capability checks fall back to `manage_options`
+
+**Decision.** Screen and save guards call `PermissionManager::can_manage()`, which
+accepts the custom capability *or* `manage_options`; the explicit capability is
+re-granted on `admin_init`.
+
+**Why.** Activation-only grants lock administrators out of the settings they can
+already see on upgraded or replaced installs.
+
+**Consequence.** A role editor can still grant `virgol_manage_core` to non-admins;
+removing `manage_options` from a role is not a supported way to hide VIRGOL screens.

@@ -45,3 +45,20 @@ Gate: `bash tests/regression.sh` (copies `tests/probes/*.php` into the harness a
 - Skipped tests exit **3**, never 0. `tests/regression.sh` refuses to pretend to pass when the WordPress tree or `@php-wasm` modules are missing.
 - Every "PASS" above is backed by a PHP runtime observation, not by static inspection.
 - No test was weakened to obtain green results; the two Elementor findings (responsive/group controls) were documented as limitations and the implementation was changed to work around them, not the checks.
+
+## Gate after Milestone 7 — 12 checks, 0 failed
+
+| # | Check | Evidence |
+|---|-------|----------|
+| 0 | PHP syntax | `token_get_all(TOKEN_PARSE)` over 137 files, 0 errors |
+| 1 | Identity / independence | no parent template, VIRGOL 2.0.0 |
+| 2 | Registration | 19 modules, 4 VIRGOL Elementor widgets |
+| 3 | Rendering | home non-empty, 0 notices, 0 fatals |
+| 4 | Settings / modules / capability | round-trip, clamping, invalid-input rejection, toggle persistence, admin allowed, subscriber denied |
+| 5 | Admin screens | dashboard/modules/settings/logs render (24827/16518/60048/2488 B), subscriber refused |
+| 6 | Design system effect | changing `design.color_primary` changes the emitted `--vgl-*` block and the rendered document; probe value removed afterwards |
+| 7 | Module gating | `[wallet]` → wallet only; `[]` → no module routes; option absent → 37 VIRGOL routes |
+
+**Still not tested (no capability in this environment):** WooCommerce-present
+behaviour, browser rendering, editor-side previews, responsive breakpoints, RTL
+visual comparison. See the "not tested" table above.

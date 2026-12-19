@@ -108,7 +108,6 @@ final class OrderTracking implements ModuleInterface {
          * {@inheritDoc}
          */
         public function register(): void {
-                add_action( 'rest_api_init', array( $this, 'routes' ) );
                 add_action( 'woocommerce_admin_order_data_after_shipping_address', array( $this, 'admin_field' ) );
                 add_action( 'woocommerce_process_shop_order_meta', array( $this, 'save_admin_field' ) );
                 add_action( 'woocommerce_order_status_changed', array( $this, 'log_status_change' ), 10, 4 );

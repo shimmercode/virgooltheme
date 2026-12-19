@@ -71,3 +71,46 @@ Blocked on WooCommerce and the official WoodMart package (`BLOCKERS.md` G-2/G-3)
 - Changed: `CategoryTiles.php` (+style, +per-device columns wired into render), `MotionSlider.php` (+frame style), `BuilderTemplate.php` (+wrapper style), `virgol-chrome.css` (shared `--vgl-cols` grid contract + element-level shadow presets), `virgol-woo.css` (duplicate contract removed).
 - Verified: controls registered — ProductsGrid 21/21, CategoryTiles 10/10, MotionSlider 5/5, BuilderTemplate 4/4. Regression gate 8/8.
 - Not verified: editor preview, frontend visual output, RTL widget rendering (no browser).
+
+## Milestone 7 — Admin lockout, destructive settings reset, module hook gating
+
+**Defects found by probes (all fixed):**
+
+1. **Administrators could be denied every save.** `virgol_manage_core` is granted
+   only inside `Kernel::activate()`. A site that was upgraded, migrated, or whose
+   theme was swapped never runs that hook, so the settings/logs screens rendered
+   (menu registered under the same cap) but `handle_save()` rejected the POST with
+   a 403. Fix: `PermissionManager::can_manage()` — the same verdict as `can()`
+   (custom cap OR `manage_options`) — used by both guards, plus an idempotent grant
+   on `admin_init` so granular roles still receive the explicit capability.
+2. **Invalid input silently reset a stored setting.** `SettingsSchema::sanitize()`
+   returns the field default for an invalid value, and `SettingsStore::set()` wrote
+   it, so a stale or tampered enum overwrote a valid stored choice. Fix: a rejected
+   write is now a no-op (`set()` returns the current value).
+3. **Disabled modules still exposed their endpoints.** Seven module classes
+   registered `rest_api_init` in their constructors, bypassing activation; the
+   kernel's wiring table also used container service keys (`otp`, `tracking`,
+   `postal`) where activation needs module ids (`otp-auth`, `order-tracking`,
+   `postal-label`), and `address-book` was never wired at all. Fix: every hook is
+   wired from one table in `modules/Kernel::wire_hooks()`, keyed by module id and
+   gated by `enabled()`, which treats an absent `virgol_active_modules` option as
+   "fresh install: everything on" and membership otherwise. Constructor
+   self-registration removed from `AccountSecurity`, `AddressBook`, `Favorites`,
+   `Loyalty`, `OrderTracking`, `Wallet`, `Warranty`.
+
+**Proof:** `tests/probes/{settings_modules,admin_smoke,design_effect,mg_default,
+mg_wallet_check,mg_none_check}.php` — all folded into the gate. Admin screens
+render for an administrator (24827 / 16518 / 60048 / 2488 bytes) and refuse a
+subscriber. Design settings change the emitted `--vgl-*` block and the rendered
+document. With `virgol_active_modules = [wallet]` only wallet routes exist; with
+an empty list no module route exists; with the option absent all 37 VIRGOL routes
+return. Gate: **12 checks, 0 failed**.
+
+**Environment finding:** the sandbox had the legacy `virgol-core` *plugin* active
+next to the theme's own `app/`, so Core and module wiring ran twice. The theme was
+verified standalone with that plugin deactivated (`VIRGOL\Core\Kernel` and
+`virgol()` still resolve from the theme). A duplicate Core owner is a genuine
+deployment hazard for the unified installer and is recorded as an open item.
+
+**Known limits:** no browser is available, so the above is request-level evidence
+(PHP responses, registered routes, rendered bytes) — not visual verification.

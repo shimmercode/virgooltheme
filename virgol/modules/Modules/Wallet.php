@@ -100,7 +100,6 @@ final class Wallet implements ModuleInterface {
          * {@inheritDoc}
          */
         public function register(): void {
-                add_action( 'rest_api_init', array( $this, 'routes' ) );
                 add_filter( 'woocommerce_billing_fields', array( $this, 'checkout_field' ) );
                 add_action( 'woocommerce_checkout_create_order', array( $this, 'capture_checkout_intent' ), 10, 2 );
                 add_action( 'woocommerce_order_status_processing', array( $this, 'settle_order' ) );

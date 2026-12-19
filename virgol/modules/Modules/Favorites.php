@@ -116,7 +116,6 @@ final class Favorites implements ModuleInterface {
          * {@inheritDoc}
          */
         public function register(): void {
-                add_action( 'rest_api_init', array( $this, 'routes' ) );
                 add_action( 'init', array( $this, 'shortcodes' ) );
                 add_filter( 'woocommerce_account_menu_items', array( $this, 'account_item' ) );
                 add_action( 'woocommerce_account_favorites_endpoint', array( $this, 'render_account_page' ) );

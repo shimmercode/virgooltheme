@@ -150,7 +150,6 @@ final class Loyalty implements ModuleInterface {
          * {@inheritDoc}
          */
         public function register(): void {
-                add_action( 'rest_api_init', array( $this, 'routes' ) );
 
                 // Points + tier + referral on paid orders (official status hooks).
                 add_action( 'woocommerce_order_status_processing', array( $this, 'award_order' ), 20 );

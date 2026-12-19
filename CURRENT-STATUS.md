@@ -58,3 +58,14 @@ VIRGOL is now an **independent theme** (`virgol/`, VIRGOL 2.0.0 codebase) that a
 ## Blockers (owner action)
 
 See `docs/project/BLOCKERS.md`: G-1 `woodmart-core`, G-2 official WoodMart build, G-3 WooCommerce, G-5 repository still public.
+
+## Latest (Milestone 7)
+
+Gate **12/12**. Fixed: administrator lockout on upgraded installs (capability now
+honoured via `can_manage()` + `admin_init` re-grant), destructive settings reset on
+invalid input (rejected write is a no-op), and disabled modules still exposing REST
+routes/shortcodes (single gated wiring table, default-on when the option is absent).
+
+Next executable tasks: header/footer builder render + admin editing proof, mega-menu
+behaviour, product-card token coverage, demo manifest scaffold, and a duplicate-Core
+guard for the installer (theme `app/` vs the legacy `virgol-core` plugin).

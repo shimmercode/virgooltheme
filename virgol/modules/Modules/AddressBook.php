@@ -94,7 +94,6 @@ final class AddressBook implements ModuleInterface {
 	 * {@inheritDoc}
 	 */
 	public function register(): void {
-		add_action( 'rest_api_init', array( $this, 'routes' ) );
 		add_filter( 'woocommerce_account_menu_items', array( $this, 'account_item' ) );
 		add_action( 'woocommerce_account_virgol-addresses_endpoint', array( $this, 'render_account_page' ) );
 		add_action( 'woocommerce_after_checkout_validation', array( $this, 'validate_checkout' ), 10, 2 );

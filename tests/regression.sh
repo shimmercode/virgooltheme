@@ -132,6 +132,20 @@ else
 	echo "$ds" | grep -E "FAIL" | sed 's/^/        /'
 fi
 
+# 7. Module activation gates REST routes and shortcodes.
+# Hooks are wired at boot, so each scenario needs its own request: set the
+# option in one run, assert in the next.
+echo "[7] module activation gating"
+php_run scripts/mg_default.php >/dev/null
+g_wallet="$(php_run scripts/mg_wallet_check.php)"
+g_none="$(php_run scripts/mg_none_check.php)"
+if echo "$g_wallet" | grep -q "RESULT: ALL PASSED" && echo "$g_none" | grep -q "RESULT: ALL PASSED"; then
+	ok "disabled modules expose no routes (wallet-only and none)"
+else
+	bad "module activation gating failed"
+	echo "$g_wallet$g_none" | grep -E "FAIL" | sed 's/^/        /'
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1

@@ -156,28 +156,67 @@ final class Kernel {
         /**
          * Wires service hooks.
          */
+        /**
+         * Whether a module's hooks should be wired on this request.
+         *
+         * Semantics: a fresh install (no `virgol_active_modules` option) runs every
+         * module — that is the documented out-of-the-box behaviour. Once the option
+         * exists, membership decides. Previously every module wired its hooks
+         * unconditionally, so disabling a module in the admin left its REST routes
+         * and shortcodes live.
+         *
+         * @param string $id Module id.
+         */
+        private function enabled( string $id ): bool {
+                $option = get_option( \VIRGOL\Core\ModuleRegistry::ACTIVE_OPTION, null );
+
+                if ( null === $option || ! is_array( $option ) ) {
+                        return true; // Fresh install: everything on.
+                }
+
+                return in_array( $id, array_map( 'strval', $option ), true );
+        }
+
+        /**
+         * Wires service hooks, honouring per-module activation.
+         *
+         * Module ids and container service keys differ (`otp-auth` vs `otp`,
+         * `order-tracking` vs `tracking`, …), and several module classes used to
+         * register their own `rest_api_init` callback in the constructor, which
+         * bypassed activation entirely: a disabled module still exposed its REST
+         * routes. Every hook is wired here now, from one table, gated by module id.
+         */
         private function wire_hooks(): void {
-                add_action( 'rest_api_init', array( $this->services['otp'], 'routes' ) );
-                add_action( 'rest_api_init', array( $this->services['geo'], 'routes' ) );
-                add_action( 'rest_api_init', array( $this->services['wallet'], 'routes' ) );
-                add_action( 'rest_api_init', array( $this->services['loyalty'], 'routes' ) );
-                add_action( 'rest_api_init', array( $this->services['search'], 'routes' ) );
-                add_action( 'init', array( $this->services['tracking'], 'shortcode' ) );
-                add_action( 'admin_post_virgol_invoice_print', array( $this->services['invoicing'], 'print_invoice' ) );
-                add_action( 'admin_post_virgol_postal_label', array( $this->services['postal'], 'print_label' ) );
+                $wiring = array(
+                        'otp-auth'           => array( 'otp', array( array( 'rest_api_init', 'routes' ) ) ),
+                        'geo-iran'           => array( 'geo', array( array( 'rest_api_init', 'routes' ) ) ),
+                        'wallet'             => array( 'wallet', array( array( 'rest_api_init', 'routes' ) ) ),
+                        'loyalty'            => array( 'loyalty', array( array( 'rest_api_init', 'routes' ) ) ),
+                        'search-engine'      => array( 'search', array( array( 'rest_api_init', 'routes' ) ) ),
+                        'order-tracking'     => array( 'tracking', array( array( 'init', 'shortcode' ), array( 'rest_api_init', 'routes' ) ) ),
+                        'invoicing'          => array( 'invoicing', array( array( 'admin_post_virgol_invoice_print', 'print_invoice' ) ) ),
+                        'postal-label'       => array( 'postal', array( array( 'admin_post_virgol_postal_label', 'print_label' ) ) ),
+                        'warranty'           => array( 'warranty', array( array( 'rest_api_init', 'routes' ) ) ),
+                        'favorites'          => array( 'favorites', array( array( 'rest_api_init', 'routes' ), array( 'init', 'shortcodes' ) ) ),
+                        'account-security'   => array( 'account-security', array( array( 'rest_api_init', 'routes' ) ) ),
+                        'address-book'       => array( 'addresses', array( array( 'rest_api_init', 'routes' ) ) ),
+                        'customer-dashboard' => array( 'customer-dashboard', array( array( 'init', 'shortcodes' ) ) ),
+                        'campaign'           => array( 'campaign', array( array( 'rest_api_init', 'routes' ) ) ),
+                        'abandoned-cart'     => array( 'abandoned-cart', array( array( 'rest_api_init', 'routes' ) ) ),
+                        'price-alert'        => array( 'price-alert', array( array( 'rest_api_init', 'routes' ) ) ),
+                );
 
-                /* VGL Phase 13 registration */
-                add_action( 'rest_api_init', array( $this->services['tracking'], 'routes' ) );
-                add_action( 'rest_api_init', array( $this->services['warranty'], 'routes' ) );
-                add_action( 'rest_api_init', array( $this->services['favorites'], 'routes' ) );
-                add_action( 'rest_api_init', array( $this->services['account-security'], 'routes' ) );
-                add_action( 'init', array( $this->services['customer-dashboard'], 'shortcodes' ) );
-                add_action( 'init', array( $this->services['favorites'], 'shortcodes' ) );
+                foreach ( $wiring as $module_id => $spec ) {
+                        list( $service, $hooks ) = $spec;
 
-                /* VGL Phase 12 registration */
-                add_action( 'rest_api_init', array( $this->services['campaign'], 'routes' ) );
-                add_action( 'rest_api_init', array( $this->services['abandoned-cart'], 'routes' ) );
-                add_action( 'rest_api_init', array( $this->services['price-alert'], 'routes' ) );
+                        if ( ! isset( $this->services[ $service ] ) || ! $this->enabled( $module_id ) ) {
+                                continue;
+                        }
+
+                        foreach ( $hooks as $hook ) {
+                                add_action( $hook[0], array( $this->services[ $service ], $hook[1] ) );
+                        }
+                }
         }
 
         /**

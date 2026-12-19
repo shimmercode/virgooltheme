@@ -197,7 +197,6 @@ final class Warranty implements ModuleInterface {
          * {@inheritDoc}
          */
         public function register(): void {
-                add_action( 'rest_api_init', array( $this, 'routes' ) );
                 add_filter( 'woocommerce_account_menu_items', array( $this, 'account_item' ) );
                 add_action( 'woocommerce_account_warranty-requests_endpoint', array( $this, 'render_account_page' ) );
                 add_action( 'woocommerce_order_details_after_order_table', array( $this, 'order_item_buttons' ) );
