@@ -79,3 +79,12 @@ grew to 28 fields. Gate **13/13**.
 
 Next executable tasks: footer column/link options, mega-menu column settings,
 product-card token coverage, demo manifest scaffold, duplicate-Core guard.
+
+## Milestone 9
+
+Duplicate Core protection is complete and proven across five scenarios: theme only,
+theme + legacy plugin, resolution action, theme update with plugin present, clean
+install. Migration path documented in `docs/audit/CORE-OWNERSHIP.md`. Gate **14/14**.
+
+Next: Header Builder (multiple configurations, components, conditions), then Footer
+Builder, Mega Menu, Product Card Engine.

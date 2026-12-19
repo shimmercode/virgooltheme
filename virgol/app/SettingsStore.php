@@ -65,6 +65,37 @@ final class SettingsStore implements SettingsStoreInterface {
 	}
 
 	/**
+	 * Persists the schema defaults for every field that has no stored value yet.
+	 *
+	 * A fresh install previously kept defaults in memory only: the settings option
+	 * did not exist until someone saved the form, which made "is this field set or
+	 * is it the default?" unanswerable and left no row to migrate later. Seeding is
+	 * additive — existing values are never overwritten — and idempotent.
+	 *
+	 * @return int Number of fields written.
+	 */
+	public function seed_defaults(): int {
+		$stored  = $this->stored();
+		$written = 0;
+
+		foreach ( $this->schema->fields() as $id => $field ) {
+			if ( array_key_exists( $id, $stored ) ) {
+				continue;
+			}
+
+			$stored[ $id ] = $field['default'] ?? null;
+			++$written;
+		}
+
+		if ( $written > 0 ) {
+			$this->cache = $stored;
+			update_option( $this->option_name, $stored, false );
+		}
+
+		return $written;
+	}
+
+	/**
 	 * {@inheritDoc}
 	 */
 	public function get( string $id ) {

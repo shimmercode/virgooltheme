@@ -78,6 +78,17 @@ final class Installer {
 			error_log( '[VIRGOL] migration on activation failed: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}
 
+		// 1b) Persist schema defaults so the install has a real settings row.
+		try {
+			$seeded = virgol()->settings()->seed_defaults();
+
+			if ( $seeded > 0 ) {
+				virgol()->logger()->audit( 'settings_seeded', 'virgol-core', array( 'fields' => $seeded ) );
+			}
+		} catch ( \Throwable $e ) {
+			error_log( '[VIRGOL] settings seeding failed: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		}
+
 		// 2) Storefront pages.
 		self::create_pages();
 

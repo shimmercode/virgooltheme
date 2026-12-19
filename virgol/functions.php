@@ -19,47 +19,105 @@ defined( 'ABSPATH' ) || exit;
  * Theme constants.
  * ------------------------------------------------------------------------- */
 
-define( 'VIRGOL_THEME_VERSION', '2.0.0' );
-define( 'VIRGOL_THEME_FILE', __FILE__ );
-define( 'VIRGOL_THEME_DIR', trailingslashit( get_template_directory() ) );
-define( 'VIRGOL_THEME_URL', trailingslashit( get_template_directory_uri() ) );
+if ( ! defined( 'VIRGOL_THEME_VERSION' ) ) {
+	define( 'VIRGOL_THEME_VERSION', '2.0.0' );
+}
+if ( ! defined( 'VIRGOL_THEME_FILE' ) ) {
+	define( 'VIRGOL_THEME_FILE', __FILE__ );
+}
+if ( ! defined( 'VIRGOL_THEME_DIR' ) ) {
+	define( 'VIRGOL_THEME_DIR', trailingslashit( get_template_directory() ) );
+}
+if ( ! defined( 'VIRGOL_THEME_URL' ) ) {
+	define( 'VIRGOL_THEME_URL', trailingslashit( get_template_directory_uri() ) );
+}
 
 /*
  * Internal module identifiers. The historical names and versions are kept so
  * that database migrations, settings stores and REST namespaces installed by
  * the former packages keep working unchanged (data continuity law).
  */
-define( 'VIRGOL_CORE_VERSION', '1.2.1' );
-define( 'VIRGOL_CORE_FILE', __FILE__ );
-define( 'VIRGOL_CORE_DIR', VIRGOL_THEME_DIR . 'app/' );
-define( 'VIRGOL_CORE_URL', VIRGOL_THEME_URL . 'app/' );
+if ( ! defined( 'VIRGOL_CORE_VERSION' ) ) {
+	define( 'VIRGOL_CORE_VERSION', '1.2.1' );
+}
+if ( ! defined( 'VIRGOL_CORE_FILE' ) ) {
+	define( 'VIRGOL_CORE_FILE', __FILE__ );
+}
+if ( ! defined( 'VIRGOL_CORE_DIR' ) ) {
+	define( 'VIRGOL_CORE_DIR', VIRGOL_THEME_DIR . 'app/' );
+}
+if ( ! defined( 'VIRGOL_CORE_URL' ) ) {
+	define( 'VIRGOL_CORE_URL', VIRGOL_THEME_URL . 'app/' );
+}
 
-define( 'VIRGOL_CHILD_VERSION', '2.0.0' );
-define( 'VIRGOL_CHILD_FILE', __FILE__ );
-define( 'VIRGOL_CHILD_DIR', VIRGOL_THEME_DIR );
-define( 'VIRGOL_CHILD_URL', VIRGOL_THEME_URL );
+if ( ! defined( 'VIRGOL_CHILD_VERSION' ) ) {
+	define( 'VIRGOL_CHILD_VERSION', '2.0.0' );
+}
+if ( ! defined( 'VIRGOL_CHILD_FILE' ) ) {
+	define( 'VIRGOL_CHILD_FILE', __FILE__ );
+}
+if ( ! defined( 'VIRGOL_CHILD_DIR' ) ) {
+	define( 'VIRGOL_CHILD_DIR', VIRGOL_THEME_DIR );
+}
+if ( ! defined( 'VIRGOL_CHILD_URL' ) ) {
+	define( 'VIRGOL_CHILD_URL', VIRGOL_THEME_URL );
+}
 
-define( 'VIRGOL_MODULES_VERSION', '1.2.1' );
-define( 'VIRGOL_MODULES_FILE', __FILE__ );
-define( 'VIRGOL_MODULES_DIR', VIRGOL_THEME_DIR . 'modules/' );
-define( 'VIRGOL_MODULES_URL', VIRGOL_THEME_URL . 'modules/' );
+if ( ! defined( 'VIRGOL_MODULES_VERSION' ) ) {
+	define( 'VIRGOL_MODULES_VERSION', '1.2.1' );
+}
+if ( ! defined( 'VIRGOL_MODULES_FILE' ) ) {
+	define( 'VIRGOL_MODULES_FILE', __FILE__ );
+}
+if ( ! defined( 'VIRGOL_MODULES_DIR' ) ) {
+	define( 'VIRGOL_MODULES_DIR', VIRGOL_THEME_DIR . 'modules/' );
+}
+if ( ! defined( 'VIRGOL_MODULES_URL' ) ) {
+	define( 'VIRGOL_MODULES_URL', VIRGOL_THEME_URL . 'modules/' );
+}
 
-define( 'VIRGOL_VB_VERSION', '1.1.0' );
-define( 'VIRGOL_VB_FILE', __FILE__ );
-define( 'VIRGOL_VB_DIR', VIRGOL_THEME_DIR . 'builder/' );
-define( 'VIRGOL_VB_URL', VIRGOL_THEME_URL . 'builder/' );
+if ( ! defined( 'VIRGOL_VB_VERSION' ) ) {
+	define( 'VIRGOL_VB_VERSION', '1.1.0' );
+}
+if ( ! defined( 'VIRGOL_VB_FILE' ) ) {
+	define( 'VIRGOL_VB_FILE', __FILE__ );
+}
+if ( ! defined( 'VIRGOL_VB_DIR' ) ) {
+	define( 'VIRGOL_VB_DIR', VIRGOL_THEME_DIR . 'builder/' );
+}
+if ( ! defined( 'VIRGOL_VB_URL' ) ) {
+	define( 'VIRGOL_VB_URL', VIRGOL_THEME_URL . 'builder/' );
+}
 
-define( 'VIRGOL_MS_VERSION', '1.1.0' );
-define( 'VIRGOL_MS_FILE', __FILE__ );
-define( 'VIRGOL_MS_DIR', VIRGOL_THEME_DIR . 'slider/' );
-define( 'VIRGOL_MS_URL', VIRGOL_THEME_URL . 'slider/' );
+if ( ! defined( 'VIRGOL_MS_VERSION' ) ) {
+	define( 'VIRGOL_MS_VERSION', '1.1.0' );
+}
+if ( ! defined( 'VIRGOL_MS_FILE' ) ) {
+	define( 'VIRGOL_MS_FILE', __FILE__ );
+}
+if ( ! defined( 'VIRGOL_MS_DIR' ) ) {
+	define( 'VIRGOL_MS_DIR', VIRGOL_THEME_DIR . 'slider/' );
+}
+if ( ! defined( 'VIRGOL_MS_URL' ) ) {
+	define( 'VIRGOL_MS_URL', VIRGOL_THEME_URL . 'slider/' );
+}
 
-define( 'VIRGOL_EL_VERSION', '1.0.0' );
-define( 'VIRGOL_EL_FILE', __FILE__ );
-define( 'VIRGOL_EL_DIR', VIRGOL_THEME_DIR . 'integrations/' );
-define( 'VIRGOL_EL_URL', VIRGOL_THEME_URL . 'integrations/' );
+if ( ! defined( 'VIRGOL_EL_VERSION' ) ) {
+	define( 'VIRGOL_EL_VERSION', '1.0.0' );
+}
+if ( ! defined( 'VIRGOL_EL_FILE' ) ) {
+	define( 'VIRGOL_EL_FILE', __FILE__ );
+}
+if ( ! defined( 'VIRGOL_EL_DIR' ) ) {
+	define( 'VIRGOL_EL_DIR', VIRGOL_THEME_DIR . 'integrations/' );
+}
+if ( ! defined( 'VIRGOL_EL_URL' ) ) {
+	define( 'VIRGOL_EL_URL', VIRGOL_THEME_URL . 'integrations/' );
+}
 
-define( 'VIRGOL_MIN_PHP', '7.4' );
+if ( ! defined( 'VIRGOL_MIN_PHP' ) ) {
+	define( 'VIRGOL_MIN_PHP', '7.4' );
+}
 
 /* ---------------------------------------------------------------------------
  * Internal autoloaders (PSR-4, no composer runtime dependency).
@@ -73,6 +131,14 @@ require_once VIRGOL_MS_DIR . 'Autoloader.php';
 require_once VIRGOL_EL_DIR . 'Autoloader.php';
 
 VIRGOL\Core\Autoloader::register();
+
+/*
+ * Core ownership guard. Runs before anything else consumes Core so that a
+ * duplicate (legacy `virgol-core` plugin still active next to the theme's own
+ * `app/`) is detected, explained in the admin, and resolvable in one click
+ * without touching the database.
+ */
+VIRGOL\Core\CoreGuard::boot();
 VIRGOL_Child\Autoloader::register();
 VIRGOL\Modules\Autoloader::register();
 VIRGOL\VisualBuilder\Autoloader::register();

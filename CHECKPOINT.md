@@ -139,3 +139,36 @@ zero `data-virgol-search` forms; with the announcement disabled the bar disappea
 restored to defaults by removing the keys.
 
 Gate: **13 checks, 0 failed** (step 8 added).
+
+## Milestone 9 — Duplicate Core protection (single authoritative Core)
+
+**Problem.** The legacy `virgol-core` plugin could stay active next to the theme's
+own `app/`. The plugin had a private early-return guard, so nothing visibly broke —
+but the conflict was invisible, unexplained and unresolvable from the UI.
+
+**Implemented (`virgol/app/CoreGuard.php` + guarded constants).**
+
+- One owner decision per request: `theme` / `plugin` / `none`, plus the real
+  location of the loaded `Kernel` class (`kernel_in_theme`).
+- Duplicate detection (`duplicate`, `single_owner`) and a `diagnostics()` payload.
+- Admin notice explaining the conflict, with the data-safety guarantee spelled out.
+- One-click resolution: `admin-post` action, nonce (`virgol_core_duplicate_nonce`)
+  and `activate_plugins` capability; deactivates **only**
+  `virgol-core/virgol-core.php`, keeps the files, deletes nothing.
+- All 29 theme constants are now defined only if absent, so a plugin that loads
+  first produces no warnings and no silent override.
+- `SettingsStore::seed_defaults()` + installer call: a clean install now persists
+  its schema defaults (28 fields) instead of keeping them in memory until the first
+  save.
+
+**Evidence (gate step 9).** Theme only → owner `theme`, `single_owner=true`.
+Both packages → `duplicate=true`, identical REST route set (37) and identical cron
+set, settings/module options byte-identical. Resolution action → plugin inactive,
+files kept, settings and module state preserved, route count unchanged. Theme
+update with plugin present → state preserved. Clean install → settings row created,
+19 modules, capability granted, single owner.
+
+**Docs.** `docs/audit/CORE-OWNERSHIP.md` (owner table, scenario matrix, supported
+migration path, explicit "what the guard does not do").
+
+Gate: **14 checks, 0 failed**.

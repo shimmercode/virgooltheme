@@ -57,3 +57,17 @@ silently ignored by `get()` — the announcement text had exactly this defect.
 
 **Consequence.** New chrome options follow the same pattern: schema field first,
 then consumption, then a render-level gate assertion.
+
+## D-19 — The theme is the only authoritative Core owner
+
+**Decision.** Core ships in the theme; the `virgol-core` plugin is legacy. A guard
+detects coexistence, explains it in the admin, and offers a one-click deactivation
+of that plugin alone. No automatic deactivation, no data deletion.
+
+**Why.** Two Core packages on one site is a support hazard (double wiring on the
+next update of either side), but silently mutating a customer's plugin list is
+worse. The supported path must be explicit and reversible.
+
+**Consequence.** `single_owner` is false whenever the plugin is active, and the
+gate asserts it in every scenario. Toggling the plugin does not migrate data: both
+packages read `virgol_settings_core`, `virgol_active_modules` and the same tables.

@@ -162,6 +162,22 @@ grep -q '<footer class="vgl-footer"' "$home_html" || { bad "footer missing"; h_o
 php_run scripts/header_restore.php >/dev/null
 [[ $h_ok -eq 1 ]] && ok "announcement text/toggle, sticky header, search toggle, footer"
 
+# 9. Core ownership: one authoritative Core, duplicate detection and migration.
+# Each scenario needs its own request because plugin state and Core ownership are
+# resolved at boot.
+echo "[9] core ownership guard"
+php_run scripts/guard_a_baseline.php >/dev/null
+core_both="$(php_run scripts/guard_b.php)"
+php_run scripts/guard_c_resolve.php >/dev/null
+core_after="$(php_run scripts/guard_d_after.php)"
+core_clean="$(php_run scripts/guard_e_clean.php)"
+if echo "$core_both$core_after$core_clean" | grep -q "FAIL"; then
+	bad "core ownership scenario failed"
+	echo "$core_both$core_after$core_clean" | grep -E "FAIL" | sed 's/^/        /'
+else
+	ok "theme-only, coexistence, migration and clean install"
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1
