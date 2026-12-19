@@ -2,10 +2,11 @@
 /**
  * VIRGOL Child - AJAX shop filters (VGL-031).
  *
- * The filter ENGINE: `virgol/v1/shop/filter` REST route turns filter state
- * into a WP_Query (official args only: tax_query/meta_query/date) and
- * returns products rendered through the Visual Builder unified card
- * renderer (single markup contract). Public read route, rate limited.
+ * The filter ENGINE: the `virgol/v1/shop/filter` REST route turns filter state
+ * into a WooCommerce product query (`VIRGOL\Core\Commerce\QueryAdapter` →
+ * `wc_get_products()`, with ranges and facets translated inside WooCommerce's own
+ * query builder) and returns products rendered through the Visual Builder unified
+ * card renderer (single markup contract). Public read route, rate limited.
  *
  * Dependency contract: consumes virgol-visual-builder `CardRenderer`
  * through `virgol_vb()` - never its internals.
@@ -121,7 +122,7 @@ final class Filters {
         }
 
         /**
-         * Filter handler: builds WP_Query, renders cards.
+         * Filter handler: runs a WooCommerce product query, renders cards.
          *
          * @param \WP_REST_Request $request Request.
          */
@@ -142,149 +143,91 @@ final class Filters {
                         }
                 }
 
-                $paged   = (int) $request->get_param( 'page' );
-                $perPage = (int) $request->get_param( 'per_page' );
-                $orderby = (string) $request->get_param( 'orderby' );
+                $paged    = (int) $request->get_param( 'page' );
+                $per_page = (int) $request->get_param( 'per_page' );
+                $orderby  = (string) $request->get_param( 'orderby' );
 
-                $query_args = array(
-                        'post_type'           => 'product',
-                        'post_status'         => 'publish',
-                        'posts_per_page'      => $perPage,
-                        'paged'               => $paged,
-                        'ignore_sticky_posts' => true,
-                        'no_found_rows'       => false,
+                /*
+                 * The listing itself runs through `VIRGOL\Core\Commerce\QueryAdapter`, i.e.
+                 * through WooCommerce's own product query. A hand-built WP_Query silently
+                 * ignores price/attribute intersections and drifts from the shop archive.
+                 */
+                // No explicit `order`: each orderby carries its own direction
+                // (price ascending, rating descending, …) inside QueryAdapter.
+                $args = array(
+                        'limit'  => $per_page,
+                        'page'   => $paged,
+                        'search' => '',
                 );
 
-                // Official WooCommerce orderby mapping.
-                switch ( $orderby ) {
-                        case 'price':
-                        case 'price-desc':
-                                $query_args['meta_key'] = '_price';
-                                $query_args['orderby']  = 'meta_value_num';
-                                $query_args['order']    = 'price' === $orderby ? 'ASC' : 'DESC';
-                                break;
+                $orderby_map = array(
+                        'date'       => 'date',
+                        'price'      => 'price',
+                        'price-desc' => 'price-desc',
+                        'popularity' => 'popularity',
+                        'rating'     => 'rating',
+                        'menu_order' => 'menu_order',
+                        'rand'       => 'rand',
+                );
 
-                        case 'popularity':
-                                $query_args['meta_key'] = 'total_sales';
-                                $query_args['orderby']  = 'meta_value_num';
-                                $query_args['order']    = 'DESC';
-                                break;
-
-                        case 'rating':
-                                $query_args['meta_key'] = '_wc_average_rating';
-                                $query_args['orderby']  = 'meta_value_num';
-                                $query_args['order']    = 'DESC';
-                                break;
-
-                        case 'rand':
-                                $query_args['orderby'] = 'rand';
-                                break;
-
-                        default:
-                                $query_args['orderby'] = 'date';
-                                $query_args['order']   = 'DESC';
-                }
-
-                // Tax query: categories + attributes.
-                $tax_query = array();
+                $args['orderby'] = $orderby_map[ $orderby ] ?? 'date';
 
                 $categories = (array) $request->get_param( 'categories' );
 
-                if ( ! empty( $categories ) ) {
-                        $tax_query[] = array(
-                                'taxonomy' => 'product_cat',
-                                'field'    => 'slug',
-                                'terms'    => $categories,
-                        );
+                if ( $categories ) {
+                        $args['category'] = array_values( array_filter( array_map( 'sanitize_title', $categories ) ) );
                 }
 
                 $attributes = (array) $request->get_param( 'attributes' );
 
-                foreach ( $attributes as $taxonomy => $terms ) {
-                        $tax_query[] = array(
-                                'taxonomy' => $taxonomy,
-                                'field'    => 'slug',
-                                'terms'    => (array) $terms,
-                        );
+                if ( $attributes ) {
+                        $args['attribute'] = $attributes;
                 }
 
-                // Stock/sale filters.
-                $meta_query = array();
-
-                if ( ! empty( $request->get_param( 'in_stock' ) ) ) {
-                        $meta_query[] = array(
-                                'key'     => '_stock_status',
-                                'value'   => 'instock',
-                                'compare' => '=',
-                        );
+                if ( $request->get_param( 'in_stock' ) ) {
+                        $args['in_stock'] = true;
                 }
 
-                if ( ! empty( $request->get_param( 'on_sale' ) ) ) {
-                        $sale_ids = function_exists( 'wc_get_product_ids_on_sale' ) ? (array) wc_get_product_ids_on_sale() : array();
-
-                        if ( empty( $sale_ids ) ) {
-                                return rest_ensure_response( $this->payload( array(), 0, 0, $paged ) );
-                        }
-
-                        $query_args['post__in'] = $sale_ids;
-                }
-
-                // Price range (official wc layered nav logic uses _price meta).
                 $price_min = (float) $request->get_param( 'price_min' );
                 $price_max = (float) $request->get_param( 'price_max' );
 
-                if ( $price_max > 0 || $price_min > 0 ) {
-                        $min = $price_min > 0 ? (float) $price_min : 0;
-                        $max = $price_max > 0 ? (float) $price_max : 999999999;
-
-                        $meta_query[] = array(
-                                'key'     => '_price',
-                                'value'   => array( $min, $max ),
-                                'compare' => 'BETWEEN',
-                                'type'    => 'NUMERIC',
-                        );
+                if ( $price_min > 0 ) {
+                        $args['min_price'] = $price_min;
                 }
 
-                if ( ! empty( $tax_query ) ) {
-                        $query_args['tax_query'] = $tax_query;
+                if ( $price_max > 0 ) {
+                        $args['max_price'] = $price_max;
                 }
 
-                if ( ! empty( $meta_query ) ) {
-                        $query_args['meta_query'] = $meta_query;
+                if ( $request->get_param( 'on_sale' ) ) {
+                        $args['on_sale'] = true;
                 }
 
                 $search = (string) $request->get_param( 'search' );
 
                 if ( '' !== $search ) {
-                        $query_args['s'] = $search;
+                        $args['search'] = $search;
                 }
 
                 /**
-                 * Filter the final filter query args (extension point for P11 faceted engine).
+                 * Filter the shop filter query arguments before WooCommerce runs them.
                  *
-                 * @param array<string, mixed> $query_args Query args.
-                 * @param \WP_REST_Request     $request    Request.
+                 * @param array<string, mixed> $args    QueryAdapter arguments.
+                 * @param \WP_REST_Request     $request Request.
                  */
-                $query_args = apply_filters( 'virgol/shop/filter_query_args', $query_args, $request );
+                $args = (array) apply_filters( 'virgol/shop/filter_query_args', $args, $request );
 
-                $query = new \WP_Query( $query_args );
+                $result = \VIRGOL\Core\Commerce\QueryAdapter::products( $args );
 
                 $items = array();
 
-                foreach ( (array) $query->posts as $post ) {
-                        if ( function_exists( 'wc_get_product' ) ) {
-                                $product = wc_get_product( $post->ID );
-
-                                if ( $product ) {
-                                        $items[] = $product;
-                                }
+                foreach ( (array) $result['products'] as $product ) {
+                        if ( is_object( $product ) && method_exists( $product, 'get_id' ) ) {
+                                $items[] = $product;
                         }
                 }
 
-                $found = (int) $query->found_posts;
-                $pages = (int) $query->max_num_pages;
-
-                return rest_ensure_response( $this->payload( $items, $found, $pages, $paged, $request ) );
+                return rest_ensure_response( $this->payload( $items, (int) $result['total'], (int) $result['pages'], $paged, $request ) );
         }
 
         /**

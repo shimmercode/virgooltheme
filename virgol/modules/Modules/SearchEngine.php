@@ -286,34 +286,53 @@ final class SearchEngine implements ModuleInterface {
 			return $query_args;
 		}
 
-		// The primary WP `s` covers the main term; synonyms run as a
-		// secondary OR pass through post__in union (official args only).
-		$syn_query = new \WP_Query(
-			array(
-				'post_type'      => 'product',
-				'post_status'    => 'publish',
-				'posts_per_page' => 100,
-				's'              => implode( ' ', array_slice( $group, 1 ) ),
-				'fields'         => 'ids',
-				'no_found_rows'  => true,
-			)
-		);
+		/*
+		 * The shop filter now runs WooCommerce's product query, which has no
+		 * `posts_where` OR hook we could borrow safely. The union is therefore
+		 * resolved up front: ids for the typed term plus ids for each synonym,
+		 * handed to the query as an explicit include set.
+		 */
+		$needles = array_merge( array( $term ), array_slice( (array) $group, 1 ) );
+		$ids     = array();
 
-		$extra_ids = (array) $syn_query->posts;
+		foreach ( $needles as $needle ) {
+			$needle = is_scalar( $needle ) ? trim( (string) $needle ) : '';
 
-		if ( ! empty( $extra_ids ) ) {
-			$query_args['virgol_extra_post__in'] = array_map( 'absint', $extra_ids );
+			if ( '' === $needle ) {
+				continue;
+			}
 
-			// OR-join the synonym ids via the official posts_where hook.
-			add_filter( 'posts_where', array( $this, 'filter_where' ), 10, 2 );
+			$found = \VIRGOL\Core\Commerce\QueryAdapter::products(
+				array(
+					'search' => $needle,
+					'limit'  => 100,
+					'return' => 'ids',
+				)
+			);
+
+			foreach ( (array) $found['products'] as $id ) {
+				$ids[] = (int) $id;
+			}
+		}
+
+		$ids = array_values( array_unique( array_filter( $ids ) ) );
+
+		if ( $ids ) {
+			$existing = isset( $query_args['include'] ) && is_array( $query_args['include'] ) ? array_map( 'intval', $query_args['include'] ) : array();
+
+			$query_args['include'] = array_values( array_unique( array_merge( $existing, $ids ) ) );
+			$query_args['search']  = '';
 		}
 
 		return $query_args;
 	}
 
 	/**
-	 * OR-joins the synonym-matched ids into the main query WHERE clause
-	 * (official posts_where hook; ids come from an official WP_Query).
+	 * Legacy OR-join helper, kept for backwards compatibility.
+	 *
+	 * The shop filter no longer builds a WP_Query with `virgol_extra_post__in`, so
+	 * this filter is inert on the current engine; the union is resolved in
+	 * `expand_search_query()` instead.
 	 *
 	 * @param string    $where Where clause.
 	 * @param \WP_Query $query Query.

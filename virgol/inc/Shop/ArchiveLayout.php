@@ -31,8 +31,13 @@ final class ArchiveLayout {
 		}
 
 		add_action( 'woocommerce_before_shop_loop', array( $this, 'open_layout' ), 1 );
-		add_action( 'woocommerce_before_shop_loop', array( $this, 'before_loop_close' ), 98 );
-		add_action( 'woocommerce_after_shop_loop', array( $this, 'after_loop_open' ), 1 );
+
+		/*
+		 * The results wrapper has to stay open across the product loop: it is the node
+		 * the AJAX filter replaces. It is therefore closed right after the loop (before
+		 * WooCommerce's pagination at 10) and the layout closes last.
+		 */
+		add_action( 'woocommerce_after_shop_loop', array( $this, 'close_results' ), 1 );
 		add_action( 'woocommerce_after_shop_loop', array( $this, 'close_layout' ), 99 );
 
 		// Replace the default Woo count/ordering with the VIRGOL toolbar.
@@ -101,18 +106,10 @@ final class ArchiveLayout {
 	}
 
 	/**
-	 * Closes the results wrapper right before the loop starts.
+	 * Closes the results wrapper after the loop (pagination stays outside it).
 	 */
-	public function before_loop_close(): void {
-		echo '</div><!-- /data-virgol-shop-results open -->';
-	}
-
-	/**
-	 * Reopens the results wrapper after the loop (pagination area stays
-	 * outside the AJAX-replaced node).
-	 */
-	public function after_loop_open(): void {
-		echo '<!-- virgol:results-closed -->';
+	public function close_results(): void {
+		echo '</div><!-- /[data-virgol-shop-results] -->';
 	}
 
 	/**
@@ -129,30 +126,40 @@ final class ArchiveLayout {
 	 * @return string
 	 */
 	public static function toolbar_markup(): string {
-		$count  = 0;
-		$queried = get_queried_object();
-
-		if ( function_exists( 'wc_get_products' ) ) {
-			$count = (int) wc_get_products(
-				array(
-					'status'  => 'publish',
-					'limit'   => -1,
-					'return'  => 'ids',
-					'category' => ( isset( $queried->slug ) && isset( $queried->taxonomy ) && 'product_cat' === $queried->taxonomy ) ? array( $queried->slug ) : array(),
-				)
-			) ? 0 : 0;
-		}
-
-		// Prefer the main query count when available (matches Woo pagination).
+		/*
+		 * Counts come from WooCommerce's loop state (`wc_get_loop_prop`), which is what
+		 * WooCommerce's own result count and pagination use. The main query is only a
+		 * fallback for exotic templates.
+		 */
 		global $wp_query;
-		if ( isset( $wp_query->found_posts ) && $wp_query->found_posts > 0 ) {
-			$count = (int) $wp_query->found_posts;
+
+		$total    = (int) ( function_exists( 'wc_get_loop_prop' ) ? wc_get_loop_prop( 'total' ) : 0 );
+		$per_page = (int) ( function_exists( 'wc_get_loop_prop' ) ? wc_get_loop_prop( 'per_page' ) : 0 );
+		$current  = max( 1, (int) ( function_exists( 'wc_get_loop_prop' ) ? wc_get_loop_prop( 'current_page' ) : 1 ) );
+
+		if ( $total <= 0 && isset( $wp_query->found_posts ) ) {
+			$total = (int) $wp_query->found_posts;
 		}
+
+		if ( $per_page <= 0 ) {
+			$per_page = (int) get_option( 'posts_per_page', 12 );
+		}
+
+		$first = $total > 0 ? ( ( $current - 1 ) * $per_page ) + 1 : 0;
+		$last  = $total > 0 ? min( $total, $current * $per_page ) : 0;
+
+		$count_text = sprintf(
+			/* translators: 1: first item, 2: last item, 3: total items. */
+			__( 'نمایش %1$s تا %2$s از %3$s محصول', 'virgol-child' ),
+			virgol_fa_number( (string) $first ),
+			virgol_fa_number( (string) $last ),
+			virgol_fa_number( (string) $total )
+		);
 
 		ob_start();
 		?>
 		<div class="virgol-toolbar" data-virgol-toolbar>
-			<span class="virgol-toolbar__count" data-virgol-toolbar-count><?php echo esc_html( virgol_fa_number( (string) $count ) ); ?> <?php esc_html_e( 'محصول', 'virgol-child' ); ?></span>
+			<span class="virgol-toolbar__count" data-virgol-toolbar-count data-total="<?php echo esc_attr( (string) $total ); ?>"><?php echo esc_html( $count_text ); ?></span>
 			<div class="virgol-toolbar__actions">
 				<div class="virgol-view-toggle" role="group" aria-label="<?php esc_attr_e( 'حالت نمایش', 'virgol-child' ); ?>">
 					<button type="button" data-view="grid" class="is-active" title="<?php esc_attr_e( 'نمایش شبکه‌ای', 'virgol-child' ); ?>">
@@ -162,12 +169,13 @@ final class ArchiveLayout {
 						<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 5h2v2H3V5Zm4 0h14v2H7V5ZM3 11h2v2H3v-2Zm4 0h14v2H7v-2ZM3 17h2v2H3v-2Zm4 0h14v2H7v-2Z"/></svg>
 					</button>
 				</div>
+				<?php $ordering = function_exists( 'wc_get_loop_prop' ) ? (string) wc_get_loop_prop( 'orderby' ) : 'date'; ?>
 				<select data-virgol-sort aria-label="<?php esc_attr_e( 'ترتیب نمایش', 'virgol-child' ); ?>">
-					<option value="date"><?php esc_html_e( 'جدیدترین', 'virgol-child' ); ?></option>
-					<option value="popularity"><?php esc_html_e( 'محبوب‌ترین', 'virgol-child' ); ?></option>
-					<option value="rating"><?php esc_html_e( 'بیشترین امتیاز', 'virgol-child' ); ?></option>
-					<option value="price"><?php esc_html_e( 'ارزان‌ترین', 'virgol-child' ); ?></option>
-					<option value="price-desc"><?php esc_html_e( 'گران‌ترین', 'virgol-child' ); ?></option>
+					<option value="date"<?php selected( 'date', $ordering ); ?>><?php esc_html_e( 'جدیدترین', 'virgol-child' ); ?></option>
+					<option value="popularity"<?php selected( 'popularity', $ordering ); ?>><?php esc_html_e( 'محبوب‌ترین', 'virgol-child' ); ?></option>
+					<option value="rating"<?php selected( 'rating', $ordering ); ?>><?php esc_html_e( 'بیشترین امتیاز', 'virgol-child' ); ?></option>
+					<option value="price"<?php selected( 'price', $ordering ); ?>><?php esc_html_e( 'ارزان‌ترین', 'virgol-child' ); ?></option>
+					<option value="price-desc"<?php selected( 'price-desc', $ordering ); ?>><?php esc_html_e( 'گران‌ترین', 'virgol-child' ); ?></option>
 				</select>
 			</div>
 		</div>

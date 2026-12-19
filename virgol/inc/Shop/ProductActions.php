@@ -27,6 +27,38 @@ final class ProductActions {
 	public function register(): void {
 		add_filter( 'virgol/builder/product_card', array( __CLASS__, 'card_favorite' ), 10, 2 );
 		add_action( 'woocommerce_after_add_to_cart_form', array( __CLASS__, 'single_actions_row' ), 30 );
+
+		/*
+		 * The compare control only appears when a compare list really exists. The
+		 * favorites module owns that storage (durable table + per-user index, capped at
+		 * four products), so the card asks the module instead of shipping a button that
+		 * does nothing.
+		 */
+		add_filter( 'virgol/card/compare_enabled', array( __CLASS__, 'compare_available' ), 10, 2 );
+	}
+
+	/**
+	 * Whether the favorites/compare module is active and can store a compare list.
+	 *
+	 * @param bool  $enabled Current value.
+	 * @param mixed $product Product (unused).
+	 */
+	public static function compare_available( $enabled, $product = null ): bool {
+		if ( true === $enabled ) {
+			return true;
+		}
+
+		if ( ! class_exists( 'VIRGOL\Modules\Modules\Favorites' ) ) {
+			return false;
+		}
+
+		try {
+			$modules = function_exists( 'virgol' ) && null !== virgol()->modules() ? virgol()->modules() : null;
+
+			return null !== $modules && $modules->is_active( 'favorites' );
+		} catch ( \Throwable $e ) {
+			return false;
+		}
 	}
 
 	/**

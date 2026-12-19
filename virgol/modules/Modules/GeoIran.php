@@ -219,15 +219,20 @@ final class GeoIran implements ModuleInterface {
 			return $query_args;
 		}
 
-		$meta_query = isset( $query_args['meta_query'] ) && is_array( $query_args['meta_query'] ) ? $query_args['meta_query'] : array();
+		/*
+		 * The shop filter runs through WooCommerce's product query, which ignores a
+		 * raw `meta_query`; the adapter's `meta` list is translated inside
+		 * WooCommerce's own query builder instead.
+		 */
+		$meta = isset( $query_args['meta'] ) && is_array( $query_args['meta'] ) ? $query_args['meta'] : array();
 
-		$meta_query[] = array(
+		$meta[] = array(
 			'key'     => '_virgol_city',
 			'value'   => $city,
 			'compare' => '=',
 		);
 
-		$query_args['meta_query'] = $meta_query;
+		$query_args['meta'] = $meta;
 
 		return $query_args;
 	}

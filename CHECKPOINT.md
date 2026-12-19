@@ -411,3 +411,36 @@ duplicates nothing.
   harness gaps for `Automattic\Block_Scanner` and the Action Scheduler package.
 - Still not proven: card/shop/product-page rendering driven by these adapters (P2–P5),
   Elementor commerce widgets (P7), browser and RTL verification.
+
+## Milestone 17 — Product cards, shop archive and AJAX filters on real WooCommerce
+
+- Changed subsystems:
+  - `virgol/builder/Product/CardRenderer.php` — sale/new/hot badges derived from real
+    fields (`is_on_sale`, `get_date_created`, `get_total_sales`) with a shared
+    `discount_percent()` helper, plus `wc-add-to-cart` enqueued for cards rendered
+    outside the shop loop (home sections, builder templates, Elementor grids).
+  - `virgol/inc/Shop/ProductActions.php` — the compare control now appears because the
+    favorites module genuinely stores a compare list (durable table, per-user index,
+    cap 4), not because a hard-coded flag says so.
+  - `virgol/inc/Shop/ArchiveLayout.php` — fixed the archive markup: the
+    `[data-virgol-shop-results]` wrapper used to close *before* the product loop, so
+    cards rendered outside the node the AJAX filter replaces. Result count now comes
+    from WooCommerce's loop props (`wc_get_loop_prop`) and shows a real “showing X–Y of N”
+    range; the sort select reflects the current `orderby`.
+  - `virgol/inc/Shop/Filters.php` — the filter engine no longer builds a `WP_Query`; it
+    maps request facets onto `VIRGOL\Core\Commerce\QueryAdapter` (`wc_get_products()`),
+    with ranges/facets translated inside WooCommerce's query builder.
+  - `virgol/app/Commerce/QueryAdapter.php` — `meta` clause list + `rand` ordering.
+  - `virgol/modules/Modules/GeoIran.php`, `SearchEngine.php` — their
+    `virgol/shop/filter_query_args` hooks were ported to the new argument shape (city
+    meta clauses; synonym search resolved to an explicit id union) so both keep working
+    on the WooCommerce query.
+- Defects found and fixed: cards outside the AJAX wrapper; a dead result-count
+  expression (`(int) wc_get_products(...) ? 0 : 0`); a default `order => DESC` that
+  overrode price-ascending sorting; two module hooks silently ignored by the new query.
+- Tests: new probes `card_real.php` (33 assertions), `shop_archive.php` (20),
+  `shop_filter.php` (19), plus the temporary `loop_shop_per_page` fixture so pagination
+  is exercised with a small catalogue.
+- Gate: **28 checks, 0 failed** — new steps `[18]` product cards on real products,
+  `[19]` shop archive rendered by a real request (including page 2), `[20]` filter
+  endpoint on WooCommerce's own query.

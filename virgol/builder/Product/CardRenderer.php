@@ -310,27 +310,108 @@ final class CardRenderer {
          * @param object $product Product.
          */
         private function render_badge( object $product ): string {
-                if ( ! method_exists( $product, 'is_on_sale' ) || ! $product->is_on_sale() ) {
-                        return '';
+                $badges = '';
+
+                $discount = $this->discount_percent( $product );
+
+                if ( $discount > 0 ) {
+                        $badges .= sprintf(
+                                '<span class="virgol-badge virgol-badge--discount virgol-card-badge">%s</span>',
+                                esc_html( virgol_fa_percent( $discount ) )
+                        );
                 }
 
-                $regular = (float) ( method_exists( $product, 'get_regular_price' ) ? (float) $product->get_regular_price() : 0 );
-                $sale    = (float) ( method_exists( $product, 'get_sale_price' ) ? (float) $product->get_sale_price() : 0 );
+                /*
+                 * "New" and "Hot" are derived from real WooCommerce fields — the
+                 * publication date and the sales counter — never from a random or
+                 * hard-coded flag. A product that cannot report those fields simply
+                 * gets no badge.
+                 */
+                if ( $this->is_new( $product ) ) {
+                        $badges .= '<span class="virgol-badge virgol-badge--new virgol-card-badge">' . esc_html__( 'جدید', 'virgol-visual-builder' ) . '</span>';
+                }
+
+                if ( $this->is_hot( $product ) ) {
+                        $badges .= '<span class="virgol-badge virgol-badge--hot virgol-card-badge">' . esc_html__( 'پرفروش', 'virgol-visual-builder' ) . '</span>';
+                }
+
+                return '' === $badges ? '' : '<div class="virgol-card-badges">' . $badges . '</div>';
+        }
+
+        /**
+         * Discount percentage from the product's own prices (0 when there is none).
+         *
+         * @param object $product Product.
+         */
+        private function discount_percent( object $product ): int {
+                if ( ! method_exists( $product, 'is_on_sale' ) || ! $product->is_on_sale() ) {
+                        return 0;
+                }
+
+                $regular = method_exists( $product, 'get_regular_price' ) ? (float) $product->get_regular_price() : 0.0;
+                $sale    = method_exists( $product, 'get_sale_price' ) ? (float) $product->get_sale_price() : 0.0;
 
                 if ( $regular <= 0 || $sale <= 0 || $sale >= $regular ) {
-                        return '';
+                        return 0;
                 }
 
                 $percent = (int) round( ( $regular - $sale ) / $regular * 100 );
 
-                if ( $percent < 1 ) {
-                        return '';
+                return $percent >= 1 ? $percent : 0;
+        }
+
+        /**
+         * Whether the product counts as new, from its WooCommerce creation date.
+         *
+         * @param object $product Product.
+         */
+        private function is_new( object $product ): bool {
+                if ( ! method_exists( $product, 'get_date_created' ) ) {
+                        return false;
                 }
 
-                return sprintf(
-                        '<span class="virgol-badge virgol-badge--discount virgol-card-badge">%s</span>',
-                        esc_html( virgol_fa_percent( $percent ) )
-                );
+                $created = $product->get_date_created();
+
+                if ( ! is_object( $created ) || ! method_exists( $created, 'getTimestamp' ) ) {
+                        return false;
+                }
+
+                /**
+                 * Window, in days, during which a freshly published product is "new".
+                 *
+                 * @param int    $days    Default 30.
+                 * @param object $product Product.
+                 */
+                $days = (int) apply_filters( 'virgol/card/new_badge_days', 30, $product );
+
+                if ( $days < 1 ) {
+                        return false;
+                }
+
+                return ( time() - (int) $created->getTimestamp() ) <= $days * DAY_IN_SECONDS;
+        }
+
+        /**
+         * Whether the product counts as a bestseller, from its real sales counter.
+         *
+         * @param object $product Product.
+         */
+        private function is_hot( object $product ): bool {
+                if ( ! method_exists( $product, 'get_total_sales' ) ) {
+                        return false;
+                }
+
+                $sales = (int) $product->get_total_sales();
+
+                /**
+                 * Units sold before a product is badged as a bestseller.
+                 *
+                 * @param int    $threshold Default 50.
+                 * @param object $product   Product.
+                 */
+                $threshold = (int) apply_filters( 'virgol/card/hot_sales_threshold', 50, $product );
+
+                return $threshold > 0 && $sales >= $threshold;
         }
 
         /**
@@ -459,6 +540,18 @@ final class CardRenderer {
          * Registers the frontend card stylesheet (conditional).
          */
         public function enqueue_assets(): void {
+                /*
+                 * Cards can appear on any page (home sections, builder templates,
+                 * Elementor grids). WooCommerce only enqueues its AJAX add-to-cart
+                 * handler on shop pages, so the card asks for it explicitly when the
+                 * store is present and the card shows a cart button.
+                 */
+                if ( class_exists( '\\VIRGOL\\Core\\Commerce\\WooStatus' ) && \VIRGOL\Core\Commerce\WooStatus::active() && function_exists( 'wp_enqueue_script' ) ) {
+                        if ( wp_script_is( 'wc-add-to-cart', 'registered' ) ) {
+                                wp_enqueue_script( 'wc-add-to-cart' );
+                        }
+                }
+
                 $file = VIRGOL_VB_DIR . 'assets/css/product-card.css';
 
                 if ( ! is_file( $file ) ) {
@@ -482,18 +575,7 @@ final class CardRenderer {
          * @param object $product Product.
          */
         private function render_discount( object $product ): string {
-                if ( ! method_exists( $product, 'is_on_sale' ) || ! $product->is_on_sale() ) {
-                        return '';
-                }
-
-                $regular = method_exists( $product, 'get_regular_price' ) ? (float) $product->get_regular_price() : 0.0;
-                $sale    = method_exists( $product, 'get_sale_price' ) ? (float) $product->get_sale_price() : 0.0;
-
-                if ( $regular <= 0 || $sale <= 0 || $sale >= $regular ) {
-                        return '';
-                }
-
-                $percent = (int) round( ( $regular - $sale ) / $regular * 100 );
+                $percent = $this->discount_percent( $product );
 
                 if ( $percent < 1 ) {
                         return '';

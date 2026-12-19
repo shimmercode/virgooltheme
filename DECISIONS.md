@@ -197,3 +197,25 @@ suite only when a real WooCommerce is present — otherwise it prints an explici
 
 **Why.** Owner directive: simulated WooCommerce must never be reported as real
 verification. A silent skip would be equally dishonest, so the skip is printed.
+
+## D-30 — Badges and controls are derived from data, and only appear when the capability exists
+
+**Decision.** “New” and “Hot” badges come from `get_date_created()` and
+`get_total_sales()` with filterable thresholds; the compare button appears when the
+favorites module really stores a compare list. A product with no such fields gets no
+badge and no button.
+
+**Why.** Decorative badges and dead buttons are the classic way a theme lies about a
+store. Gate step `[18]` raises the sales counter to 60 and checks the badge appears, then
+drops it and checks the badge goes away.
+
+## D-31 — The AJAX filter engine runs WooCommerce's query, not its own
+
+**Decision.** `virgol/v1/shop/filter` maps facets onto `QueryAdapter`
+(`wc_get_products()` + the `woocommerce_product_data_store_cpt_get_products_query`
+filter). Module hooks on `virgol/shop/filter_query_args` must speak the adapter's
+argument shape (`meta` clause list, `include` ids), not raw `WP_Query` args.
+
+**Why.** A parallel `WP_Query` drifted from the archive (wrong price/attribute
+intersections) and two modules had already silently broken against it: GeoIran's city
+filter set `meta_query` and SearchEngine's synonym expansion relied on `posts_where`.

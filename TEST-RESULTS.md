@@ -89,3 +89,15 @@ test tree**, plus two new steps.
 a placeholder `packages/action-scheduler/action-scheduler.php`. 23 `wc_*` tables exist and
 were exercised. This is the real plugin, not a stub — but it is still one version on one
 SQLite-backed install, so no claim is made beyond the paths listed above.
+
+## Gate after Milestone 17 — 28 checks, 0 failed
+
+| # | Check | Evidence |
+|---|-------|----------|
+| 12 | Product card engine (unit) | stub-product contract unchanged (elements, chips, flags, layouts, empty stability) |
+| 18 | Product cards on real products | 33 assertions from the seeded catalogue: 30 % chip and `del/ins` price HTML, 4.5 rating from real reviews, in-stock line, `ajax_add_to_cart`, new badge from the real creation date, four swatches painted from hex slugs on the variable product, “choose options” instead of a one-click add, sold-out card with no cart action, hot badge appearing at 60 sales and disappearing below the threshold, compare enabled by the favorites module and restored afterwards, missing product renders nothing, `wc-add-to-cart` enqueued |
+| 19 | Shop archive (real request) | `/shop/` and `/shop/page/2/` rendered through the theme; 5 cards per page inside `[data-virgol-shop-results]`, toolbar total 14 from `wc_get_loop_prop`, every card id present in the catalogue, Apparel + `pa_color` facets, price range controls, WooCommerce pagination when the catalogue exceeds a page, page 2 a different set, 0 PHP notices |
+| 20 | Shop filter endpoint | 19 assertions: total matches `wc_get_products()`, one card per product, category (4), price 30–40 (1, 18.50 excluded), `pa_color=blue` (1), in-stock excludes the sold-out product, on-sale subset excludes non-discounted products, price-ascending starts with WooCommerce's cheapest, search, page count and a different page 2 |
+
+**Still not tested anywhere:** browser rendering, Elementor editor previews, responsive
+breakpoints, RTL visual comparison.

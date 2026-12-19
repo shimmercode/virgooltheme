@@ -349,6 +349,56 @@ else
 	skip "WooCommerce not installed — absence path is the default state, activation coexistence untested"
 fi
 
+# 18. Product card engine on real products (needs the store suite from step 16).
+echo "[18] product card engine on real products"
+if [[ "${wc_present:-0}" -eq 1 ]]; then
+	card_real="$(php_run scripts/card_real.php)"
+	if echo "$card_real" | grep -q "RESULT: ALL PASSED"; then
+		ok "simple/variable/sold-out cards, sale+new+hot badges, swatches, compare gate, AJAX script"
+	else
+		bad "real-product card suite failed"
+		echo "$card_real" | grep -E "FAIL" | sed 's/^/        /'
+	fi
+else
+	skip "no WooCommerce in the test tree — cards verified with a stub product only (step 12)"
+fi
+
+# 19. Shop archive rendered by a real request, against real products, paginated.
+echo "[19] shop archive (real products)"
+if [[ "${wc_present:-0}" -eq 1 ]]; then
+	php_run scripts/shop_pages_setup.php >/dev/null
+	archive_html="$(render_run "/shop/" "/shop/page/2/")"
+	archive="$(php_run scripts/shop_archive.php)"
+	php_run scripts/shop_pages_restore.php >/dev/null
+	if echo "$archive" | grep -q "RESULT: ALL PASSED"; then
+		ok "layout, toolbar total, real cards in the AJAX wrapper, facets, pagination, page 2"
+	else
+		bad "shop archive suite failed"
+		echo "$archive" | grep -E "FAIL" | sed 's/^/        /'
+	fi
+	if echo "$archive_html" | grep -q '"errors":\[\]'; then
+		ok "archive requests produced no PHP notices"
+	else
+		bad "archive request reported PHP errors"
+	fi
+else
+	skip "no WooCommerce — shop archive not rendered (theme renders an empty state instead)"
+fi
+
+# 20. AJAX filter endpoint on WooCommerce's own product query.
+echo "[20] shop filter endpoint"
+if [[ "${wc_present:-0}" -eq 1 ]]; then
+	shop_filter="$(php_run scripts/shop_filter.php)"
+	if echo "$shop_filter" | grep -q "RESULT: ALL PASSED"; then
+		ok "category/price/attribute/stock/sale facets, sorting, search, pagination via wc_get_products()"
+	else
+		bad "shop filter suite failed"
+		echo "$shop_filter" | grep -E "FAIL" | sed 's/^/        /'
+	fi
+else
+	skip "no WooCommerce — filter endpoint verified only through its empty-state contract"
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1

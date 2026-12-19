@@ -37,6 +37,7 @@ final class QueryAdapter {
 		'popularity' => array( 'orderby' => 'meta_value_num', 'order' => 'DESC', 'meta_key' => 'total_sales' ),
 		'title'      => array( 'orderby' => 'title', 'order' => 'ASC' ),
 		'menu_order' => array( 'orderby' => 'menu_order', 'order' => 'ASC' ),
+		'rand'       => array( 'orderby' => 'rand', 'order' => 'DESC' ),
 	);
 
 	/**
@@ -85,6 +86,12 @@ final class QueryAdapter {
 				'compare' => '>=',
 				'type'    => 'DECIMAL(10,2)',
 			);
+		}
+
+		foreach ( (array) ( $query_vars['vgl_meta'] ?? array() ) as $clause ) {
+			if ( is_array( $clause ) && ! empty( $clause['key'] ) ) {
+				$meta_query[] = $clause;
+			}
 		}
 
 		if ( ! empty( $query_vars['vgl_tax_query'] ) && is_array( $query_vars['vgl_tax_query'] ) ) {
@@ -175,6 +182,10 @@ final class QueryAdapter {
 
 		if ( ! empty( $args['rating_min'] ) ) {
 			$query['vgl_rating_min'] = (float) $args['rating_min'];
+		}
+
+		if ( ! empty( $args['meta'] ) && is_array( $args['meta'] ) ) {
+			$query['vgl_meta'] = $args['meta'];
 		}
 
 		$tax_query = array();
