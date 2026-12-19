@@ -88,3 +88,14 @@ install. Migration path documented in `docs/audit/CORE-OWNERSHIP.md`. Gate **14/
 
 Next: Header Builder (multiple configurations, components, conditions), then Footer
 Builder, Mega Menu, Product Card Engine.
+
+## Milestones 10–11
+
+Header Builder and Footer Builder are implemented end to end: multiple persisted
+layouts, component/column management, display conditions and priority, styling via
+scoped custom properties, per-device visibility, sticky/transparent, newsletter
+integration point, and a guaranteed built-in fallback. Both have admin screens with
+nonce + capability protection. A real matching bug (`all` never matched a concrete
+context) was found and fixed while testing.
+
+Gate **16/16**. Next: Mega Menu engine, Product Card Engine, token coverage.

@@ -208,7 +208,11 @@ final class HeaderLayouts {
 		$matches = array();
 
 		foreach ( self::all() as $id => $layout ) {
-			if ( array_intersect( $context, (array) $layout['conditions'] ) ) {
+			$conditions = (array) $layout['conditions'];
+
+			// 'all' is a wildcard: it must match every context, not only a context
+			// that happens to contain the literal tag.
+			if ( in_array( 'all', $conditions, true ) || array_intersect( $context, $conditions ) ) {
 				$matches[] = $layout;
 			}
 		}

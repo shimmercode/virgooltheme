@@ -268,5 +268,48 @@ add_action(
  * Demo content importer endpoints (nonce + capability inside handlers).
  * ------------------------------------------------------------------------- */
 
+/*
+ * Footer newsletter: an integration point, not a mail service. The handler
+ * verifies the request and fires `virgol/footer/newsletter_signup` so a mailing
+ * plugin can subscribe the address. The theme itself stores nothing.
+ */
+add_action(
+        'admin_post_virgol_footer_newsletter',
+        static function (): void {
+                check_admin_referer( 'virgol_footer_newsletter' );
+
+                $email = isset( $_POST['email'] ) ? sanitize_email( (string) wp_unslash( $_POST['email'] ) ) : '';
+
+                if ( $email && is_email( $email ) ) {
+                        /**
+                         * Newsletter signup integration point.
+                         *
+                         * @param string $email Validated address.
+                         */
+                        do_action( 'virgol/footer/newsletter_signup', $email );
+                }
+
+                wp_safe_redirect( add_query_arg( 'virgol_newsletter', '1', wp_get_referer() ?: home_url( '/' ) ) );
+                exit;
+        }
+);
+
+add_action(
+        'admin_post_nopriv_virgol_footer_newsletter',
+        static function (): void {
+                check_admin_referer( 'virgol_footer_newsletter' );
+
+                $email = isset( $_POST['email'] ) ? sanitize_email( (string) wp_unslash( $_POST['email'] ) ) : '';
+
+                if ( $email && is_email( $email ) ) {
+                        /** This action is documented above. */
+                        do_action( 'virgol/footer/newsletter_signup', $email );
+                }
+
+                wp_safe_redirect( add_query_arg( 'virgol_newsletter', '1', wp_get_referer() ?: home_url( '/' ) ) );
+                exit;
+        }
+);
+
 add_action( 'admin_post_virgol_demo_import', array( 'VIRGOL\Core\Theme\DemoImporter', 'handle_import' ) );
 add_action( 'admin_post_virgol_demo_purge', array( 'VIRGOL\Core\Theme\DemoImporter', 'handle_purge' ) );

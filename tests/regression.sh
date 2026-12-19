@@ -148,6 +148,10 @@ fi
 
 # 8. Header settings must change the rendered storefront chrome.
 echo "[8] header settings effect"
+# This step asserts the built-in chrome, so no builder layout may be active
+# (previous steps and earlier runs can leave layouts behind).
+php_run scripts/hb_reset.php >/dev/null
+php_run scripts/ft_reset.php >/dev/null
 php_run scripts/header_set.php >/dev/null
 render_run "/" >/dev/null
 home_html="$WP/render/home.html"
@@ -158,7 +162,7 @@ grep -q 'data-virgol-search' "$home_html" && { bad "search form rendered while d
 php_run scripts/header_announce_off.php >/dev/null
 render_run "/" >/dev/null
 grep -q 'vgl-announce' "$home_html" && { bad "announcement bar rendered while disabled"; h_ok=0; }
-grep -q '<footer class="vgl-footer"' "$home_html" || { bad "footer missing"; h_ok=0; }
+grep -q 'class="vgl-footer' "$home_html" || { bad "footer missing"; h_ok=0; }
 php_run scripts/header_restore.php >/dev/null
 [[ $h_ok -eq 1 ]] && ok "announcement text/toggle, sticky header, search toggle, footer"
 
@@ -204,6 +208,44 @@ grep -q 'data-header=' "$home_html" && { bad "layout still active after reset"; 
 grep -q 'class="virgol-chrome' "$home_html" || { bad "built-in header fallback missing"; hb_ok=0; }
 
 [[ $hb_ok -eq 1 ]] && ok "admin screen, save, condition/priority selection, styling, fallback"
+
+# 11. Footer Builder: admin screen, real content sources, newsletter endpoint,
+# data-driven columns, styling and built-in fallback.
+echo "[11] footer builder"
+php_run scripts/ft_setup.php >/dev/null
+ft_admin="$(php_run scripts/ft_admin_render.php)"
+ft_ok=1
+echo "$ft_admin" | grep -q "RESULT: ALL PASSED" || { bad "footer admin screen failed"; ft_ok=0; }
+
+rm -f "$WP/render/newsletter.txt"
+php_run scripts/ft_newsletter.php >/dev/null
+[[ "$(cat "$WP/render/newsletter.txt" 2>/dev/null)" == "buyer@example.test" ]] || { bad "newsletter integration point did not fire"; ft_ok=0; }
+
+render_run "/" >/dev/null
+home_html="$WP/render/home.html"
+grep -q 'data-footer="store"' "$home_html" || { bad "footer layout not rendered"; ft_ok=0; }
+grep -q -- '--vgl-footer-bg:#102030' "$home_html" || { bad "footer background not applied"; ft_ok=0; }
+grep -q -- '--vgl-footer-padding:60px' "$home_html" || { bad "footer padding not applied"; ft_ok=0; }
+grep -q -- '--vgl-footer-cols:5' "$home_html" || { bad "footer grid does not count five columns"; ft_ok=0; }
+grep -q 'vgl-footer__contact' "$home_html" || { bad "contact column missing"; ft_ok=0; }
+grep -q 'tel:' "$home_html" || { bad "phone not linked"; ft_ok=0; }
+grep -q 'mailto:' "$home_html" || { bad "email not linked"; ft_ok=0; }
+grep -q 'instagram.com/virgol-demo' "$home_html" || { bad "social link missing"; ft_ok=0; }
+grep -q 'virgol_footer_newsletter' "$home_html" || { bad "newsletter form missing"; ft_ok=0; }
+grep -q '© 2026 VIRGOL demo store' "$home_html" || { bad "copyright text not applied"; ft_ok=0; }
+
+php_run scripts/ft_clear_contact.php >/dev/null
+render_run "/" >/dev/null
+grep -q 'vgl-footer__contact' "$home_html" && { bad "contact column rendered without data"; ft_ok=0; }
+grep -q 'vgl-footer__social' "$home_html" && { bad "social column rendered without data"; ft_ok=0; }
+grep -q -- '--vgl-footer-cols:3' "$home_html" || { bad "grid did not shrink to the populated columns"; ft_ok=0; }
+
+php_run scripts/ft_reset.php >/dev/null
+render_run "/" >/dev/null
+grep -q 'data-footer=' "$home_html" && { bad "footer layout still active after reset"; ft_ok=0; }
+grep -q 'class="vgl-footer"' "$home_html" || { bad "built-in footer fallback missing"; ft_ok=0; }
+
+[[ $ft_ok -eq 1 ]] && ok "admin, content sources, newsletter hook, data-driven columns, fallback"
 
 echo
 echo "Result: $pass passed, $fail failed"

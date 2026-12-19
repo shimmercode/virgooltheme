@@ -1115,3 +1115,97 @@
 
 .vgl-hb--mobile-inline .vgl-burger { display: none; }
 .vgl-hb--mobile-drawer .vgl-nav--inline { display: none; }
+
+/* ---------------------------------------------------------------------------
+ * Footer Builder (FooterLayouts + FooterRenderer).
+ * ------------------------------------------------------------------------- */
+.vgl-footer--hb {
+        background: var(--vgl-footer-bg, var(--vgl-color-surface-alt));
+        color: var(--vgl-footer-color, var(--vgl-color-text));
+        border-block-start: 1px solid var(--vgl-footer-border, var(--vgl-color-border));
+}
+
+.vgl-footer--hb .vgl-footer__main {
+        padding-block: var(--vgl-footer-padding, 48px);
+}
+
+.vgl-footer__grid {
+        display: grid;
+        gap: 24px;
+        grid-template-columns: repeat(var(--vgl-footer-cols, 4), minmax(0, 1fr));
+}
+
+@media (max-width: 1024px) {
+        .vgl-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+        .vgl-footer__grid { grid-template-columns: 1fr; }
+}
+
+.vgl-footer__contact,
+.vgl-footer__links,
+.vgl-footer__menu {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+}
+
+.vgl-footer__social {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+}
+
+.vgl-footer__social-link {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 12px;
+        border: 1px solid var(--vgl-color-border);
+        border-radius: var(--vgl-radius-sm);
+        font-size: 13px;
+        text-decoration: none;
+}
+
+.vgl-footer__social-link:hover,
+.vgl-footer__social-link:focus-visible {
+        border-color: var(--vgl-color-primary);
+        color: var(--vgl-color-primary);
+}
+
+.vgl-footer__newsletter {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+}
+
+.vgl-footer__newsletter input[type="email"] {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 10px 12px;
+        border: 1px solid var(--vgl-color-border);
+        border-radius: var(--vgl-radius-sm);
+        background: var(--vgl-color-surface);
+}
+
+.vgl-footer__newsletter button {
+        padding: 10px 16px;
+        border: 0;
+        border-radius: var(--vgl-radius-sm);
+        background: var(--vgl-color-primary);
+        color: #fff;
+        cursor: pointer;
+}
+
+.vgl-footer__hint {
+        margin-top: 8px;
+        font-size: 13px;
+        color: var(--vgl-color-text-muted);
+}
+
+.vgl-footer__col--about .vgl-logo {
+        margin-bottom: 12px;
+}

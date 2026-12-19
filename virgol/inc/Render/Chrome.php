@@ -519,6 +519,15 @@ final class Chrome {
          * ------------------------------------------------------------------
          */
         public static function footer(): void {
+                if ( class_exists( '\\VIRGOL\\Core\\Chrome\\FooterLayouts' ) && class_exists( '\\VIRGOL_Child\\Render\\FooterRenderer' ) ) {
+                        $layout = \VIRGOL\Core\Chrome\FooterLayouts::for_request();
+
+                        if ( is_array( $layout ) ) {
+                                \VIRGOL_Child\Render\FooterRenderer::render( $layout );
+
+                                return;
+                        }
+                }
                 ?>
                 <footer class="vgl-footer">
                         <?php self::footer_services(); ?>
@@ -532,7 +541,7 @@ final class Chrome {
         /**
          * Services strip (trust anchors).
          */
-        private static function footer_services(): void {
+        public static function footer_services(): void {
                 $services = array(
                         array(
                                 'icon'  => '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M1 16V6a1 1 0 0 1 1-1h12v11H1Zm13-8h4l4 4v4h-8V8ZM5.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm12 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>',
@@ -634,7 +643,7 @@ final class Chrome {
         /**
          * Payment / trust badges strip.
          */
-        private static function footer_payments(): void {
+        public static function footer_payments(): void {
                 $badges = array( 'زرین‌پال', 'آیدی‌پی', 'درگاه بانک ملت', 'پرداخت در محل', 'ایران‌مال', 'پست پیشتاز', 'تیپاکس' );
                 ?>
                 <div class="vgl-footer__payments">
@@ -653,7 +662,7 @@ final class Chrome {
         /**
          * Copyright bar (Jalali year).
          */
-        private static function footer_copyright(): void {
+        public static function footer_copyright(): void {
                 ?>
                 <div class="vgl-footer__copyright">
                         <div class="vgl-container">

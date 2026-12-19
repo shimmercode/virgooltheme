@@ -157,9 +157,11 @@ final class AdminMenu {
                 add_submenu_page( 'virgol', __( 'تنظیمات', 'virgol-core' ), __( 'تنظیمات', 'virgol-core' ), $cap, 'virgol-settings', array( $this, 'render_settings' ) );
                 add_submenu_page( 'virgol', __( 'گزارش‌ها', 'virgol-core' ), __( 'گزارش‌ها', 'virgol-core' ), $cap, 'virgol-logs', array( $this, 'render_logs' ) );
                 add_submenu_page( 'virgol', __( 'سازنده هدر', 'virgol-core' ), __( 'سازنده هدر', 'virgol-core' ), $cap, 'virgol-header', array( $this, 'render_header' ) );
+                add_submenu_page( 'virgol', __( 'سازنده فوتر', 'virgol-core' ), __( 'سازنده فوتر', 'virgol-core' ), $cap, 'virgol-footer', array( $this, 'render_footer' ) );
 
                 // admin-post handlers (nonce + capability inside each handler).
                 HeaderPage::register_handlers();
+                FooterPage::register_handlers();
                 add_action( 'admin_post_virgol_save_settings', array( $this, 'handle_save_settings' ) );
                 add_action( 'admin_post_virgol_purge_logs', array( $this, 'handle_purge_logs' ) );
         }
@@ -190,6 +192,13 @@ final class AdminMenu {
          */
         public function render_header(): void {
                 ( new HeaderPage( $this->deps() ) )->render();
+        }
+
+        /**
+         * Footer Builder renderer.
+         */
+        public function render_footer(): void {
+                ( new FooterPage( $this->deps() ) )->render();
         }
 
         /**

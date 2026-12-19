@@ -172,3 +172,52 @@ update with plugin present → state preserved. Clean install → settings row c
 migration path, explicit "what the guard does not do").
 
 Gate: **14 checks, 0 failed**.
+
+## Milestone 10 — Header Builder
+
+Headers are now first-class objects instead of four global switches.
+
+- `app/Chrome/HeaderLayouts.php`: option-backed store (`all/get/save/delete/
+  duplicate/ensure_default`), per-field sanitisation (unknown components and
+  conditions dropped, colours validated, height/priority clamped), display
+  conditions, priority resolution, explicit fallback layout.
+- `inc/Render/HeaderRenderer.php`: rows and component order, alignment, sticky,
+  transparent, per-device visibility, drawer/inline mobile, scoped CSS custom
+  properties (`--vgl-hb-bg/text/height/border/radius/shadow`).
+- `Chrome`: search/account/wishlist/cart extracted into one component
+  implementation shared by the built-in header and the builder.
+- `app/Admin/HeaderPage.php` under **VIRGOL → سازنده هدر**: list, create, edit,
+  duplicate, delete (nonce + capability on every action).
+
+**Fixed during this milestone:** `all` was treated as a literal condition tag, so
+a wildcard layout never matched a real request (a front page context is `front`,
+not `all`). `all` is now a wildcard in both the header and footer stores.
+
+**Verified (gate step 10):** admin list 1890 B and form 8871 B, subscriber refused,
+POST save sanitises unknown component/condition (dropped), invalid colour
+(rejected), height 999→200, priority 500→5; `GET /` renders `data-header="admin-made"`,
+`--vgl-hb-bg:#abcdef`, `vgl-hb--mobile-inline`, no search form; after reset the
+built-in header returns.
+
+## Milestone 11 — Footer Builder
+
+- `app/Chrome/FooterLayouts.php`: same store contract as headers, with column types
+  that reference real data (`about`, `menu`, `contact`, `social`, `newsletter`,
+  `text`, `links`), optional services strip, payment badges and copyright.
+- `inc/Render/FooterRenderer.php`: renders columns, scoped style variables
+  (`--vgl-footer-bg/text/padding/border/count`), grid that counts *populated*
+  columns, and omits any column without data — no placeholder headings, no invented
+  contact details.
+- Nine new `footer.*` settings (description, address, phone, email, instagram,
+  telegram, whatsapp, copyright with `{year}`, newsletter note).
+- Newsletter is an integration point, not a fake mail service: the form posts to
+  `admin-post`, the handler verifies the nonce, validates the address and fires
+  `virgol/footer/newsletter_signup`.
+- `app/Admin/FooterPage.php` under **VIRGOL → سازنده فوتر**.
+
+**Verified (gate step 11):** admin list/form render; the newsletter endpoint fired
+with `buyer@example.test`; `GET /` shows `data-footer="store"`, background
+`#102030`, padding `60px`, five populated columns, `tel:`, `mailto:`, the Instagram
+URL, the newsletter form and `© 2026 VIRGOL demo store`; after clearing the contact
+and social settings those columns disappear and the grid shrinks to three; after
+reset the built-in footer returns.

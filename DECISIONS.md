@@ -71,3 +71,30 @@ worse. The supported path must be explicit and reversible.
 **Consequence.** `single_owner` is false whenever the plugin is active, and the
 gate asserts it in every scenario. Toggling the plugin does not migrate data: both
 packages read `virgol_settings_core`, `virgol_active_modules` and the same tables.
+
+## D-20 — Header and footer layouts are stored objects with a built-in fallback
+
+**Decision.** Layouts live in one option per builder (`virgol_header_layouts`,
+`virgol_footer_layouts`), are sanitised field by field, resolve by display
+condition + priority, and never replace the built-in chrome: when no layout
+applies, the built-in header/footer renders.
+
+**Why.** A builder must be optional and reversible. Storing layouts as options
+keeps export/migration simple, and a guaranteed fallback means a broken or deleted
+layout cannot leave a site without navigation.
+
+**Consequence.** `all` is a wildcard condition. Empty columns/components render
+nothing rather than placeholders. Every save goes through sanitisation, so unknown
+components, conditions and colours cannot reach the front end.
+
+## D-21 — Newsletter is a hook, not a list
+
+**Decision.** The footer newsletter form fires `virgol/footer/newsletter_signup`
+and stores nothing itself.
+
+**Why.** The theme cannot invent a mail service, and silently keeping addresses in
+an option would be a privacy and deliverability problem.
+
+**Consequence.** Without an integration subscriber, signups are validated and
+discarded with the success message. A mailing plugin subscribes by hooking that
+action.

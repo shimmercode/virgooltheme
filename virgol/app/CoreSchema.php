@@ -166,6 +166,24 @@ final class CoreSchema {
                         $schema->add_field( 'header', $id, $args );
                 }
 
+                $schema->add_section( 'footer', __( 'Footer', 'virgol-core' ) );
+
+                foreach (
+                        array(
+                                'footer.description'     => array( 'type' => 'string', 'default' => '', 'label' => __( 'Footer description', 'virgol-core' ) ),
+                                'footer.address'         => array( 'type' => 'string', 'default' => '', 'label' => __( 'Address', 'virgol-core' ) ),
+                                'footer.phone'           => array( 'type' => 'string', 'default' => '', 'label' => __( 'Phone', 'virgol-core' ) ),
+                                'footer.email'           => array( 'type' => 'string', 'default' => '', 'label' => __( 'Email', 'virgol-core' ) ),
+                                'footer.instagram'       => array( 'type' => 'string', 'default' => '', 'label' => __( 'Instagram URL', 'virgol-core' ) ),
+                                'footer.telegram'        => array( 'type' => 'string', 'default' => '', 'label' => __( 'Telegram URL', 'virgol-core' ) ),
+                                'footer.whatsapp'        => array( 'type' => 'string', 'default' => '', 'label' => __( 'WhatsApp URL', 'virgol-core' ) ),
+                                'footer.copyright'       => array( 'type' => 'string', 'default' => '', 'label' => __( 'Copyright text ({year} is replaced)', 'virgol-core' ) ),
+                                'footer.newsletter_note' => array( 'type' => 'string', 'default' => '', 'label' => __( 'Newsletter note', 'virgol-core' ) ),
+                        ) as $id => $args
+                ) {
+                        $schema->add_field( 'footer', $id, $args );
+                }
+
                 $schema->add_section( 'sms', __( 'SMS', 'virgol-core' ) );
                 $schema->add_field(
                         'sms',
