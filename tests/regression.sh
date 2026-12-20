@@ -518,6 +518,25 @@ else
 	skip "no WooCommerce — quick view has no product to show"
 fi
 
+# 28. Wishlist and compare on the real module: storage, pages, guest path, no dead buttons.
+echo "[28] wishlist and compare"
+if [[ "${wc_present:-0}" -eq 1 ]]; then
+	php_run scripts/modules_fixture.php >/dev/null
+	php_run scripts/lists_fixture.php >/dev/null
+	render_run "/shop/" "/vlg-test-wishlist/" "/vlg-test-compare/" >/dev/null
+	lists_out="$(php_run scripts/favorites_compare.php)"
+	if echo "$lists_out" | grep -q "RESULT: ALL PASSED"; then
+		ok "durable lists, no duplicates, label-based comparison, compare cap, guest storage and public pages, controls only when the module is on"
+	elif echo "$lists_out" | grep -q "RESULT: SKIPPED"; then
+		skip "wishlist/compare suite skipped (fixtures or module missing)"
+	else
+		bad "wishlist/compare suite failed"
+		echo "$lists_out" | grep -E "FAIL" | sed 's/^/        /'
+	fi
+else
+	skip "no WooCommerce — no products to list or compare"
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1

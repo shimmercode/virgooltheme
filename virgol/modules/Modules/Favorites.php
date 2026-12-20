@@ -188,17 +188,39 @@ final class Favorites implements ModuleInterface {
                         array(
                                 'restRoot' => esc_url_raw( rest_url( 'virgol/v1' ) ),
                                 'nonce'    => wp_create_nonce( 'wp_rest' ),
-                                'loggedIn' => is_user_logged_in() ? '1' : '0',
-                                'i18n'     => array(
-                                        'added'   => __( 'به علاقه‌مندی‌ها اضافه شد', 'virgol-modules' ),
-                                        'removed' => __( 'از علاقه‌مندی‌ها حذف شد', 'virgol-modules' ),
-                                        'login'   => __( 'برای ذخیره، ابتدا وارد حساب کاربری شوید', 'virgol-modules' ),
+                                'loggedIn'   => is_user_logged_in() ? '1' : '0',
+                                'compareCap' => self::COMPARE_CAP,
+                                'i18n'       => array(
+                                        'added'       => __( 'به علاقه‌مندی‌ها اضافه شد', 'virgol-modules' ),
+                                        'removed'     => __( 'از علاقه‌مندی‌ها حذف شد', 'virgol-modules' ),
+                                        'login'       => __( 'برای ذخیره میان دستگاه‌ها وارد حساب کاربری شوید', 'virgol-modules' ),
+                                        'compareFull' => sprintf(
+                                                /* translators: %d: compare cap. */
+                                                __( 'حداکثر %s کالا را می‌توانید مقایسه کنید.', 'virgol-modules' ),
+                                                number_format_i18n( self::COMPARE_CAP )
+                                        ),
+                                        'failed'      => __( 'ذخیره نشد؛ دوباره تلاش کنید.', 'virgol-modules' ),
                                 ),
                         )
                 );
 
-                // Shop + product + account pages (guest heart redirect needs it too).
-                if ( function_exists( 'is_account_page' ) && ( is_account_page() || is_shop() || is_product() ) ) {
+                /*
+                 * Hearts and compare buttons appear wherever a card renders — the front
+                 * page, any page built with VIRGOL or Elementor, and the wishlist/compare
+                 * pages themselves. Loading the runtime only on shop screens left those
+                 * buttons dead.
+                 */
+                $needs_runtime = is_user_logged_in()
+                        || ( function_exists( 'is_woocommerce' ) && ( is_woocommerce() || is_cart() || is_checkout() || is_account_page() ) )
+                        || is_front_page()
+                        || is_page();
+
+                /**
+                 * Filter whether the favorites runtime loads on this request.
+                 *
+                 * @param bool $needs_runtime Default: WooCommerce screens, pages and the front page.
+                 */
+                if ( (bool) apply_filters( 'virgol/modules/favorites_enqueue', $needs_runtime ) ) {
                         wp_enqueue_script( 'virgol-favorites' );
                 }
         }
@@ -440,6 +462,38 @@ final class Favorites implements ModuleInterface {
                                 ),
                         )
                 );
+
+                /*
+                 * Public read endpoints. Guests keep their lists in the browser, so the
+                 * wishlist and compare pages need a way to turn product ids into real
+                 * cards and a real comparison table. Products are public data; nothing
+                 * user-specific is exposed.
+                 */
+                register_rest_route(
+                        'virgol/v1',
+                        '/compare',
+                        array(
+                                'methods'             => 'GET',
+                                'permission_callback' => '__return_true',
+                                'callback'            => array( $this, 'rest_compare' ),
+                                'args'                => array(
+                                        'ids' => array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ),
+                                ),
+                        )
+                );
+
+                register_rest_route(
+                        'virgol/v1',
+                        '/cards',
+                        array(
+                                'methods'             => 'GET',
+                                'permission_callback' => '__return_true',
+                                'callback'            => array( $this, 'rest_cards' ),
+                                'args'                => array(
+                                        'ids' => array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ),
+                                ),
+                        )
+                );
         }
 
         /**
@@ -483,6 +537,73 @@ final class Favorites implements ModuleInterface {
                 }
 
                 return rest_ensure_response( array( 'items' => $items ) );
+        }
+
+        /**
+         * Product ids from a comma separated request value, capped and filtered.
+         *
+         * @param mixed $raw Raw value.
+         * @param int   $cap Maximum number of ids.
+         * @return array<int, int>
+         */
+        private static function request_ids( $raw, int $cap ): array {
+                $ids = array();
+
+                foreach ( explode( ',', (string) $raw ) as $piece ) {
+                        $id = absint( trim( $piece ) );
+
+                        if ( $id > 0 && ! in_array( $id, $ids, true ) ) {
+                                $ids[] = $id;
+                        }
+
+                        if ( count( $ids ) >= $cap ) {
+                                break;
+                        }
+                }
+
+                return $ids;
+        }
+
+        /**
+         * Public comparison table for arbitrary product ids.
+         *
+         * @param \WP_REST_Request $request Request.
+         * @return \WP_REST_Response
+         */
+        public function rest_compare( \WP_REST_Request $request ): \WP_REST_Response {
+                $ids      = self::request_ids( $request->get_param( 'ids' ), self::COMPARE_CAP );
+                $products = array_values( array_filter( $this->resolve_products( $ids ), static function ( $product ) {
+                        return 'publish' === get_post_status( (int) $product->get_id() );
+                } ) );
+
+                return rest_ensure_response(
+                        array(
+                                'ids'   => array_map( static fn ( $product ) => (int) $product->get_id(), $products ),
+                                'count' => count( $products ),
+                                'html'  => $this->compare_table( $products ),
+                        )
+                );
+        }
+
+        /**
+         * Public card markup for arbitrary product ids (wishlist page for guests).
+         *
+         * @param \WP_REST_Request $request Request.
+         * @return \WP_REST_Response
+         */
+        public function rest_cards( \WP_REST_Request $request ): \WP_REST_Response {
+                $ids      = self::request_ids( $request->get_param( 'ids' ), 50 );
+                $products = array_values( array_filter( $this->resolve_products( $ids ), static function ( $product ) {
+                        return 'publish' === get_post_status( (int) $product->get_id() );
+                } ) );
+
+                return rest_ensure_response(
+                        array(
+                                'ids'   => array_map( static fn ( $product ) => (int) $product->get_id(), $products ),
+                                'count' => count( $products ),
+                                'html'  => $products ? $this->render_list_html( 'favorite', $products ) : '',
+                        )
+                );
         }
 
         // ------------------------------------------------------------------
@@ -532,56 +653,78 @@ final class Favorites implements ModuleInterface {
                 return '<div class="virgol-favorites-shortcode">' . $this->render_list_html( 'favorite' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- internal, fully escaped renderer.
         }
 
-        /**
-         * `[virgol_compare]` shortcode: spec table from real product
-         * attributes only (no fake rows when attributes are missing).
-         *
-         * @return string
-         */
-        public function render_compare_shortcode(): string {
-                $user_id  = get_current_user_id();
-                $products = $this->resolve_products( self::list_ids( $user_id, 'compare' ) );
+    /**
+     * `[virgol_compare]` shortcode: spec table from real product attributes.
+     *
+     * Logged-in customers get their stored list rendered server-side (works without
+     * JavaScript). Guests keep their list in this browser, so the container is filled
+     * from the public compare endpoint instead of pretending the list is empty.
+     *
+     * @return string
+     */
+    public function render_compare_shortcode(): string {
+        $products = $this->resolve_products( self::list_ids( get_current_user_id(), 'compare' ) );
 
-                if ( empty( $products ) ) {
-                        return '<div class="virgol-compare"><p class="virgol-empty">' . esc_html__( 'برای مقایسه، کالاها را به لیست مقایسه اضافه کنید.', 'virgol-modules' ) . '</p></div>';
-                }
-
-                // Union of real attribute labels across the compared products.
-                $rows = array();
-
-                foreach ( $products as $product ) {
-                        foreach ( $this->attribute_rows( $product ) as $label => $value ) {
-                                $rows[ $label ][ (int) $product->get_id() ] = $value;
-                        }
-                }
-
-                if ( empty( $rows ) ) {
-                        return '<div class="virgol-compare"><p class="virgol-empty">' . esc_html__( 'برای این کالاها ویژگی قابل مقایسه‌ای تعریف نشده است.', 'virgol-modules' ) . '</p></div>';
-                }
-
-                $html = '<div class="virgol-compare"><table class="virgol-compare__table"><thead><tr><th>' . esc_html__( 'ویژگی', 'virgol-modules' ) . '</th>';
-
-                foreach ( $products as $product ) {
-                        $html .= '<th><a href="' . esc_url( (string) $product->get_permalink() ) . '">' . esc_html( (string) $product->get_name() ) . '</a></th>';
-                }
-
-                $html .= '</tr></thead><tbody>';
-
-                foreach ( $rows as $label => $values ) {
-                        $html .= '<tr><th>' . esc_html( (string) $label ) . '</th>';
-
-                        foreach ( $products as $product ) {
-                                $value = (string) ( $values[ (int) $product->get_id() ] ?? '' );
-                                $html .= '<td>' . esc_html( '' !== $value ? $value : '—' ) . '</td>';
-                        }
-
-                        $html .= '</tr>';
-                }
-
-                $html .= '</tbody></table></div>';
-
-                return $html;
+        if ( empty( $products ) ) {
+            return '<div class="virgol-compare" data-vgl-compare-root>'
+                . '<p class="virgol-empty">' . esc_html__( 'برای مقایسه، کالاها را به لیست مقایسه اضافه کنید.', 'virgol-modules' ) . '</p>'
+                . '<noscript><p class="virgol-empty">' . esc_html__( 'مقایسهٔ کالاها به جاوااسکریپت نیاز دارد.', 'virgol-modules' ) . '</p></noscript>'
+                . '</div>';
         }
+
+        return $this->compare_table( $products );
+    }
+
+    /**
+     * Comparison table for real products.
+     *
+     * Rows are the union of the products' own attributes; a product that does not define
+     * an attribute shows a dash rather than an invented value.
+     *
+     * @param array<int, object> $products Products.
+     */
+    public function compare_table( array $products ): string {
+        if ( empty( $products ) ) {
+            return '<div class="virgol-compare"><p class="virgol-empty">' . esc_html__( 'برای مقایسه، کالاها را به لیست مقایسه اضافه کنید.', 'virgol-modules' ) . '</p></div>';
+        }
+
+        $rows = array();
+
+        foreach ( $products as $product ) {
+            foreach ( $this->attribute_rows( $product ) as $label => $value ) {
+                $rows[ $label ][ (int) $product->get_id() ] = $value;
+            }
+        }
+
+        if ( empty( $rows ) ) {
+            return '<div class="virgol-compare"><p class="virgol-empty">' . esc_html__( 'برای این کالاها ویژگی قابل مقایسه‌ای تعریف نشده است.', 'virgol-modules' ) . '</p></div>';
+        }
+
+        $html = '<div class="virgol-compare"><table class="virgol-compare__table">';
+        $html .= '<caption class="screen-reader-text">' . esc_html__( 'مقایسهٔ ویژگی‌های کالاها', 'virgol-modules' ) . '</caption>';
+        $html .= '<thead><tr><th scope="col">' . esc_html__( 'ویژگی', 'virgol-modules' ) . '</th>';
+
+        foreach ( $products as $product ) {
+            $html .= '<th scope="col"><a href="' . esc_url( (string) $product->get_permalink() ) . '">' . esc_html( (string) $product->get_name() ) . '</a></th>';
+        }
+
+        $html .= '</tr></thead><tbody>';
+
+        foreach ( $rows as $label => $values ) {
+            $html .= '<tr><th scope="row">' . esc_html( (string) $label ) . '</th>';
+
+            foreach ( $products as $product ) {
+                $value = (string) ( $values[ (int) $product->get_id() ] ?? '' );
+                $html .= '<td>' . esc_html( '' !== $value ? $value : '—' ) . '</td>';
+            }
+
+            $html .= '</tr>';
+        }
+
+        $html .= '</tbody></table></div>';
+
+        return $html;
+    }
 
         /**
          * Heart button markup (hook only; state managed by favorites.js).
@@ -626,9 +769,24 @@ final class Favorites implements ModuleInterface {
          * @param string $list favorite|compare.
          * @return string
          */
-        private function render_list_html( string $list ): string {
+        private function render_list_html( string $list, array $explicit = array() ): string {
                 $user_id  = get_current_user_id();
-                $products = $user_id > 0 ? $this->resolve_products( self::list_ids( $user_id, $list ) ) : array();
+                $products = $explicit ? $explicit : ( $user_id > 0 ? $this->resolve_products( self::list_ids( $user_id, $list ) ) : array() );
+
+                if ( empty( $products ) && empty( $explicit ) ) {
+                        /*
+                         * Guests keep the list in this browser: render a container the runtime
+                         * can fill from /cards, rather than a permanent "empty" claim.
+                         */
+                        $root = 'compare' === $list
+                                ? '<div data-vgl-compare-root></div>'
+                                : '<div data-vgl-favorites-root data-list="' . esc_attr( $list ) . '"></div>';
+
+                        return '<div class="virgol-empty" data-vgl-empty-state>'
+                                . '<p>' . esc_html__( 'لیست خالی است.', 'virgol-modules' ) . '</p>'
+                                . '<noscript><p>' . esc_html__( 'این لیست به جاوااسکریپت نیاز دارد.', 'virgol-modules' ) . '</p></noscript>'
+                                . '</div>' . $root;
+                }
 
                 if ( empty( $products ) ) {
                         return '<p class="virgol-empty">' . esc_html__( 'لیست خالی است.', 'virgol-modules' ) . '</p>';
@@ -707,35 +865,43 @@ final class Favorites implements ModuleInterface {
          * @return array<string, string>
          */
         private function attribute_rows( object $product ): array {
-                if ( ! method_exists( $product, 'get_attributes' ) ) {
-                        return array();
-                }
+        if ( ! method_exists( $product, 'get_attributes' ) ) {
+            return array();
+        }
 
-                $attributes = (array) $product->get_attributes();
-                $rows       = array();
+        $attributes = (array) $product->get_attributes();
+        $product_id = method_exists( $product, 'get_id' ) ? (int) $product->get_id() : 0;
+        $rows       = array();
 
-                foreach ( $attributes as $attribute ) {
-                        if ( ! is_object( $attribute ) || ! method_exists( $attribute, 'get_name' ) ) {
-                                continue;
-                        }
+        foreach ( $attributes as $attribute ) {
+            if ( ! is_object( $attribute ) || ! method_exists( $attribute, 'get_name' ) ) {
+                continue;
+            }
 
-                        $label = sanitize_text_field( (string) $attribute->get_name() );
+            $name  = (string) $attribute->get_name();
+            $label = function_exists( 'wc_attribute_label' )
+                ? (string) wc_attribute_label( $name, $product )
+                : sanitize_text_field( $name );
 
-                        if ( '' === $label ) {
-                                continue;
-                        }
+            if ( '' === $label ) {
+                continue;
+            }
 
-                        $value = '';
+            $value = '';
 
-                        if ( method_exists( $attribute, 'get_options' ) ) {
-                                $options = (array) $attribute->get_options();
-                                $options = array_map( static fn ( $option ) => sanitize_text_field( (string) $option ), $options );
-                                $value   = implode( '، ', array_filter( $options ) );
-                        }
+            if ( 0 === strpos( $name, 'pa_' ) && $product_id && function_exists( 'wc_get_product_terms' ) ) {
+                // Taxonomy attributes store slugs; shoppers compare names.
+                $names = wc_get_product_terms( $product_id, $name, array( 'fields' => 'names' ) );
+                $value = is_array( $names ) ? implode( '، ', array_filter( array_map( 'sanitize_text_field', $names ) ) ) : '';
+            } elseif ( method_exists( $attribute, 'get_options' ) ) {
+                $options = (array) $attribute->get_options();
+                $options = array_map( static fn ( $option ) => sanitize_text_field( (string) $option ), $options );
+                $value   = implode( '، ', array_filter( $options ) );
+            }
 
-                        $rows[ $label ] = $value;
-                }
+            $rows[ $label ] = $value;
+        }
 
-                return $rows;
+        return $rows;
         }
 }

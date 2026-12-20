@@ -98,10 +98,20 @@ final class ProductActions {
 	 * @param mixed $product Product (unused).
 	 */
 	public static function compare_available( $enabled, $product = null ): bool {
-		if ( true === $enabled ) {
+		if ( true === $enabled && self::favorites_active() ) {
 			return true;
 		}
 
+		return self::favorites_active();
+	}
+
+	/**
+	 * Whether the favorites module (which owns both lists and their storage) is active.
+	 *
+	 * Buttons are only rendered when they can actually do something; the module is what
+	 * persists a list, so without it a heart would be decoration.
+	 */
+	public static function favorites_active(): bool {
 		if ( ! class_exists( 'VIRGOL\Modules\Modules\Favorites' ) ) {
 			return false;
 		}
@@ -123,7 +133,7 @@ final class ProductActions {
 	 * @return string
 	 */
 	public static function card_favorite( string $html, $product = null ): string {
-		if ( '' === $html || ! $product || ! method_exists( $product, 'get_id' ) ) {
+		if ( '' === $html || ! $product || ! method_exists( $product, 'get_id' ) || ! self::favorites_active() ) {
 			return $html;
 		}
 
@@ -150,7 +160,7 @@ final class ProductActions {
 	public static function single_actions_row(): void {
 		$product = function_exists( 'wc_get_product' ) ? wc_get_product( get_the_ID() ) : null;
 
-		if ( ! $product || ! method_exists( $product, 'get_id' ) ) {
+		if ( ! $product || ! method_exists( $product, 'get_id' ) || ! self::favorites_active() ) {
 			return;
 		}
 
