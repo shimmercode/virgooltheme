@@ -30,12 +30,7 @@ function vgl_save_elements( int $post_id, array $elements ): void {
 		exit( 1 );
 	}
 
-	$document->save(
-		array(
-			'elements' => $elements,
-			'settings' => array( 'template' => 'elementor_canvas' ),
-		)
-	);
+	$document->save( array( 'elements' => $elements ) );
 }
 
 /**
@@ -90,7 +85,7 @@ function vgl_build_page( string $slug, string $title, string $widget, array $set
 		)
 	);
 
-	update_post_meta( $id, '_wp_page_template', 'elementor_canvas' );
+	update_post_meta( $id, '_wp_page_template', 'default' );
 	vgl_save_elements( $id, vgl_widget_section( $widget, $settings ) );
 
 	echo 'PAGE=' . $slug . ' ID=' . $id . "\n";
@@ -172,7 +167,7 @@ vgl_save_elements( $template_id, $heading );
 
 \ElementorPro\Modules\ThemeBuilder\Module::instance()
 	->get_conditions_manager()
-	->save_conditions( $template_id, array( 'include/product' ) );
+	->save_conditions( $template_id, array( array( 'include', 'product' ) ) );
 
 $saved = get_post_meta( $template_id, '_elementor_conditions', true );
 

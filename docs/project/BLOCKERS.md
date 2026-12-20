@@ -122,4 +122,21 @@ Nothing above halts work: VIRGOL 2.0.0 boots clean, Elementor + Pro activate, an
 | G-8 | 68 MB of third-party archives committed at repo root of a **public** repository | owner | licence exposure; needs private repo + relocation to release assets |
 
 Workarounds in place: PHP-level render harness for front-end verification (`tests/harness/render.mjs`), so "0 PHP errors" claims are evidence-backed even though "browser verified" claims are not possible yet.
-| G-9 | WooCommerce release asset redirects to `release-assets.githubusercontent.com`, which is outside the egress allowlist | environment | WooCommerce still cannot be installed even from GitHub; `wordpress.org` also blocked | 
+| G-9 | WooCommerce release asset redirects to `release-assets.githubusercontent.com`, which is outside the egress allowlist | environment | WooCommerce still cannot be installed even from GitHub; `wordpress.org` also blocked |
+
+## B-005 — Elementor's `the_content` render path drops markup wrappers here
+
+**Symptom.** In the harness (Elementor 4.4.3, WP 7.2, PHP 8.3/WASM), widget markup
+rendered through Elementor's `the_content` path loses every `div`/`span` wrapper and every
+`class` attribute. Reproduced with Elementor's own Text Editor widget and with a stock
+theme, so it is not theme behaviour; `wp_kses_post()` and the `the_content` filter stack
+are verified normal in the same request, so it happens inside Elementor's own document
+render.
+
+**Consequence for verification.** Widget output is asserted through Elementor's renderer
+(`$widget->render_content()`), which produces the editor's markup contract; page-level
+markup is asserted only where it survives (Elementor Pro theme-builder templates, which
+render outside `the_content`).
+
+**Not** a reason to claim anything about browsers, editor UI or visual fidelity — the
+harness has no browser (B-003).

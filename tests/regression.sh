@@ -431,6 +431,25 @@ else
 	skip "no WooCommerce — cart not rendered"
 fi
 
+# 23. Elementor commerce: VIRGOL widgets on the real catalogue, Pro WooCommerce Builder.
+echo "[23] Elementor commerce widgets"
+elementor_run="$(php_run scripts/elementor_fixture.php)"
+if echo "$elementor_run" | grep -q "ELEMENTOR=absent"; then
+	skip "Elementor is not active — widgets not testable"
+else
+	render_run "/product/virgol-classic-tee/" >/dev/null
+	elementor_out="$(php_run scripts/elementor_commerce.php)"
+	php_run scripts/elementor_cleanup.php >/dev/null
+	if echo "$elementor_out" | grep -q "RESULT: ALL PASSED"; then
+		ok "widget registration, grid on real products, real sale/stock filters, category tiles, Pro product template"
+	elif echo "$elementor_out" | grep -q "RESULT: SKIPPED"; then
+		skip "Elementor commerce suite skipped (missing WooCommerce or fixtures)"
+	else
+		bad "Elementor commerce suite failed"
+		echo "$elementor_out" | grep -E "FAIL" | sed 's/^/        /'
+	fi
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1

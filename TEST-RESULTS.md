@@ -112,3 +112,21 @@ breakpoints, RTL visual comparison.
 **Known limitation.** The store cart page is WooCommerce's Cart *block*; its line items are
 rendered client-side, so server HTML only carries the block shell. Server-rendered cart
 markup is verified through the classic `[woocommerce_cart]` shortcode.
+
+## Gate after Milestone 19 — 31 checks, 0 failed
+
+| # | Check | Evidence |
+|---|-------|----------|
+| 2 | Elementor widget registration | 4 VIRGOL widgets registered in the VIRGOL panel category |
+| 23 | Elementor commerce widgets | grid rendered through `render_content()` on the real catalogue: 4 cards for 4 in-stock products, sold-out product absent, prices ascending by each product's own price (18.5, 34.99, 59, …), real permalinks/names/`add-to-cart` links; `sale_only` returns only products WooCommerce reports on sale; category tiles show real `product_cat` names, archive links and counts; Elementor Pro product template replaces the single-product layout while the theme's sticky buy bar (bound to `woocommerce_after_single_product`) still renders inside it |
+
+**Environment note.** The harness was rebuilt after the sandbox reset: WordPress 7.2,
+WooCommerce 11.4.1 (source tag + documented shims), Elementor/Pro 4.4.3, PHP 8.3/WASM,
+SQLite. See `tests/harness/README.md`. Consequences of the source-build shims: no Action
+Scheduler execution, no WP.com connection, no WooCommerce Admin JS build.
+
+**Elementor limitation (B-005).** Widget markup rendered through Elementor's `the_content`
+path loses `div`/`span` wrappers and all `class` attributes in this build — reproduced with
+Elementor's own Text Editor widget on a stock theme, so not a theme defect. Widget output is
+verified through `render_content()`; Pro builder templates (which render outside
+`the_content`) are verified at page level.

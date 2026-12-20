@@ -1,10 +1,10 @@
 # CURRENT STATUS
 
-Updated: 2026-12-19 · Branch `arena/72f399f0-virgooltheme` · HEAD `8fca723` (milestone 16)
+Updated: 2026-12-19 · Branch `arena/72f399f0-virgoltheme` · milestone 19
 
 ## One-line state
 
-VIRGOL is an **independent theme** (`virgol/`, VIRGOL 2.0.0 codebase) on WordPress 7.2 / PHP 8.3: 19 modules, 4 Elementor widgets, 20-step regression gate plus a **real WooCommerce 11.4.1** integration suite (`tests/regression.sh` → 24 checks, 0 failed). Store code now runs through a single adapter layer (`app/Commerce/`) that is verified against the real plugin and proven stable when the plugin is missing. Still missing: the store *front end* rebuilt on those adapters (card/shop/product/cart), Elementor commerce widgets, the 14 remaining demos, browser and RTL verification.
+VIRGOL is an **independent theme** (`virgol/`, VIRGOL 2.0.0 codebase) on WordPress 7.2 / PHP 8.3: 19 modules, 4 Elementor widgets, a 24-step regression gate (`tests/regression.sh` → **31 checks, 0 failed**) running against a **real WooCommerce 11.4.1** and **Elementor/Pro 4.4.3**. The storefront is rebuilt on the adapter layer: cards, shop archive with AJAX filters, single product page with sticky bar, cart page and cart drawer (WooCommerce fragment), plus the Elementor commerce widgets. Still missing: the AJAX filter JavaScript wiring on the front end (endpoint verified, script not yet exercised), the 14 remaining demos, and browser/RTL verification (no browser binaries).
 
 ## Phase scoreboard (strict statuses: Audited · Designed · Implemented · Integrated · Runtime Tested · Browser Verified · Accepted)
 

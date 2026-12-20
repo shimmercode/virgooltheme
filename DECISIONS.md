@@ -239,3 +239,37 @@ shell and theme wrapper and verifies server-rendered cart markup via the classic
 **Why.** Claiming “cart page verified” from a client-rendered block would be dishonest;
 claiming nothing would hide a real regression. The limitation is documented in
 TEST-RESULTS.
+
+## D-34 — Elementor widgets query through the same listing engine as the shop
+
+**Decision.** `ProductsGrid` calls `Commerce\QueryAdapter::products()`; it does not build
+`wc_get_products()` arguments itself.
+
+**Why.** It had drifted: `include_sale` and `stock_status` are not WooCommerce query keys,
+so two panel switches were decorative. A widget that lists “on sale” products must return
+exactly what the shop's sale filter returns. Gate step `[23]` cross-checks the rendered
+cards against `wc_get_product_ids_on_sale()`.
+
+## D-35 — Elementor widget output is verified through Elementor's renderer
+
+**Decision.** Widget assertions call `render_content()` on an instantiated widget with real
+settings; page-level Elementor markup is asserted only where it survives (Pro builder
+templates).
+
+**Why.** In this build, Elementor's `the_content` render path drops all `class` attributes
+and `div`/`span` wrappers for every widget, its own included (B-005). Asserting page HTML
+there would test Elementor's quirk instead of the theme, and would break as soon as the
+plugin changes. `render_content()` is the contract the editor and frontend share.
+
+## D-36 — WooCommerce in the harness runs from its source tag with documented shims
+
+**Decision.** The harness runs WooCommerce 11.4.1 from its GitHub source tag, with the
+minimal stand-ins in `tests/harness/environment/` for what a release build bundles
+(Composer autoloader, Jetpack constants/connection, block scanner, Action Scheduler,
+react-admin feature flags). Blueprint is turned off through WooCommerce's own option.
+
+**Why.** The release ZIP is not reachable from this sandbox. Consequence, recorded wherever
+results are reported: scheduled actions are recorded and never executed, nothing is
+connected to WP.com, and WooCommerce Admin's JS build is absent. Storefront paths (products,
+cart, checkout markup, filters, fragments) are real WooCommerce code, and the gate exercises
+them with real products.

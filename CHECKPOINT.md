@@ -475,3 +475,36 @@ duplicates nothing.
   whose items are rendered client-side; the probe therefore verifies that page's block
   shell and the server-rendered cart through the classic `[woocommerce_cart]` shortcode.
 - Gate: **30 checks, 0 failed** — new steps `[21]` product page and `[22]` cart + drawer.
+
+## Milestone 19 — Elementor commerce widgets, and a rebuilt harness
+
+- Changed code:
+  - `virgol/integrations/Widgets/ProductsGrid.php` — the widget now queries through
+    `Commerce\QueryAdapter` (the same listing engine as the shop archive and the REST
+    filter endpoint). Defect fixed: it used to pass `include_sale` and `stock_status` to
+    `wc_get_products()`, which are not WooCommerce query keys, so “on sale only” and
+    “in stock only” silently did nothing.
+- New verification:
+  - `tests/probes/elementor_commerce.php` — widget registration and panel category,
+    grid rendered through Elementor's own renderer on the real catalogue (card count
+    against the in-stock catalogue, the sold-out product excluded, prices ascending by
+    each product's own price, real permalinks/names/add-to-cart links), `sale_only`
+    cross-checked against `wc_get_product_ids_on_sale()`, category tiles against real
+    `product_cat` terms with real links and counts, and Elementor Pro's WooCommerce
+    Builder replacing the single-product layout while the theme's hook-bound extras
+    (sticky bar) keep working inside the template.
+  - `tests/probes/elementor_fixture.php` / `elementor_cleanup.php` — fixtures written
+    through Elementor's documents API and Pro's conditions API, removed afterwards.
+  - Gate step `[23]`; gate is now **31 checks, 0 failed**.
+- Environment: the sandbox was reset between sessions (the WordPress tree, PHP-WASM
+  runner and WooCommerce vendor shims all live outside Git). The harness was rebuilt from
+  the tags and the zip files in the repository root, and the source-build shims plus the
+  mu-plugins are now committed under `tests/harness/environment/` with
+  `tests/harness/README.md` so the environment is reproducible.
+- Harness defects fixed while rebuilding: `activate.php` fired `init` twice (Elementor
+  re-registered its elements and fataled), read a class that no longer exists, and
+  `front.php` did not populate `$_REQUEST` (WooCommerce form handlers read it).
+- Known limitation recorded as **B-005**: Elementor's `the_content` render path in this
+  build drops `div`/`span` wrappers and all `class` attributes for *every* widget
+  (reproduced with a core widget on a stock theme), so widget output is asserted through
+  `render_content()` and page-level markup only where it survives.
