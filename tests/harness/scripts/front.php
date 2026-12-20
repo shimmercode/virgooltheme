@@ -9,6 +9,9 @@ $parts = wp_parse_url_like($uri);
 function wp_parse_url_like($uri) { return parse_url($uri) ?: array(); }
 
 if (!empty($parts['query'])) { parse_str($parts['query'], $_GET); }
+// A real web request also populates $_REQUEST from the query string; WooCommerce's form
+// handlers (add-to-cart, remove_item, apply_coupon) read $_REQUEST.
+$_REQUEST = array_merge( (array) $_GET, (array) $_POST );
 
 $_SERVER['HTTP_HOST']       = 'virgol.local';
 $_SERVER['SERVER_NAME']     = 'virgol.local';

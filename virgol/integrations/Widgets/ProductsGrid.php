@@ -420,7 +420,7 @@ final class ProductsGrid extends \Elementor\Widget_Base {
 	protected function render(): void {
 		$settings = $this->get_settings_for_display();
 
-		if ( ! function_exists( 'wc_get_products' ) ) {
+		if ( ! class_exists( \VIRGOL\Core\Commerce\QueryAdapter::class ) ) {
 			echo '<div class="virgol-empty virgol-empty--no-commerce"><p>' .
 				esc_html__( 'WooCommerce is not active.', 'virgol-elementor' ) .
 				'</p></div>';
@@ -434,15 +434,17 @@ final class ProductsGrid extends \Elementor\Widget_Base {
 			$orderby = 'date';
 		}
 
+		/*
+		 * One listing engine (Commerce\QueryAdapter) for the widget, the shop archive
+		 * and the REST filter endpoint. Raw wc_get_products() arguments were used
+		 * before: `include_sale` and `stock_status` are not wc_get_products() keys,
+		 * so the "on sale only" and "in stock only" toggles silently did nothing.
+		 */
 		$query_args = array(
 			'limit'   => $count,
-			'status'  => 'publish',
-			'orderby' => $orderby,
+			'orderby' => 'price' === $orderby ? 'price' : $orderby,
+			'order'   => 'price' === $orderby ? 'ASC' : 'DESC',
 		);
-
-		if ( 'price' === $orderby ) {
-			$query_args['order'] = 'ASC';
-		}
 
 		$category = sanitize_title( (string) ( $settings['category'] ?? '' ) );
 		if ( '' !== $category ) {
@@ -450,15 +452,15 @@ final class ProductsGrid extends \Elementor\Widget_Base {
 		}
 
 		if ( 'yes' === ( $settings['sale_only'] ?? '' ) ) {
-			$query_args['include_sale'] = true;
+			$query_args['on_sale'] = true;
 		}
 
 		if ( 'yes' === ( $settings['in_stock_only'] ?? '' ) ) {
-			$query_args['stock_status'] = 'instock';
+			$query_args['in_stock'] = true;
 		}
 
-		$products = wc_get_products( $query_args );
-		$products = is_array( $products ) ? $products : array();
+		$result   = \VIRGOL\Core\Commerce\QueryAdapter::products( $query_args );
+		$products = (array) ( $result['products'] ?? array() );
 
 		if ( empty( $products ) ) {
 			echo '<div class="virgol-empty"><p>' . esc_html__( 'محصولی یافت نشد', 'virgol-elementor' ) . '</p></div>';

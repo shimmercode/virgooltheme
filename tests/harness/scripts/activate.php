@@ -63,10 +63,10 @@ echo "menu id: $menu_id\n";
 echo "page id: $page_id\n";
 echo "menu items: " . count( wp_get_nav_menu_items( $menu_id ) ) . "\n";
 echo "active modules: ";
-do_action( 'init' );
-$container = \Virgol\Core\Bootstrap::instance()->container();
-foreach ( array( 'options', 'tokens', 'builder', 'logger', 'woo.cards' ) as $svc ) {
+// `init` already fired while WordPress booted; firing it again re-runs Elementor's
+// element registration and fatals on duplicate element classes.
+$container = \VIRGOL\Core\Kernel::init()->container();
+foreach ( array( 'options', 'tokens', 'design-system', 'logger' ) as $svc ) {
     echo $svc . '=' . ( $container->has( $svc ) ? 'yes' : 'no' ) . ' ';
 }
 echo "\n";
-echo "settings defaults: primary=" . $container->get( 'options' )->get( 'color_primary' ) . " header=" . $container->get( 'options' )->get( 'header_layout' ) . "\n";

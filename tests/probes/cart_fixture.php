@@ -8,6 +8,13 @@
  */
 require '/wp/wp-load.php';
 
+$seed    = (array) get_option( 'virgol_seed', array() );
+$tee_id  = (int) ( $seed['tee'] ?? 0 );
+
+// The gate adds this product to the cart by id; ids differ between installs, so the
+// fixture owns the lookup instead of the caller hard-coding one.
+echo 'TEE_ID=' . $tee_id . "\n";
+
 $existing = get_page_by_path( 'vlg-test-cart' );
 
 if ( $existing instanceof WP_Post ) {

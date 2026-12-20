@@ -34,13 +34,14 @@ if ( empty( $seed['tee'] ) ) {
     exit( 0 );
 }
 
-$classic_file = '/wp/render/vlg_test_cart_add_to_cart_152.html';
+$classic_files = glob( '/wp/render/vlg_test_cart_add_to_cart_*.html' );
+$classic_file  = $classic_files ? (string) $classic_files[0] : '';
 $block_file   = '/wp/render/cart.html';
 
 echo "== Classic cart page (real cart) ==\n";
 if ( is_file( $classic_file ) ) {
     $html = (string) file_get_contents( $classic_file );
-    $meta = (array) json_decode( (string) @file_get_contents( '/wp/render/vlg_test_cart_add_to_cart_152.json' ), true );
+    $meta = (array) json_decode( (string) @file_get_contents( str_replace( '.html', '.json', $classic_file ) ), true );
 
     chk( strlen( $html ) > 10000, 'cart page rendered (' . strlen( $html ) . ' B)' );
     chk( array() === (array) ( $meta['errors'] ?? array() ), 'no PHP notices/warnings' );

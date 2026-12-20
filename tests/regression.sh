@@ -417,8 +417,8 @@ fi
 # 22. Cart: classic cart page with a real item, store cart block shell, cart drawer.
 echo "[22] cart page and drawer"
 if [[ "${wc_present:-0}" -eq 1 ]]; then
-	php_run scripts/cart_fixture.php >/dev/null
-	render_run "/vlg-test-cart/?add-to-cart=152" "/cart/" >/dev/null
+	tee_id="$(php_run scripts/cart_fixture.php | sed -n 's/^TEE_ID=//p' | tr -d '\r')"
+	render_run "/vlg-test-cart/?add-to-cart=${tee_id}" "/cart/" >/dev/null
 	cart_page="$(php_run scripts/cart_page_probe.php)"
 	php_run scripts/cart_fixture_cleanup.php >/dev/null
 	if echo "$cart_page" | grep -q "RESULT: ALL PASSED"; then
