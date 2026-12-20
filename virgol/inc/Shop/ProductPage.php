@@ -30,6 +30,8 @@ final class ProductPage {
 		add_action( 'woocommerce_after_single_product', array( $this, 'sticky_bar' ), 20 );
 		add_action( 'woocommerce_single_product_summary', array( $this, 'benefits_row' ), 44 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'assets' ), 33 );
+		add_filter( 'woocommerce_sale_flash', array( $this, 'sale_flash' ), 20, 3 );
+		add_filter( 'woocommerce_dropdown_variation_attribute_options_html', array( $this, 'variation_swatches' ), 20, 2 );
 	}
 
 	/**
@@ -126,6 +128,157 @@ final class ProductPage {
 		}
 
 		echo '</div></div>';
+	}
+
+	/**
+	 * Sale flash with the real discount percentage.
+	 *
+	 * WooCommerce renders the "Sale!" badge; the percentage comes from the product's own
+	 * regular and sale prices, so no discount is ever invented.
+	 *
+	 * @param string      $html    Badge markup.
+	 * @param \WP_Post     $post    Post object.
+	 * @param \WC_Product $product Product.
+	 * @return string
+	 */
+	public function sale_flash( $html, $post = null, $product = null ) {
+		if ( ! $product instanceof \WC_Product || ! $product->is_on_sale() ) {
+			return $html;
+		}
+
+		$percent = self::discount_percent( $product );
+
+		if ( $percent < 1 ) {
+			return $html;
+		}
+
+		return '<span class="onsale vgl-sale-flash"><span class="vgl-sale-flash__text">' . esc_html__( 'حراج', 'virgol-child' ) . '</span>'
+			. '<span class="vgl-sale-flash__percent">-' . esc_html( virgol_fa_number( (string) $percent ) ) . '٪</span></span>';
+	}
+
+	/**
+	 * Largest real discount on a product, in whole percent.
+	 *
+	 * Simple products use their own regular/sale price; variable products report the
+	 * biggest saving among their variations, because the parent itself carries no price.
+	 *
+	 * @param \WC_Product $product Product.
+	 * @return int
+	 */
+	private static function discount_percent( \WC_Product $product ) {
+		$best = 0;
+
+		if ( method_exists( $product, 'get_children' ) && $product->is_type( 'variable' ) ) {
+			foreach ( (array) $product->get_children() as $child_id ) {
+				$variation = wc_get_product( $child_id );
+
+				if ( ! $variation || ! $variation->is_on_sale() ) {
+					continue;
+				}
+
+				$best = max( $best, self::saving( (float) $variation->get_regular_price(), (float) $variation->get_sale_price() ) );
+			}
+
+			return $best;
+		}
+
+		return self::saving( (float) $product->get_regular_price(), (float) $product->get_sale_price() );
+	}
+
+	/**
+	 * Whole-percent saving between two prices.
+	 *
+	 * @param float $regular Regular price.
+	 * @param float $sale    Sale price.
+	 * @return int
+	 */
+	private static function saving( $regular, $sale ) {
+		if ( $regular <= 0 || $sale <= 0 || $sale >= $regular ) {
+			return 0;
+		}
+
+		return max( 0, (int) round( ( ( $regular - $sale ) / $regular ) * 100 ) );
+	}
+
+	/**
+	 * Variation swatches layered on WooCommerce's own attribute dropdown.
+	 *
+	 * WooCommerce's select stays in the DOM and remains the source of truth: the swatch
+	 * buttons only set it and fire `change`, and they mirror its value. With JavaScript
+	 * off, the selects work exactly as WooCommerce ships them.
+	 *
+	 * @param string               $html Dropdown HTML.
+	 * @param array<string, mixed> $dropdown_args Dropdown arguments.
+	 * @return string
+	 */
+	public function variation_swatches( $html, $dropdown_args = array() ) {
+		if ( ! is_array( $dropdown_args ) || empty( $dropdown_args['attribute'] ) || empty( $dropdown_args['product'] ) ) {
+			return $html;
+		}
+
+		$product = $dropdown_args['product'];
+
+		if ( ! $product instanceof \WC_Product || ! method_exists( $product, 'get_variation_attributes' ) ) {
+			return $html;
+		}
+
+		$taxonomy = (string) $dropdown_args['attribute'];
+		$name     = 'attribute_' . sanitize_title( $taxonomy );
+		$selected = isset( $dropdown_args['selected'] ) ? (string) $dropdown_args['selected'] : '';
+		$options  = isset( $dropdown_args['options'] ) ? (array) $dropdown_args['options'] : array();
+
+		if ( ! $options && taxonomy_exists( $taxonomy ) ) {
+			$terms = get_terms(
+				array(
+					'taxonomy'   => $taxonomy,
+					'hide_empty' => false,
+				)
+			);
+
+			if ( ! is_wp_error( $terms ) ) {
+				$options = wp_list_pluck( $terms, 'slug' );
+			}
+		}
+
+		if ( ! $options ) {
+			return $html;
+		}
+
+		$label = function_exists( 'wc_attribute_label' ) ? wc_attribute_label( $taxonomy ) : $taxonomy;
+
+		$markup = '<div class="vgl-swatches" data-vgl-swatches="' . esc_attr( $name ) . '" role="group" aria-label="' . esc_attr( $label ) . '">';
+
+		foreach ( (array) $options as $term_slug ) {
+			$term_slug = (string) $term_slug;
+			$term      = taxonomy_exists( $taxonomy ) ? get_term_by( 'slug', $term_slug, $taxonomy ) : null;
+			$term_name = $term && isset( $term->name ) ? (string) $term->name : $term_slug;
+			$is_hex    = (bool) preg_match( '/^[0-9a-f]{6}$/i', $term_slug );
+			$classes   = 'vgl-swatch';
+
+			if ( $is_hex ) {
+				$classes .= ' vgl-swatch--color';
+			} elseif ( 'pa_size' === $taxonomy ) {
+				$classes .= ' vgl-swatch--size';
+			}
+
+			$style = $is_hex ? ' style="--vgl-swatch-color:#' . esc_attr( $term_slug ) . '"' : '';
+
+			$markup .= sprintf(
+				'<button type="button" class="%1$s%2$s" data-vgl-swatch-value="%3$s" data-vgl-swatch-for="%4$s" aria-pressed="%5$s"%6$s>'
+				. '<span class="vgl-swatch__label">%7$s</span></button>',
+				esc_attr( $classes ),
+				$selected === $term_slug ? ' is-selected' : '',
+				esc_attr( $term_slug ),
+				esc_attr( $name ),
+				$selected === $term_slug ? 'true' : 'false',
+				$style, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped hex value only.
+				esc_html( $term_name )
+			);
+		}
+
+		$markup .= '</div>';
+
+		return $markup . $html;
 	}
 
 	/**

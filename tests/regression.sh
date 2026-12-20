@@ -465,6 +465,23 @@ else
 	skip "no WooCommerce — shop runtime has nothing to filter"
 fi
 
+# 25. Single product page contract across every product shape, proved against the cart.
+echo "[25] product page contract (5 product shapes)"
+if [[ "${wc_present:-0}" -eq 1 ]]; then
+	render_run "/product/virgol-classic-tee/" "/product/virgol-hoodie/" "/product/virgol-sold-out-cap/" "/product/virgol-minimal-mug/" "/product/virgol-field-guide/" >/dev/null
+	contract_out="$(php_run scripts/product_page_contract.php)"
+	if echo "$contract_out" | grep -q "RESULT: ALL PASSED"; then
+		ok "simple/variable/sale/out-of-stock/imageless/virtual pages, swatches vs real selects, variation payload into the real cart"
+	elif echo "$contract_out" | grep -q "RESULT: SKIPPED"; then
+		skip "product page contract skipped (no fixtures or no WooCommerce)"
+	else
+		bad "product page contract failed"
+		echo "$contract_out" | grep -E "FAIL" | sed 's/^/        /'
+	fi
+else
+	skip "no WooCommerce — no product page contract to check"
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1

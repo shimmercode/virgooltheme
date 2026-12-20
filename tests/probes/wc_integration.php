@@ -73,13 +73,20 @@ chk( array() === ProductAdapter::get( 'not-a-product' ), 'non-product input yiel
 
 echo "== QueryAdapter ==\n";
 $page = QueryAdapter::products( array( 'limit' => 20, 'category' => array( 'apparel' ) ) );
-chk( 4 === (int) $page['total'], 'category query total = 4 (' . $page['total'] . ')' );
-chk( 4 === count( $page['products'] ), 'products returned' );
+$apparel_ids = wc_get_products( array( 'category' => array( 'apparel' ), 'limit' => -1, 'return' => 'ids' ) );
+$page_ids    = array_map( static fn( $p ) => (int) $p->get_id(), $page['products'] );
+chk( count( $apparel_ids ) > 0 && (int) $page['total'] === count( $apparel_ids ), 'category query total matches WooCommerce (' . $page['total'] . '/' . count( $apparel_ids ) . ')' );
+chk( count( $page['products'] ) === count( $apparel_ids ), 'products returned' );
+chk( array() === array_diff( $page_ids, array_map( 'intval', $apparel_ids ) ), 'every returned product is in the requested category' );
 chk( $page['products'][0] instanceof WC_Product, 'query returns real WC_Product objects' );
 
 $asc = QueryAdapter::products( array( 'orderby' => 'price', 'order' => 'ASC', 'limit' => 20 ) );
 $first = $asc['products'][0] ?? null;
-chk( $first instanceof WC_Product && (int) $first->get_id() === (int) $seed['mug'], 'orderby price ASC starts with the cheapest product' );
+$catalogue_prices = array_values( array_filter( array_map(
+    static fn( $id ) => (float) wc_get_product( $id )->get_price(),
+    wc_get_products( array( 'limit' => -1, 'return' => 'ids' ) )
+), static fn( $price ) => $price > 0 ) );
+chk( $first instanceof WC_Product && abs( (float) $first->get_price() - min( $catalogue_prices ) ) < 0.001, 'orderby price ASC starts with the real cheapest product' );
 chk( (float) $asc['products'][0]->get_price() <= (float) $asc['products'][1]->get_price(), 'prices ascend' );
 
 $on_sale = QueryAdapter::products( array( 'on_sale' => true, 'limit' => 20 ) );
@@ -96,7 +103,23 @@ chk( ! in_array( (int) $seed['mug'], $priced_ids, true ), 'price range excludes 
 $by_attr = QueryAdapter::products( array( 'attribute' => array( 'pa_color' => array( '1e3a8a' ) ), 'limit' => 20 ) );
 $attr_ids = array_map( static fn( $p ) => $p->get_id(), $by_attr['products'] );
 chk( in_array( (int) $seed['hoodie'], $attr_ids, true ), 'attribute filter matches the blue variation parent' );
-chk( array( (int) $seed['hoodie'] ) === $attr_ids, 'attribute filter returns exactly the matching product' );
+$attr_expected = wc_get_products(
+    array(
+        'limit'  => -1,
+        'return' => 'ids',
+        'tax_query' => array(
+            array(
+                'taxonomy' => 'pa_color',
+                'field'    => 'slug',
+                'terms'    => array( '1e3a8a' ),
+            ),
+        ),
+    )
+);
+sort( $attr_ids );
+$attr_expected = array_map( 'intval', $attr_expected );
+sort( $attr_expected );
+chk( $attr_expected === $attr_ids && $attr_ids !== array(), 'attribute filter returns exactly WooCommerce\'s matching set (' . count( $attr_ids ) . ')' );
 
 $search = QueryAdapter::products( array( 'search' => 'Classic Tee', 'limit' => 20 ) );
 chk( 1 === (int) $search['total'] && (int) $search['products'][0]->get_id() === (int) $seed['tee'], 'search finds the product by name' );
@@ -106,7 +129,7 @@ $instock_ids = array_map( static fn( $p ) => $p->get_id(), $instock['products'] 
 chk( ! in_array( (int) $seed['cap'], $instock_ids, true ), 'in_stock filter excludes the sold-out product' );
 
 $ids = QueryAdapter::products( array( 'return' => 'ids', 'limit' => 20, 'category' => array( 'apparel' ) ) );
-chk( 4 === count( $ids['products'] ) && is_int( $ids['products'][0] ), 'return=ids yields ids' );
+chk( count( $ids['products'] ) === (int) $page['total'] && is_int( $ids['products'][0] ), 'return=ids yields ids (same set as the product query)' );
 
 $related = QueryAdapter::related( (int) $seed['tee'], 4 );
 chk( is_array( $related ), 'related query runs without error' );
@@ -124,7 +147,8 @@ chk( isset( $variations[0]['attributes']['attribute_pa_color'] ), 'variation att
 $attrs = VariationAdapter::attributes( (int) $seed['hoodie'] );
 chk( 2 === count( $attrs ), 'two variation attributes' );
 $color = $attrs[0]['name'] === 'pa_color' ? $attrs[0] : $attrs[1];
-chk( 2 === count( $color['terms'] ), 'colour terms resolved from WC' );
+$real_colour_terms = get_terms( array( 'taxonomy' => 'pa_color', 'hide_empty' => false ) );
+chk( count( $color['terms'] ) === count( $real_colour_terms ) && count( $real_colour_terms ) > 0, 'colour terms resolved from WC (' . count( $color['terms'] ) . ')' );
 $swatch_colors = array_filter( array_column( $color['terms'], 'color' ) );
 chk( 2 === count( $swatch_colors ), 'hex slugs produce swatch colours (' . implode( ', ', $swatch_colors ) . ')' );
 

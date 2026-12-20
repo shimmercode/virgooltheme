@@ -38,6 +38,8 @@
 	--vgl-color-danger-soft: rgba(220, 38, 38, .12);
 	--vgl-color-surface-2: #f1f3f6;
 	--vgl-overlay: rgba(15, 23, 42, .55);
+	/* Per-swatch colour; the markup overrides it with the attribute term's hex value. */
+	--vgl-swatch-color: var(--vgl-color-border);
 	--vgl-badge-hot: #dc2626;
 	--vgl-badge-new: #16a34a;
 	--vgl-badge-sale: #d97706;

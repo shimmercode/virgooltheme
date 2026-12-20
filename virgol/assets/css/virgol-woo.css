@@ -1255,3 +1255,126 @@ body.virgol-qv-open { overflow: hidden; }
 .vgl-sticky-buy__price {
 	font-size: var(--vgl-font-size-sm, .9rem);
 }
+
+/* ---------------------------------------------------------------- sale flash */
+.onsale.vgl-sale-flash {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--vgl-space-1, 4px);
+	padding: 4px 10px;
+	border-radius: var(--vgl-radius-sm, 8px);
+	background: var(--vgl-color-danger, #b91c1c);
+	color: var(--vgl-color-on-primary, #fff);
+	font-size: var(--vgl-font-size-sm, .85rem);
+	font-weight: 700;
+}
+
+.vgl-sale-flash__percent {
+	unicode-bidi: plaintext;
+}
+
+/* ----------------------------------------------------------- variation swatches */
+.vgl-swatches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--vgl-space-2, 8px);
+	margin: var(--vgl-space-2, 8px) 0 var(--vgl-space-3, 12px);
+}
+
+.vgl-swatch {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 40px;
+	min-height: 40px;
+	padding: 4px 10px;
+	border: 1px solid var(--vgl-color-border, #dcdcdc);
+	border-radius: var(--vgl-radius-sm, 8px);
+	background: var(--vgl-color-surface, #fff);
+	color: var(--vgl-color-text, #1f2937);
+	font: inherit;
+	font-size: var(--vgl-font-size-sm, .85rem);
+	line-height: 1;
+	cursor: pointer;
+	transition: border-color var(--vgl-transition-base, .18s ease), box-shadow var(--vgl-transition-base, .18s ease);
+}
+
+.vgl-swatch:hover {
+	border-color: var(--vgl-color-primary, #1e3a8a);
+}
+
+.vgl-swatch:focus-visible {
+	outline: 2px solid var(--vgl-color-primary, #1e3a8a);
+	outline-offset: 2px;
+}
+
+.vgl-swatch.is-selected {
+	border-color: var(--vgl-color-primary, #1e3a8a);
+	box-shadow: 0 0 0 2px var(--vgl-color-primary, #1e3a8a) inset;
+}
+
+.vgl-swatch--color {
+	padding: 0;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	position: relative;
+}
+
+.vgl-swatch--color::before {
+	content: "";
+	position: absolute;
+	inset: 3px;
+	border-radius: 50%;
+	background: var(--vgl-swatch-color, var(--vgl-color-border, #dcdcdc));
+}
+
+.vgl-swatch--color .vgl-swatch__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* ------------------------------------------------------------- quantity stepper */
+.vgl-qty {
+	display: inline-flex;
+	align-items: stretch;
+	border: 1px solid var(--vgl-color-border, #dcdcdc);
+	border-radius: var(--vgl-radius-sm, 8px);
+	overflow: hidden;
+}
+
+.vgl-qty .qty {
+	border: 0;
+	width: 4.25rem;
+	text-align: center;
+	-moz-appearance: textfield;
+}
+
+.vgl-qty .qty::-webkit-outer-spin-button,
+.vgl-qty .qty::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+
+.vgl-qty__btn {
+	border: 0;
+	background: var(--vgl-color-surface-2, #f3f4f6);
+	color: var(--vgl-color-text, #1f2937);
+	font: inherit;
+	font-weight: 700;
+	width: 2.5rem;
+	cursor: pointer;
+}
+
+.vgl-qty__btn:hover {
+	color: var(--vgl-color-primary, #1e3a8a);
+}
+
+.vgl-qty__btn:focus-visible {
+	outline: 2px solid var(--vgl-color-primary, #1e3a8a);
+	outline-offset: -2px;
+}

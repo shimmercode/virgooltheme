@@ -332,6 +332,147 @@ if ( $tee instanceof WC_Product ) {
 	}
 }
 
+/* ------------------------------------------- gallery, merchandising, digital */
+/*
+ * The single-product suite needs the shapes merchants actually have: a product with a
+ * multi-image gallery, upsells/cross-sells, and a virtual + downloadable product.
+ * Every step is guarded so re-running the seed changes nothing.
+ */
+if ( $tee instanceof WC_Product ) {
+	$gallery = array_values( array_filter( array( vgl_seed_image( 'tee-2' ), vgl_seed_image( 'tee-3' ) ) ) );
+
+	$changed = false;
+
+	if ( $gallery && $tee->get_gallery_image_ids() !== $gallery ) {
+		$tee->set_gallery_image_ids( $gallery );
+		$changed = true;
+	}
+
+	if ( '' === (string) $tee->get_sku() ) {
+		$tee->set_sku( 'VGL-TEE-01' );
+		$changed = true;
+	}
+
+	if ( isset( $hoodie_id ) && $hoodie_id && ! in_array( $hoodie_id, array_map( 'intval', $tee->get_upsell_ids() ), true ) ) {
+		$tee->set_upsell_ids( array( (int) $hoodie_id ) );
+		$changed = true;
+	}
+
+	if ( $mug instanceof WC_Product && ! in_array( $mug->get_id(), array_map( 'intval', $tee->get_cross_sell_ids() ), true ) ) {
+		$tee->set_cross_sell_ids( array( $mug->get_id() ) );
+		$changed = true;
+	}
+
+	if ( $changed ) {
+		$tee->save();
+	}
+}
+
+if ( $mug instanceof WC_Product && taxonomy_exists( 'pa_color' ) ) {
+	$blue = get_term_by( 'slug', '1e3a8a', 'pa_color' );
+
+	if ( $blue instanceof WP_Term ) {
+		$mug_attributes = $mug->get_attributes();
+
+		if ( ! isset( $mug_attributes['pa_color'] ) ) {
+			$attribute = new WC_Product_Attribute();
+			$attribute->set_id( (int) ( $attribute_ids['pa_color'] ?? 0 ) );
+			$attribute->set_name( 'pa_color' );
+			// Taxonomy attributes store term slugs, and this slug is already the real one.
+			$attribute->set_options( array( $blue->slug ) );
+			$attribute->set_visible( true );
+			$attribute->set_variation( false );
+			$mug_attributes['pa_color'] = $attribute;
+			$mug->set_attributes( $mug_attributes );
+			$mug->save();
+		}
+
+		if ( ! has_term( $blue->term_id, 'pa_color', $mug->get_id() ) ) {
+			wp_set_object_terms( $mug->get_id(), array( (int) $blue->term_id ), 'pa_color' );
+		}
+
+		// Older seeds created a literal "1e3a8a" term next to the Blue term. Drop it so the
+		// catalogue keeps one colour vocabulary, then make sure only real terms remain.
+		$stray = get_term_by( 'slug', '1e3a8a-2', 'pa_color' );
+
+		if ( $stray instanceof WP_Term ) {
+			wp_delete_term( (int) $stray->term_id, 'pa_color' );
+			echo "WC_SEED: removed stray pa_color term {$stray->slug}\n";
+		}
+	}
+}
+
+$ebook_id = 0;
+$ebook    = get_posts(
+	array(
+		'post_type'   => 'product',
+		'name'        => 'virgol-field-guide',
+		'numberposts' => 1,
+		'fields'      => 'ids',
+		'post_status' => 'any',
+	)
+);
+
+if ( $ebook ) {
+	$ebook_id = (int) $ebook[0];
+	$ebook    = wc_get_product( $ebook_id );
+
+	// Keep the digital fixture out of Apparel even on installs seeded before it had a home.
+	if ( $ebook instanceof WC_Product ) {
+		$digital = term_exists( 'digital', 'product_cat' );
+
+		if ( ! $digital ) {
+			$digital = wp_insert_term( 'Digital', 'product_cat', array( 'slug' => 'digital' ) );
+		}
+
+		$digital_id = (int) ( is_array( $digital ) ? $digital['term_id'] : $digital );
+
+		if ( $digital_id && ! in_array( $digital_id, array_map( 'intval', $ebook->get_category_ids() ), true ) ) {
+			$ebook->set_category_ids( array( $digital_id ) );
+			$ebook->save();
+		}
+	}
+} else {
+	$ebook = new WC_Product_Simple();
+	$ebook->set_name( 'VIRGOL Field Guide' );
+	$ebook->set_slug( 'virgol-field-guide' );
+	$ebook->set_status( 'publish' );
+	$ebook->set_regular_price( '12.00' );
+	$ebook->set_virtual( true );
+	$ebook->set_downloadable( true );
+	$ebook->set_short_description( 'A downloadable, virtual fixture product.' );
+	$ebook->set_stock_status( 'instock' );
+
+	$digital = term_exists( 'digital', 'product_cat' );
+
+	if ( ! $digital ) {
+		$digital = wp_insert_term( 'Digital', 'product_cat', array( 'slug' => 'digital' ) );
+	}
+
+	if ( $digital ) {
+		$ebook->set_category_ids( array( (int) ( is_array( $digital ) ? $digital['term_id'] : $digital ) ) );
+	} elseif ( $cat_id ) {
+		$ebook->set_category_ids( array( $cat_id ) );
+	}
+
+	$uploads = wp_upload_dir();
+	$file    = $uploads['path'] . '/virgol-field-guide.txt';
+
+	if ( ! file_exists( $file ) ) {
+		file_put_contents( $file, "VIRGOL field guide fixture\n" );
+	}
+
+	$download = new WC_Product_Download();
+	$download->set_name( 'VIRGOL Field Guide' );
+	$download->set_id( wp_generate_password( 12, false ) );
+	$download->set_file( $file );
+	$ebook->set_downloads( array( $download ) );
+	$ebook->set_download_limit( 3 );
+	$ebook->set_download_expiry( 30 );
+
+	$ebook_id = (int) $ebook->save();
+}
+
 if ( $tee instanceof WC_Product && $cap instanceof WC_Product && $mug instanceof WC_Product ) {
 	update_option(
 		'virgol_seed',
@@ -341,6 +482,7 @@ if ( $tee instanceof WC_Product && $cap instanceof WC_Product && $mug instanceof
 			'mug'      => $mug->get_id(),
 			'hoodie'   => $hoodie_id,
 			'category' => $cat_id,
+			'ebook'    => $ebook_id,
 		),
 		false
 	);

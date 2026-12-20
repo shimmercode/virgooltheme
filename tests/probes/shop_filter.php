@@ -49,7 +49,8 @@ chk( substr_count( (string) $all['html'], 'virgol-product-card' ) === (int) $all
 
 echo "== Category facet ==\n";
 $apparel = vgl_filter_run( array( 'per_page' => 24, 'categories' => array( 'apparel' ) ) );
-chk( 4 === (int) $apparel['found'], 'category filter narrows to the four seeded products (' . $apparel['found'] . ')' );
+$apparel_expected = count( wc_get_products( array( 'category' => array( 'apparel' ), 'limit' => -1, 'return' => 'ids' ) ) );
+chk( (int) $apparel['found'] === $apparel_expected && $apparel_expected > 0, 'category filter narrows to WooCommerce\'s own Apparel set (' . $apparel['found'] . '/' . $apparel_expected . ')' );
 chk( false !== strpos( (string) $apparel['html'], 'VIRGOL Classic Tee' ), 'the on-sale product is in the filtered markup' );
 
 echo "== Price range ==\n";
@@ -60,7 +61,18 @@ chk( false === strpos( (string) $range['html'], 'VIRGOL Minimal Mug' ), 'the 18.
 
 echo "== Attribute facet ==\n";
 $blue = vgl_filter_run( array( 'per_page' => 24, 'attributes' => array( 'pa_color' => array( '1e3a8a' ) ) ) );
-chk( 1 === (int) $blue['found'], 'pa_color=blue returns the variable product only (' . $blue['found'] . ')' );
+$blue_expected = count(
+    wc_get_products(
+        array(
+            'limit'  => -1,
+            'return' => 'ids',
+            'tax_query' => array(
+                array( 'taxonomy' => 'pa_color', 'field' => 'slug', 'terms' => array( '1e3a8a' ) ),
+            ),
+        )
+    )
+);
+chk( (int) $blue['found'] === $blue_expected && $blue_expected > 0, 'pa_color=blue matches WooCommerce\'s own tax query (' . $blue['found'] . '/' . $blue_expected . ')' );
 chk( false !== strpos( (string) $blue['html'], 'VIRGOL Hoodie' ), 'the variable product is present' );
 
 echo "== Stock / sale facets ==\n";
