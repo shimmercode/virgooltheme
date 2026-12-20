@@ -36,6 +36,7 @@
 	--vgl-color-warning: #d97706;
 	--vgl-color-warning-soft: rgba(217, 119, 6, .14);
 	--vgl-color-danger-soft: rgba(220, 38, 38, .12);
+	--vgl-color-success-soft: rgba(22, 163, 74, .12);
 	--vgl-color-surface-2: #f1f3f6;
 	--vgl-overlay: rgba(15, 23, 42, .55);
 	/* Per-swatch colour; the markup overrides it with the attribute term's hex value. */

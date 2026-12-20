@@ -482,6 +482,25 @@ else
 	skip "no WooCommerce — no product page contract to check"
 fi
 
+# 26. Cart operations through the endpoint the drawer uses, on the real cart.
+echo "[26] cart operations (real cart)"
+if [[ "${wc_present:-0}" -eq 1 ]]; then
+	tee_id="$(php_run scripts/cart_fixture.php | sed -n 's/^TEE_ID=//p' | tr -d '\r')"
+	render_run "/shop/?add-to-cart=${tee_id}" >/dev/null
+	ops_out="$(php_run scripts/cart_operations.php)"
+	php_run scripts/cart_fixture_cleanup.php >/dev/null
+	if echo "$ops_out" | grep -q "RESULT: ALL PASSED"; then
+		ok "add (simple+variable), quantity, remove, coupon apply/reject/remove, empty state, fragments and mini-cart sync"
+	elif echo "$ops_out" | grep -q "RESULT: SKIPPED"; then
+		skip "cart operations skipped (no fixtures)"
+	else
+		bad "cart operations failed"
+		echo "$ops_out" | grep -E "FAIL" | sed 's/^/        /'
+	fi
+else
+	skip "no WooCommerce — no cart to operate on"
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1

@@ -72,6 +72,7 @@ final class CartAdapter {
 				'permalink'    => (string) $product->get_permalink(),
 				'image'        => (string) $product->get_image( 'woocommerce_thumbnail' ),
 				'variation'    => (array) ( $item['variation'] ?? array() ),
+				'product'      => $product,
 			);
 		}
 

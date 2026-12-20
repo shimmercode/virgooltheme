@@ -101,6 +101,7 @@ final class Kernel {
                 $this->services['archive-layout']   = new Shop\ArchiveLayout();
                 $this->services['quick-view']       = new Shop\QuickView();
                 $this->services['cart-drawer']      = new Shop\CartDrawer();
+                $this->services['cart-ajax']        = new Shop\CartAjax();
                 $this->services['product-page']     = new Shop\ProductPage();
         }
 
@@ -126,6 +127,7 @@ final class Kernel {
                 $this->get( 'product-actions' )->register();
                 $this->get( 'archive-layout' )->register();
                 $this->get( 'cart-drawer' )->register();
+                $this->get( 'cart-ajax' )->register();
                 $this->get( 'product-page' )->register();
 
                 // Render pipeline entry points (VGL-017).

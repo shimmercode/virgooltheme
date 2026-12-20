@@ -473,6 +473,38 @@ if ( $ebook ) {
 	$ebook_id = (int) $ebook->save();
 }
 
+/* ------------------------------------------------------------------ coupons */
+/*
+ * Two real coupons: one that applies to any cart, and one that WooCommerce must reject
+ * until the cart reaches its minimum spend. The rejection is WooCommerce's own message,
+ * which is exactly what the cart drawer has to show.
+ */
+$coupons = array();
+
+if ( class_exists( 'WC_Coupon' ) ) {
+	$definitions = array(
+		'VIRGOL10'  => array( 'type' => 'percent', 'amount' => 10, 'minimum' => 0 ),
+		'VIRGOLBIG' => array( 'type' => 'fixed_cart', 'amount' => 5, 'minimum' => 100000 ),
+	);
+
+	foreach ( $definitions as $code => $definition ) {
+		$existing = new WC_Coupon( $code );
+
+		if ( ! $existing->get_id() ) {
+			$existing = new WC_Coupon();
+			$existing->set_code( $code );
+		}
+
+		$existing->set_discount_type( $definition['type'] );
+		$existing->set_amount( $definition['amount'] );
+		$existing->set_minimum_amount( $definition['minimum'] );
+		$existing->set_usage_limit( 0 );
+		$existing->set_usage_limit_per_user( 0 );
+		$existing->set_free_shipping( false );
+		$coupons[ $code ] = (int) $existing->save();
+	}
+}
+
 if ( $tee instanceof WC_Product && $cap instanceof WC_Product && $mug instanceof WC_Product ) {
 	update_option(
 		'virgol_seed',
@@ -483,6 +515,7 @@ if ( $tee instanceof WC_Product && $cap instanceof WC_Product && $mug instanceof
 			'hoodie'   => $hoodie_id,
 			'category' => $cat_id,
 			'ebook'    => $ebook_id,
+			'coupons'  => $coupons,
 		),
 		false
 	);
