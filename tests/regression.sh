@@ -537,6 +537,23 @@ else
 	skip "no WooCommerce — no products to list or compare"
 fi
 
+# 29. Advanced facets: brands, rating, combinations, URL state, recovery.
+echo "[29] shop facets"
+if [[ "${wc_present:-0}" -eq 1 ]]; then
+	render_run "/shop/" "/shop/?categories=apparel&attributes[pa_color][]=1e3a8a&in_stock=1&orderby=price&rating_min=4" >/dev/null
+	facets_out="$(php_run scripts/shop_facets.php)"
+	if echo "$facets_out" | grep -q "RESULT: ALL PASSED"; then
+		ok "brand/rating/attribute/price facets combine, URL state restores, sorting and pagination honour filters, empty results recover"
+	elif echo "$facets_out" | grep -q "RESULT: SKIPPED"; then
+		skip "shop facets skipped (no fixtures)"
+	else
+		bad "shop facets suite failed"
+		echo "$facets_out" | grep -E "FAIL" | sed 's/^/        /'
+	fi
+else
+	skip "no WooCommerce — nothing to filter"
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1

@@ -102,6 +102,9 @@ final class ArchiveLayout {
 
 		echo '<div class="virgol-shop-main">';
 		echo self::toolbar_markup();
+		/* Applied filters, each removable on its own, so one facet can be dropped without
+		 * resetting the rest. Filled by the runtime; harmless when JavaScript is off. */
+		echo '<div class="virgol-active-filters" data-virgol-active-filters aria-live="polite"></div>';
 		echo '<div data-virgol-shop-results>';
 	}
 
@@ -169,7 +172,19 @@ final class ArchiveLayout {
 						<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 5h2v2H3V5Zm4 0h14v2H7V5ZM3 11h2v2H3v-2Zm4 0h14v2H7v-2ZM3 17h2v2H3v-2Zm4 0h14v2H7v-2Z"/></svg>
 					</button>
 				</div>
-				<?php $ordering = function_exists( 'wc_get_loop_prop' ) ? (string) wc_get_loop_prop( 'orderby' ) : 'date'; ?>
+				<?php
+				/*
+				 * The URL wins: a refresh, a shared link or a back/forward step must show the
+				 * ordering the visitor actually chose. WooCommerce's loop prop is the fallback.
+				 */
+				$ordering = isset( $_GET['orderby'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public archive state.
+					? sanitize_text_field( wp_unslash( $_GET['orderby'] ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+					: ( function_exists( 'wc_get_loop_prop' ) ? (string) wc_get_loop_prop( 'orderby' ) : 'date' );
+
+				if ( ! in_array( $ordering, array( 'date', 'popularity', 'rating', 'price', 'price-desc' ), true ) ) {
+					$ordering = 'date';
+				}
+				?>
 				<select data-virgol-sort aria-label="<?php esc_attr_e( 'ترتیب نمایش', 'virgol-child' ); ?>">
 					<option value="date"<?php selected( 'date', $ordering ); ?>><?php esc_html_e( 'جدیدترین', 'virgol-child' ); ?></option>
 					<option value="popularity"<?php selected( 'popularity', $ordering ); ?>><?php esc_html_e( 'محبوب‌ترین', 'virgol-child' ); ?></option>
@@ -188,6 +203,51 @@ final class ArchiveLayout {
 	 *
 	 * @return string
 	 */
+	/**
+	 * Current filter state from the URL.
+	 *
+	 * Every facet reads itself back from the query string, so a refresh, a shared link or
+	 * a back/forward navigation shows the same checked boxes the shopper left behind.
+	 *
+	 * @param string $key Query key.
+	 * @return string
+	 */
+	private static function url_value( string $key ): string {
+		if ( empty( $_GET[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public filter state.
+			return '';
+		}
+
+		$raw = wp_unslash( $_GET[ $key ] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		return is_array( $raw ) ? implode( ',', array_map( 'sanitize_title', $raw ) ) : sanitize_text_field( (string) $raw );
+	}
+
+	/**
+	 * Whether a slug is part of a comma separated URL value.
+	 *
+	 * @param string $list Comma separated value.
+	 * @param string $slug Slug.
+	 */
+	private static function url_has( string $list, string $slug ): bool {
+		return '' !== $list && in_array( $slug, array_map( 'trim', explode( ',', $list ) ), true );
+	}
+
+	/**
+	 * Whether an attribute term is selected in the URL (`attributes[pa_color][]=…`).
+	 *
+	 * @param string $taxonomy Attribute taxonomy.
+	 * @param string $slug     Term slug.
+	 */
+	private static function url_has_attribute( string $taxonomy, string $slug ): bool {
+		if ( empty( $_GET['attributes'][ $taxonomy ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return false;
+		}
+
+		$terms = (array) wp_unslash( $_GET['attributes'][ $taxonomy ] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		return in_array( $slug, array_map( 'sanitize_title', $terms ), true );
+	}
+
 	public static function filters_markup(): string {
 		ob_start();
 		?>
@@ -218,8 +278,11 @@ final class ArchiveLayout {
 				$price_max = sanitize_text_field( wp_unslash( $_GET['price_max'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			}
 			?>
-			<div class="virgol-filter-group">
-				<div class="virgol-filter-title"><?php esc_html_e( 'دسته‌بندی', 'virgol-child' ); ?></div>
+			<?php $cat_state = self::url_value( 'categories' ); ?>
+			<div class="virgol-filter-group" data-virgol-facet="categories">
+				<div class="virgol-filter-title"><?php esc_html_e( 'دسته‌بندی', 'virgol-child' ); ?>
+					<button type="button" class="virgol-filter-clear" data-virgol-clear="categories" hidden><?php esc_html_e( 'پاک کردن', 'virgol-child' ); ?></button>
+				</div>
 				<ul class="virgol-filter-cats">
 					<?php
 					if ( ! is_wp_error( $categories ) ) {
@@ -228,10 +291,11 @@ final class ArchiveLayout {
 							$name  = ( $cat instanceof \WP_Term ) ? $cat->name : '';
 							$count = ( $cat instanceof \WP_Term ) ? (int) $cat->count : 0;
 							printf(
-								'<li><label><input type="checkbox" data-virgol-cat="%1$s" /> <span>%2$s</span> <small>(%3$s)</small></label></li>',
+								'<li><label><input type="checkbox" data-virgol-cat="%1$s"%4$s /> <span>%2$s</span> <small>(%3$s)</small></label></li>',
 								esc_attr( $slug ),
 								esc_html( $name ),
-								esc_html( virgol_fa_number( (string) $count ) )
+								esc_html( virgol_fa_number( (string) $count ) ),
+								self::url_has( $cat_state, $slug ) ? ' checked' : ''
 							);
 						}
 					}
@@ -247,10 +311,57 @@ final class ArchiveLayout {
 				</div>
 			</div>
 
-			<div class="virgol-filter-group">
-				<div class="virgol-filter-title"><?php esc_html_e( 'وضعیت', 'virgol-child' ); ?></div>
-				<label class="virgol-filter-check"><input type="checkbox" data-virgol-filter="in_stock" /> <?php esc_html_e( 'فقط کالاهای موجود', 'virgol-child' ); ?></label>
-				<label class="virgol-filter-check"><input type="checkbox" data-virgol-filter="on_sale" /> <?php esc_html_e( 'فقط کالاهای تخفیف‌دار', 'virgol-child' ); ?></label>
+			<div class="virgol-filter-group" data-virgol-facet="stock">
+				<div class="virgol-filter-title"><?php esc_html_e( 'وضعیت', 'virgol-child' ); ?>
+					<button type="button" class="virgol-filter-clear" data-virgol-clear="stock" hidden><?php esc_html_e( 'پاک کردن', 'virgol-child' ); ?></button>
+				</div>
+				<label class="virgol-filter-check"><input type="checkbox" data-virgol-filter="in_stock"<?php checked( '1', self::url_value( 'in_stock' ) ); ?> /> <?php esc_html_e( 'فقط کالاهای موجود', 'virgol-child' ); ?></label>
+				<label class="virgol-filter-check"><input type="checkbox" data-virgol-filter="on_sale"<?php checked( '1', self::url_value( 'on_sale' ) ); ?> /> <?php esc_html_e( 'فقط کالاهای تخفیف‌دار', 'virgol-child' ); ?></label>
+			</div>
+
+			<?php
+			/* Brands: WooCommerce's own product_brand taxonomy, when the store uses it. */
+			if ( taxonomy_exists( 'product_brand' ) ) {
+				$brands = get_terms(
+					array(
+						'taxonomy'   => 'product_brand',
+						'hide_empty' => true,
+						'number'     => 12,
+					)
+				);
+
+				if ( ! is_wp_error( $brands ) && $brands ) {
+					$brand_state = self::url_value( 'brands' );
+					echo '<div class="virgol-filter-group" data-virgol-facet="brands">';
+					echo '<div class="virgol-filter-title">' . esc_html__( 'برند', 'virgol-child' );
+					echo '<button type="button" class="virgol-filter-clear" data-virgol-clear="brands" hidden>' . esc_html__( 'پاک کردن', 'virgol-child' ) . '</button>';
+					echo '</div><ul class="virgol-filter-cats">';
+
+					foreach ( $brands as $brand ) {
+						printf(
+							'<li><label><input type="checkbox" data-virgol-brand="%1$s"%3$s /> <span>%2$s</span></label></li>',
+							esc_attr( $brand->slug ),
+							esc_html( $brand->name ),
+							self::url_has( $brand_state, (string) $brand->slug ) ? ' checked' : ''
+						);
+					}
+
+					echo '</ul></div>';
+				}
+			}
+
+			$rating_state = self::url_value( 'rating_min' );
+			?>
+			<div class="virgol-filter-group" data-virgol-facet="rating">
+				<div class="virgol-filter-title"><?php esc_html_e( 'امتیاز', 'virgol-child' ); ?>
+					<button type="button" class="virgol-filter-clear" data-virgol-clear="rating" hidden><?php esc_html_e( 'پاک کردن', 'virgol-child' ); ?></button>
+				</div>
+				<?php foreach ( array( 4, 3, 2, 1 ) as $stars ) : ?>
+					<label class="virgol-filter-check">
+						<input type="radio" name="rating_min" value="<?php echo esc_attr( (string) $stars ); ?>" data-virgol-filter="rating_min"<?php checked( (string) $stars, $rating_state ); ?> />
+						<?php echo esc_html( sprintf( /* translators: %s: star count. */ __( '%s ستاره و بیشتر', 'virgol-child' ), virgol_fa_number( (string) $stars ) ) ); ?>
+					</label>
+				<?php endforeach; ?>
 			</div>
 
 			<?php
@@ -271,14 +382,19 @@ final class ArchiveLayout {
 						continue;
 					}
 
-					echo '<div class="virgol-filter-group" data-virgol-attr-group="' . esc_attr( $taxonomy ) . '">';
-					echo '<div class="virgol-filter-title">' . esc_html( $attr->attribute_label ?? $taxonomy ) . '</div>';
+					echo '<div class="virgol-filter-group" data-virgol-attr-group="' . esc_attr( $taxonomy ) . '" data-virgol-facet="' . esc_attr( $taxonomy ) . '">';
+					echo '<div class="virgol-filter-title">' . esc_html( $attr->attribute_label ?? $taxonomy );
+					echo '<button type="button" class="virgol-filter-clear" data-virgol-clear="' . esc_attr( $taxonomy ) . '" hidden>' . esc_html__( 'پاک کردن', 'virgol-child' ) . '</button>';
+					echo '</div>';
 					echo '<ul class="virgol-filter-cats">';
 					foreach ( $terms as $term ) {
+						$is_color = (bool) preg_match( '/^[0-9a-f]{6}$/i', (string) $term->slug );
 						printf(
-							'<li><label><input type="checkbox" data-virgol-attr="%1$s" /> <span>%2$s</span></label></li>',
+							'<li><label%3$s><input type="checkbox" data-virgol-attr="%1$s"%4$s /> <span>%2$s</span></label></li>',
 							esc_attr( $term->slug ),
-							esc_html( $term->name )
+							esc_html( $term->name ),
+							$is_color ? ' class="virgol-filter-swatch" style="--vgl-swatch-color:#' . esc_attr( (string) $term->slug ) . '"' : '',
+							self::url_has_attribute( $taxonomy, (string) $term->slug ) ? ' checked' : ''
 						);
 					}
 					echo '</ul></div>';

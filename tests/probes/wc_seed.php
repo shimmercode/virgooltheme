@@ -473,6 +473,44 @@ if ( $ebook ) {
 	$ebook_id = (int) $ebook->save();
 }
 
+/* ------------------------------------------------------------------- brands */
+/*
+ * WooCommerce's own `product_brand` taxonomy, split across two brands so the brand
+ * facet can be proved to narrow rather than merely render.
+ */
+$brands = array();
+
+if ( taxonomy_exists( 'product_brand' ) ) {
+	$brand_definitions = array(
+		'virgol-studio' => 'VIRGOL Studio',
+		'north-supply'  => 'North Supply',
+	);
+
+	foreach ( $brand_definitions as $slug => $name ) {
+		if ( ! term_exists( $slug, 'product_brand' ) ) {
+			$brands[ $slug ] = wp_insert_term( $name, 'product_brand', array( 'slug' => $slug ) );
+		} else {
+			$brands[ $slug ] = term_exists( $slug, 'product_brand' );
+		}
+	}
+
+	if ( $tee instanceof WC_Product ) {
+		wp_set_object_terms( $tee->get_id(), array( 'virgol-studio' ), 'product_brand' );
+	}
+
+	if ( $hoodie_id ) {
+		wp_set_object_terms( (int) $hoodie_id, array( 'virgol-studio' ), 'product_brand' );
+	}
+
+	if ( $cap instanceof WC_Product ) {
+		wp_set_object_terms( $cap->get_id(), array( 'north-supply' ), 'product_brand' );
+	}
+
+	if ( $mug instanceof WC_Product ) {
+		wp_set_object_terms( $mug->get_id(), array( 'north-supply' ), 'product_brand' );
+	}
+}
+
 /* ------------------------------------------------------------------ coupons */
 /*
  * Two real coupons: one that applies to any cart, and one that WooCommerce must reject
@@ -516,6 +554,7 @@ if ( $tee instanceof WC_Product && $cap instanceof WC_Product && $mug instanceof
 			'category' => $cat_id,
 			'ebook'    => $ebook_id,
 			'coupons'  => $coupons,
+			'brands'   => array_keys( $brands ),
 		),
 		false
 	);

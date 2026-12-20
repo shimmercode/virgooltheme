@@ -382,3 +382,103 @@
 html.vgl-cart-drawer-open {
 	overflow: hidden;
 }
+
+/* ------------------------------------------------------- facet controls */
+.virgol-filter-title {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--vgl-space-2, 8px);
+}
+
+.virgol-filter-clear {
+	border: 0;
+	background: transparent;
+	padding: 0;
+	color: var(--vgl-color-danger, #dc2626);
+	font: inherit;
+	font-size: var(--vgl-font-size-sm, .85rem);
+	cursor: pointer;
+	text-decoration: underline;
+}
+
+.virgol-filter-clear[hidden] {
+	display: none;
+}
+
+.virgol-filter-swatch input + span::before {
+	content: "";
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	margin-inline-end: 6px;
+	border-radius: 50%;
+	border: 1px solid var(--vgl-color-border, #e5e7eb);
+	background: var(--vgl-swatch-color, var(--vgl-color-border, #e5e7eb));
+	vertical-align: -2px;
+}
+
+/* --------------------------------------------------------- active filters */
+.virgol-active-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--vgl-space-2, 8px);
+	margin-block: var(--vgl-space-2, 8px) var(--vgl-space-3, 12px);
+}
+
+.virgol-active-filters:empty {
+	display: none;
+}
+
+.virgol-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 10px;
+	border: 1px solid var(--vgl-color-border, #e5e7eb);
+	border-radius: 999px;
+	background: var(--vgl-color-surface-2, #f1f3f6);
+	color: var(--vgl-color-text, #111827);
+	font: inherit;
+	font-size: var(--vgl-font-size-sm, .85rem);
+	cursor: pointer;
+}
+
+.virgol-chip::after {
+	content: "×";
+	color: var(--vgl-color-danger, #dc2626);
+}
+
+.virgol-chip:hover,
+.virgol-chip:focus-visible {
+	border-color: var(--vgl-color-danger, #dc2626);
+}
+
+/* ----------------------------------------------------------- empty results */
+.virgol-shop-empty {
+	margin: var(--vgl-space-4, 16px) 0;
+	padding: var(--vgl-space-4, 16px);
+	border: 1px dashed var(--vgl-color-border, #e5e7eb);
+	border-radius: var(--vgl-radius, 10px);
+	background: var(--vgl-color-surface, #fff);
+	text-align: center;
+}
+
+.virgol-shop-empty__title {
+	margin: 0 0 var(--vgl-space-2, 8px);
+	font-weight: 700;
+}
+
+.virgol-shop-empty__hint {
+	margin: 0 0 var(--vgl-space-3, 12px);
+	color: var(--vgl-color-text-muted, #6b7280);
+	font-size: var(--vgl-font-size-sm, .85rem);
+}
+
+.virgol-shop-empty__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--vgl-space-2, 8px);
+	justify-content: center;
+	margin: 0;
+}

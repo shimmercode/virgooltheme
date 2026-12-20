@@ -51,6 +51,8 @@ final class Filters {
                                         'price_min' => array( 'default' => 0, 'sanitize_callback' => static fn ( $v ) => max( 0, (float) $v ) ),
                                         'price_max' => array( 'default' => 0, 'sanitize_callback' => static fn ( $v ) => max( 0, (float) $v ) ),
                                         'categories' => array( 'default' => array(), 'sanitize_callback' => array( $this, 'sanitize_slugs' ) ),
+                                        'brands'    => array( 'default' => array(), 'sanitize_callback' => array( $this, 'sanitize_slugs' ) ),
+                                        'rating_min' => array( 'default' => 0, 'sanitize_callback' => static fn ( $v ) => min( 5, max( 0, (int) $v ) ) ),
                                         'attributes' => array( 'default' => array(), 'sanitize_callback' => array( $this, 'sanitize_attributes' ) ),
                                         'in_stock'  => array( 'default' => false, 'sanitize_callback' => static fn ( $v ) => (bool) $v ),
                                         'on_sale'   => array( 'default' => false, 'sanitize_callback' => static fn ( $v ) => (bool) $v ),
@@ -143,9 +145,20 @@ final class Filters {
                         }
                 }
 
-                $paged    = (int) $request->get_param( 'page' );
+                /*
+                 * Route defaults only exist once the REST server has validated the
+                 * request; a caller that builds a request object directly (or a bare
+                 * `?op=` call) would otherwise reach WooCommerce with limit 0 and render
+                 * a single card while reporting the full count. Clamp here as well.
+                 */
+                $paged    = max( 1, (int) $request->get_param( 'page' ) );
                 $per_page = (int) $request->get_param( 'per_page' );
+                $per_page = $per_page > 0 ? min( 48, $per_page ) : 12;
                 $orderby  = (string) $request->get_param( 'orderby' );
+
+                if ( '' === $orderby ) {
+                        $orderby = 'date';
+                }
 
                 /*
                  * The listing itself runs through `VIRGOL\Core\Commerce\QueryAdapter`, i.e.
@@ -176,6 +189,18 @@ final class Filters {
 
                 if ( $categories ) {
                         $args['category'] = array_values( array_filter( array_map( 'sanitize_title', $categories ) ) );
+                }
+
+                $brands = (array) $request->get_param( 'brands' );
+
+                if ( $brands && taxonomy_exists( 'product_brand' ) ) {
+                        $args['brand'] = array_values( array_filter( array_map( 'sanitize_title', $brands ) ) );
+                }
+
+                $rating_min = (int) $request->get_param( 'rating_min' );
+
+                if ( $rating_min > 0 ) {
+                        $args['rating_min'] = $rating_min;
                 }
 
                 $attributes = (array) $request->get_param( 'attributes' );
@@ -265,11 +290,27 @@ final class Filters {
                         }
                 }
 
+                $empty = 0 === $found;
+
+                if ( $empty && '' === $html ) {
+                        // A real recovery state, not a blank column: the shopper is told
+                        // nothing matched and given the two ways out.
+                        $clear = function_exists( 'wc_get_page_permalink' ) ? (string) wc_get_page_permalink( 'shop' ) : home_url( '/' );
+                        $html  = '<div class="virgol-shop-empty" data-vgl-shop-empty>'
+                                . '<p class="virgol-shop-empty__title">' . esc_html__( 'کالایی با این فیلترها پیدا نشد.', 'virgol-child' ) . '</p>'
+                                . '<p class="virgol-shop-empty__hint">' . esc_html__( 'یکی از فیلترها را بردارید یا همه را پاک کنید.', 'virgol-child' ) . '</p>'
+                                . '<p class="virgol-shop-empty__actions">'
+                                . '<button type="button" class="virgol-btn virgol-btn--outline" data-virgol-filter-reset>' . esc_html__( 'حذف همه فیلترها', 'virgol-child' ) . '</button>'
+                                . ' <a class="virgol-btn virgol-btn--primary" href="' . esc_url( $clear ) . '">' . esc_html__( 'همه کالاها', 'virgol-child' ) . '</a>'
+                                . '</p></div>';
+                }
+
                 return array(
                         'html'      => $html,
                         'found'     => $found,
                         'pages'     => $pages,
                         'page'      => $paged,
+                        'empty'     => $empty,
                         'foundText' => sprintf( '%s محصول', virgol_fa_number( (string) $found ) ),
                 );
         }

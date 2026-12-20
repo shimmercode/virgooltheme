@@ -11,39 +11,68 @@
 	var cfg = window.VirgolChild || {};
 
 	/** ---------------------------- State handling ---------------------------- */
+	function facetInputs(root) {
+		return root.querySelectorAll('[data-virgol-filter], [data-virgol-cat], [data-virgol-attr], [data-virgol-brand]');
+	}
+
+	function isChecked(input) {
+		return input.type === 'radio' ? input.checked : input.checked;
+	}
+
+	/**
+	 * Filter state as the endpoint expects it.
+	 *
+	 * Every facet is included, so changing one never drops another: the request always
+	 * carries the complete set the shopper currently sees ticked.
+	 */
 	function readFilters(root) {
 		var state = {};
-		var inputs = root.querySelectorAll('[data-virgol-filter]');
+		var cats = [];
+		var brands = [];
+		var attributes = {};
 
-		inputs.forEach(function (input) {
+		root.querySelectorAll('[data-virgol-filter]').forEach(function (input) {
 			var key = input.getAttribute('data-virgol-filter');
 			var value = input.type === 'checkbox' ? (input.checked ? 1 : 0) : input.value;
 
-			if (value === '' || value === 0 || value === '0') { return; }
+			if (value === '' || value === 0 || value === '0') {
+				return;
+			}
 
 			state[key] = value;
 		});
 
-		// Categories (checkbox group).
-		var cats = root.querySelectorAll('[data-virgol-cat]:checked');
-		var catSlugs = [];
-		cats.forEach(function (input) { catSlugs.push(input.getAttribute('data-virgol-cat')); });
-		if (catSlugs.length) { state.categories = catSlugs.join(','); }
+		root.querySelectorAll('[data-virgol-cat]:checked').forEach(function (input) {
+			cats.push(input.getAttribute('data-virgol-cat'));
+		});
 
-		// Attributes (checkbox groups under [data-attr]).
-		var attrGroups = root.querySelectorAll('[data-virgol-attr-group]');
-		attrGroups.forEach(function (group) {
+		root.querySelectorAll('[data-virgol-brand]:checked').forEach(function (input) {
+			brands.push(input.getAttribute('data-virgol-brand'));
+		});
+
+		root.querySelectorAll('[data-virgol-attr]:checked').forEach(function (input) {
+			var group = input.closest('[data-virgol-attr-group]');
+
+			if (!group) {
+				return;
+			}
+
 			var taxonomy = group.getAttribute('data-virgol-attr-group');
-			var checked = group.querySelectorAll('[data-virgol-attr]:checked');
-			/*
-			 * The endpoint takes the documented `attributes` map, which is
-			 * `attributes[pa_color][]` in the query string. The previous
-			 * `attr_<taxonomy>` key was read by nobody, so attribute checkboxes
-			 * silently did nothing.
-			 */
-			checked.forEach(function (input) {
-				state['attributes[' + taxonomy + '][]'] = input.getAttribute('data-virgol-attr');
-			});
+
+			attributes[taxonomy] = attributes[taxonomy] || [];
+			attributes[taxonomy].push(input.getAttribute('data-virgol-attr'));
+		});
+
+		if (cats.length) {
+			state.categories = cats.join(',');
+		}
+
+		if (brands.length) {
+			state.brands = brands.join(',');
+		}
+
+		Object.keys(attributes).forEach(function (taxonomy) {
+			state['attributes[' + taxonomy + '][]'] = attributes[taxonomy];
 		});
 
 		return state;
@@ -59,21 +88,24 @@
 		return active ? active.getAttribute('data-view') : 'grid';
 	}
 
-	function buildQuery(base, extra) {
+	function buildQuery(extra) {
 		var params = [];
 
 		Object.keys(extra).forEach(function (key) {
 			var value = extra[key];
-			// Undefined values would otherwise be sent as the string "undefined".
-			params.push(encodeURIComponent(key) + '=' + encodeURIComponent(value === undefined || value === null ? '' : value));
+
+			Array.prototype.forEach.call(Array.isArray(value) ? value : [value], function (entry) {
+				// Undefined values would otherwise be sent as the string "undefined".
+				params.push(encodeURIComponent(key) + '=' + encodeURIComponent(entry === undefined || entry === null ? '' : entry));
+			});
 		});
 
 		return params.join('&');
 	}
 
 	/** ------------------------------ Fetching ------------------------------- */
-	function fetchResults(state, append, done) {
-		var url = cfg.restRoot + '/shop/filter?' + state;
+	function fetchResults(query, append, done) {
+		var url = cfg.restRoot + '/shop/filter?' + query;
 		var headers = { 'Content-Type': 'application/json' };
 
 		if (cfg.nonce) { headers['X-WP-Nonce'] = cfg.nonce; }
@@ -90,10 +122,11 @@
 					var tmp = document.createElement('div');
 					tmp.innerHTML = data.html;
 					var grid = tmp.querySelector('.virgol-grid');
+					var current = container.querySelector('.virgol-grid');
 
-					if (grid) {
+					if (grid && current) {
 						Array.prototype.forEach.call(grid.children, function (item) {
-							container.querySelector('.virgol-grid').appendChild(item);
+							current.appendChild(item);
 						});
 					}
 				}
@@ -109,6 +142,109 @@
 			});
 	}
 
+	/**
+	 * Visible summary of the active filters, each with its own clear control, so removing
+	 * one facet never touches the others.
+	 */
+	function renderChips(root, onClear) {
+		var box = document.querySelector('[data-virgol-active-filters]');
+
+		if (!box) {
+			return;
+		}
+
+		box.textContent = '';
+
+		if (!root) {
+			return;
+		}
+
+		root.querySelectorAll('[data-virgol-cat]:checked, [data-virgol-brand]:checked, [data-virgol-attr]:checked, [data-virgol-filter]:checked').forEach(function (input) {
+			var label = input.closest('label');
+			var text = label ? label.textContent.replace(/\s+/g, ' ').trim() : '';
+
+			if (!text) {
+				return;
+			}
+
+			var chip = document.createElement('button');
+			chip.type = 'button';
+			chip.className = 'virgol-chip';
+			chip.setAttribute('data-virgol-chip', '');
+			chip.textContent = text;
+
+			chip.addEventListener('click', function () {
+				input.checked = false;
+
+				if (typeof onClear === 'function') {
+					onClear();
+				}
+			});
+
+			box.appendChild(chip);
+		});
+	}
+
+	/**
+	 * Reflects the URL into the form: a refresh, a shared link or a back/forward
+	 * navigation shows the same state the shopper left behind.
+	 */
+	function applyUrlState(root, toolbar, params) {
+		if (root) {
+			facetInputs(root).forEach(function (input) {
+				var key = input.getAttribute('data-virgol-cat')
+					? 'categories'
+					: (input.getAttribute('data-virgol-brand')
+						? 'brands'
+						: (input.getAttribute('data-virgol-attr') ? 'attributes' : input.getAttribute('data-virgol-filter')));
+
+				var value = input.getAttribute('data-virgol-cat') || input.getAttribute('data-virgol-brand') || input.getAttribute('data-virgol-attr') || input.value;
+
+				if ('attributes' === key) {
+					var group = input.closest('[data-virgol-attr-group]');
+					var taxonomy = group ? group.getAttribute('data-virgol-attr-group') : '';
+					var list = params.getAll('attributes[' + taxonomy + '][]');
+
+					input.checked = list.indexOf(value) !== -1;
+					return;
+				}
+
+				if (input.type === 'checkbox') {
+					if ('categories' === key || 'brands' === key) {
+						var slugs = (params.get(key) || '').split(',').filter(Boolean);
+						input.checked = slugs.indexOf(value) !== -1;
+					} else {
+						input.checked = params.get(key) === '1';
+					}
+					return;
+				}
+
+				if (input.type === 'radio') {
+					input.checked = params.get(key) === value;
+					return;
+				}
+
+				if (params.has(key)) {
+					input.value = params.get(key);
+				}
+			});
+		}
+
+		if (toolbar) {
+			var sort = toolbar.querySelector('[data-virgol-sort]');
+
+			if (sort && params.get('orderby')) {
+				sort.value = params.get('orderby');
+			}
+
+			if (params.get('layout')) {
+				toolbar.querySelectorAll('[data-view]').forEach(function (button) {
+					button.classList.toggle('is-active', button.getAttribute('data-view') === params.get('layout'));
+				});
+			}
+		}
+	}
+
 	/** -------------------------------- Boot --------------------------------- */
 	function boot() {
 		var toolbar = document.querySelector('[data-virgol-toolbar]');
@@ -118,10 +254,11 @@
 		if (!toolbar && !filtersRoot && !resultsRoot) { return; }
 
 		var pending = null;
+		var silent = false;
 
-		function refresh(page, append) {
+		function facetState() {
 			var state = filtersRoot ? readFilters(filtersRoot) : {};
-			state.page = page || 1;
+			state.page = 1;
 			state.per_page = 12;
 
 			if (toolbar) {
@@ -129,16 +266,51 @@
 				state.layout = collectView(toolbar);
 			}
 
+			return state;
+		}
+
+		function syncClears() {
+			if (!filtersRoot) {
+				return;
+			}
+
+			filtersRoot.querySelectorAll('[data-virgol-clear]').forEach(function (button) {
+				var facet = button.getAttribute('data-virgol-clear');
+				var group = button.closest('[data-virgol-facet]');
+				var active = group
+					? group.querySelector('[data-virgol-cat]:checked, [data-virgol-brand]:checked, [data-virgol-attr]:checked, [data-virgol-filter]:checked')
+					: null;
+
+				button.hidden = !active;
+			});
+		}
+
+		function refresh(page, append, fromUi) {
+			var state = facetState();
+
+			if (page) {
+				state.page = page;
+			}
+
 			if (pending) { window.clearTimeout(pending); }
 
 			pending = window.setTimeout(function () {
-				var qs = buildQuery(0, state);
+				var qs = buildQuery(state);
 
-				if (window.history && window.history.replaceState) {
-					window.history.replaceState(null, '', '?' + qs);
+				/* pushState when the shopper changed something, replaceState for pagination
+				 * and infinite scroll, so Back steps through filter states rather than pages. */
+				if (window.history && window.history.pushState) {
+					if (fromUi) {
+						window.history.pushState({ virgolShop: qs }, '', qs ? '?' + qs : window.location.pathname);
+					} else {
+						window.history.replaceState({ virgolShop: qs }, '', '?' + qs);
+					}
 				}
 
-				fetchResults(qs, append, function (err, data) {
+				renderChips(filtersRoot, function () { refresh(1, false, true); });
+				syncClears();
+
+				fetchResults(qs, append, function (err) {
 					if (err) {
 						var container = document.querySelector('[data-virgol-shop-results]');
 						if (container && !append) {
@@ -149,54 +321,127 @@
 			}, append ? 0 : 300);
 		}
 
-		// Filter inputs.
 		if (filtersRoot) {
 			filtersRoot.addEventListener('change', function (e) {
-				var target = e.target;
-
-				if (target.matches('[data-virgol-filter], [data-virgol-cat], [data-virgol-attr]')) {
-					refresh(1, false);
+				if (e.target.matches('[data-virgol-filter], [data-virgol-cat], [data-virgol-attr], [data-virgol-brand]')) {
+					refresh(1, false, true);
 				}
 			});
 
-			var reset = filtersRoot.querySelector('[data-virgol-filter-reset]');
-			if (reset) {
-				reset.addEventListener('click', function () {
-					filtersRoot.querySelectorAll('input[type="checkbox"]').forEach(function (cb) { cb.checked = false; });
-					filtersRoot.querySelectorAll('input[type="number"]').forEach(function (num) { num.value = ''; });
-					refresh(1, false);
+			/* Per-facet clear: only the inputs inside its own group are reset. */
+			filtersRoot.addEventListener('click', function (e) {
+				var clear = e.target.closest('[data-virgol-clear]');
+
+				if (!clear) {
+					return;
+				}
+
+				e.preventDefault();
+
+				var group = clear.closest('[data-virgol-facet]');
+
+				if (!group) {
+					return;
+				}
+
+				group.querySelectorAll('input').forEach(function (input) {
+					if (input.type === 'checkbox' || input.type === 'radio') {
+						input.checked = false;
+					} else {
+						input.value = '';
+					}
 				});
+
+				refresh(1, false, true);
+			});
+		}
+
+		var resetAll = function (e) {
+			if (e) {
+				e.preventDefault();
+			}
+
+			if (!filtersRoot) {
+				return;
+			}
+
+			filtersRoot.querySelectorAll('input').forEach(function (input) {
+				if (input.type === 'checkbox' || input.type === 'radio') {
+					input.checked = false;
+				} else {
+					input.value = '';
+				}
+			});
+
+			refresh(1, false, true);
+		};
+
+		/* The empty state ships its own "clear all" button; the sidebar has one too. */
+		document.addEventListener('click', function (e) {
+			var reset = e.target.closest ? e.target.closest('[data-virgol-filter-reset]') : null;
+
+			if (reset && reset.closest('[data-virgol-filters]') === null) {
+				resetAll(e);
+			}
+		});
+
+		if (filtersRoot) {
+			var resetButton = filtersRoot.querySelector('[data-virgol-filter-reset]');
+
+			if (resetButton) {
+				resetButton.addEventListener('click', resetAll);
 			}
 		}
 
-		// Sort select.
 		if (toolbar) {
 			var sort = toolbar.querySelector('[data-virgol-sort]');
+
 			if (sort) {
-				sort.addEventListener('change', function () { refresh(1, false); });
+				sort.addEventListener('change', function () { refresh(1, false, true); });
 			}
 
-			// View toggle.
 			toolbar.querySelectorAll('[data-view]').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					toolbar.querySelectorAll('[data-view]').forEach(function (b) { b.classList.remove('is-active'); });
 					btn.classList.add('is-active');
-					refresh(1, false);
+					refresh(1, false, true);
 				});
 			});
 		}
 
-		// Pagination clicks (buttons render inside results container).
 		document.addEventListener('click', function (e) {
 			var btn = e.target.closest ? e.target.closest('[data-virgol-pagination] [data-page]') : null;
 
 			if (btn) {
 				e.preventDefault();
-				refresh(parseInt(btn.getAttribute('data-page'), 10) || 1, false);
+				refresh(parseInt(btn.getAttribute('data-page'), 10) || 1, false, false);
 			}
 		});
 
-		// Infinite scroll (sentinel optional).
+		/* Back/forward: restore the state in the URL and refetch quietly. */
+		window.addEventListener('popstate', function () {
+			var params = new URLSearchParams(window.location.search);
+
+			applyUrlState(filtersRoot, toolbar, params);
+			silent = true;
+			renderChips(filtersRoot, function () { refresh(1, false, true); });
+			syncClears();
+
+			var qs = window.location.search.replace(/^\?/, '');
+			fetchResults(qs, false, function () { silent = false; });
+		});
+
+		/* A refresh (or a shared link) with filters in the URL: show them and honour them. */
+		var initial = new URLSearchParams(window.location.search);
+
+		if (initial.toString()) {
+			applyUrlState(filtersRoot, toolbar, initial);
+			renderChips(filtersRoot, function () { refresh(1, false, true); });
+			syncClears();
+		} else if (window.history && window.history.replaceState && filtersRoot) {
+			window.history.replaceState({ virgolShop: '' }, '', window.location.pathname);
+		}
+
 		var sentinel = document.querySelector('[data-virgol-infinite-sentinel]');
 		var nextPage = 2;
 		var loading = false;
@@ -204,11 +449,10 @@
 		if (sentinel && 'IntersectionObserver' in window) {
 			var io = new IntersectionObserver(function (entries) {
 				entries.forEach(function (entry) {
-					if (entry.isIntersecting && !loading) {
+					if (entry.isIntersecting && !loading && !silent) {
 						loading = true;
-						refresh(nextPage, true);
+						refresh(nextPage, true, false);
 						nextPage++;
-						// Simple guard: stop after page 12 to avoid endless loops on filter resets.
 						if (nextPage > 12) { io.disconnect(); }
 						window.setTimeout(function () { loading = false; }, 800);
 					}
