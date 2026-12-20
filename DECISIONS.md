@@ -273,3 +273,14 @@ results are reported: scheduled actions are recorded and never executed, nothing
 connected to WP.com, and WooCommerce Admin's JS build is absent. Storefront paths (products,
 cart, checkout markup, filters, fragments) are real WooCommerce code, and the gate exercises
 them with real products.
+
+## D-37 — The shop runtime is verified as a contract, not executed
+
+**Decision.** Without a browser, the AJAX shop is verified by (a) matching every selector
+the shipped script queries against the rendered archive, (b) matching the parameter names
+it sends against the endpoint's arguments, and (c) dispatching those exact requests
+through the REST API and checking the products that come back.
+
+**Why.** A script nobody can run is exactly where drift hides: the attribute filter had
+been sending `attr_<taxonomy>` to an endpoint that only reads `attributes`, so the feature
+was decorative and every other test still passed. The contract test found it.

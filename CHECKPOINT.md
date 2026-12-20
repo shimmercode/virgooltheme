@@ -508,3 +508,22 @@ duplicates nothing.
   build drops `div`/`span` wrappers and all `class` attributes for *every* widget
   (reproduced with a core widget on a stock theme), so widget output is asserted through
   `render_content()` and page-level markup only where it survives.
+
+## Milestone 20 — Shop runtime contract (and the attribute filter that never ran)
+
+- Defect found and fixed: `virgol/assets/js/virgol-shop.js` sent attribute filters as
+  `attr_<taxonomy>`, a parameter the REST endpoint has never read — every attribute
+  checkbox in the archive was decorative. The runtime now sends the documented
+  `attributes[pa_color][]` shape, and values are encoded defensively.
+- New verification `tests/probes/shop_runtime_contract.php` (gate step `[24]`):
+  every `data-virgol-*` selector the script queries is present in the rendered archive,
+  `window.VirgolChild` is localised with `restRoot` and a nonce, the script is enqueued,
+  no stale `attr_` parameter remains, and the **exact requests the script builds** are
+  dispatched through the REST API: attribute filters return precisely the products
+  carrying that term, category filters return the category tree, `on_sale`/`in_stock`
+  cross-check against WooCommerce, price bounds hold, `orderby=price` is ascending and
+  `page` is honoured. The response shape the script consumes (`html`, `foundText`,
+  `found`, `pages`) is asserted too.
+- No browser is involved: this verifies the contract between markup, script and endpoint,
+  not the runtime behaviour of a real browser (that stays blocked, B-003).
+- Gate: **32 checks, 0 failed**.

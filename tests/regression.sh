@@ -450,6 +450,21 @@ else
 	fi
 fi
 
+# 24. Shop runtime contract: shipped JS selectors, localised config, endpoint parameters.
+echo "[24] shop runtime contract"
+if [[ "${wc_present:-0}" -eq 1 ]]; then
+	render_run "/shop/" >/dev/null
+	runtime_out="$(php_run scripts/shop_runtime_contract.php)"
+	if echo "$runtime_out" | grep -q "RESULT: ALL PASSED"; then
+		ok "selectors match the archive, config localised, attribute/category/stock/sale/price/sort/page filters honoured"
+	else
+		bad "shop runtime contract failed"
+		echo "$runtime_out" | grep -E "FAIL" | sed 's/^/        /'
+	fi
+else
+	skip "no WooCommerce — shop runtime has nothing to filter"
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1

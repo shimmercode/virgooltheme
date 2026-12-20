@@ -34,7 +34,6 @@ chk( true === $d['single_owner'], 'single owner after activation' );
 // Activation must be idempotent (no duplicate cap grants, no data loss).
 \VIRGOL\Core\Theme\Installer::install();
 clean_user_cache( 1 );
-echo "  DEBUG  role cap=" . var_export( get_role('administrator')->has_cap('virgol_manage_core'), true ) . " user_can=" . var_export( user_can(1,'virgol_manage_core'), true ) . " switch=" . var_export( current_user_can('switch_themes'), true ) . "\n";
 chk( user_can( 1, 'virgol_manage_core' ), 'administrator keeps the VIRGOL capability' );
 
 echo "\nRESULT: " . ( 0 === $fails ? 'ALL PASSED' : $fails . ' FAILED' ) . "\n";

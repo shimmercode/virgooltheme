@@ -35,9 +35,15 @@
 		attrGroups.forEach(function (group) {
 			var taxonomy = group.getAttribute('data-virgol-attr-group');
 			var checked = group.querySelectorAll('[data-virgol-attr]:checked');
-			var terms = [];
-			checked.forEach(function (input) { terms.push(input.getAttribute('data-virgol-attr')); });
-			if (terms.length) { state['attr_' + taxonomy] = terms.join(','); }
+			/*
+			 * The endpoint takes the documented `attributes` map, which is
+			 * `attributes[pa_color][]` in the query string. The previous
+			 * `attr_<taxonomy>` key was read by nobody, so attribute checkboxes
+			 * silently did nothing.
+			 */
+			checked.forEach(function (input) {
+				state['attributes[' + taxonomy + '][]'] = input.getAttribute('data-virgol-attr');
+			});
 		});
 
 		return state;
@@ -57,7 +63,9 @@
 		var params = [];
 
 		Object.keys(extra).forEach(function (key) {
-			params.push(encodeURIComponent(key) + '=' + encodeURIComponent(extra[key]));
+			var value = extra[key];
+			// Undefined values would otherwise be sent as the string "undefined".
+			params.push(encodeURIComponent(key) + '=' + encodeURIComponent(value === undefined || value === null ? '' : value));
 		});
 
 		return params.join('&');

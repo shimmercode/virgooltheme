@@ -130,3 +130,12 @@ path loses `div`/`span` wrappers and all `class` attributes in this build — re
 Elementor's own Text Editor widget on a stock theme, so not a theme defect. Widget output is
 verified through `render_content()`; Pro builder templates (which render outside
 `the_content`) are verified at page level.
+
+## Gate after Milestone 20 — 32 checks, 0 failed
+
+| # | Check | Evidence |
+|---|-------|----------|
+| 24 | Shop runtime contract | all ten `data-virgol-*` selectors the script queries exist in the rendered archive; `VirgolChild` localised with `restRoot`/nonce; runtime enqueued; no stale `attr_*` parameter; `attributes[pa_color][]` returns exactly the products carrying that term; `categories` returns the category tree; `on_sale`/`in_stock` cross-checked against WooCommerce; `price_min`/`price_max` bound the set; `orderby=price` ascending; `page` honoured; response carries `html`, `foundText`, `found`, `pages` |
+
+**Defect fixed.** The runtime sent attribute filters as `attr_<taxonomy>`; the endpoint
+reads `attributes`. Attribute checkboxes did nothing before this milestone.
