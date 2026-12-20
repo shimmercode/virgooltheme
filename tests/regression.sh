@@ -501,6 +501,23 @@ else
 	skip "no WooCommerce — no cart to operate on"
 fi
 
+# 27. Quick view: real payload, real variations, real cart, accessible lifecycle.
+echo "[27] quick view"
+if [[ "${wc_present:-0}" -eq 1 ]]; then
+	render_run "/" "/shop/" >/dev/null
+	qv_out="$(php_run scripts/quick_view.php)"
+	if echo "$qv_out" | grep -q "RESULT: ALL PASSED"; then
+		ok "real payload and markup, variation selects, unavailable state, form posted through WooCommerce, escaping, runtime lifecycle"
+	elif echo "$qv_out" | grep -q "RESULT: SKIPPED"; then
+		skip "quick view skipped (no fixtures)"
+	else
+		bad "quick view suite failed"
+		echo "$qv_out" | grep -E "FAIL" | sed 's/^/        /'
+	fi
+else
+	skip "no WooCommerce — quick view has no product to show"
+fi
+
 echo
 echo "Result: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]] || exit 1

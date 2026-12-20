@@ -1185,6 +1185,69 @@ body.admin-bar .vgl-chrome--sticky {
 
 body.virgol-qv-open { overflow: hidden; }
 
+.virgol-qv__body {
+	display: grid;
+	gap: var(--vgl-space-4, 16px);
+	grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 640px) {
+	.virgol-qv__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+.virgol-qv__media img { width: 100%; height: auto; border-radius: var(--vgl-radius, 10px); }
+
+.virgol-qv__thumbs { display: flex; gap: var(--vgl-space-2, 8px); margin-top: var(--vgl-space-2, 8px); }
+
+.virgol-qv__thumb {
+	padding: 2px;
+	border: 1px solid var(--vgl-color-border, #e5e7eb);
+	border-radius: var(--vgl-radius-sm, 8px);
+	background: var(--vgl-color-surface, #fff);
+	cursor: pointer;
+}
+
+.virgol-qv__thumb:hover,
+.virgol-qv__thumb:focus-visible { border-color: var(--vgl-color-primary, #0f5ef7); }
+
+.virgol-qv__thumb img { display: block; width: 56px; height: 56px; object-fit: cover; border-radius: 6px; }
+
+.virgol-qv__title { margin: 0 0 var(--vgl-space-2, 8px); font-size: var(--vgl-font-size-h5, 1.15rem); }
+
+.virgol-qv__price { font-weight: 700; color: var(--vgl-color-primary, #0f5ef7); margin-bottom: var(--vgl-space-2, 8px); }
+
+.virgol-qv__stock { margin: 0 0 var(--vgl-space-2, 8px); font-size: var(--vgl-font-size-sm, .85rem); color: var(--vgl-color-success, #16a34a); }
+
+.virgol-qv__stock.is-out { color: var(--vgl-color-danger, #dc2626); }
+
+.virgol-qv__summary { font-size: var(--vgl-font-size-sm, .85rem); color: var(--vgl-color-text-muted, #6b7280); }
+
+.virgol-qv__variations { display: grid; gap: var(--vgl-space-2, 8px); margin-bottom: var(--vgl-space-3, 12px); }
+
+.virgol-qv__label { font-size: var(--vgl-font-size-sm, .85rem); font-weight: 600; }
+
+.virgol-qv__variations select {
+	padding: 8px 10px;
+	border: 1px solid var(--vgl-color-border, #e5e7eb);
+	border-radius: var(--vgl-radius-sm, 8px);
+	font: inherit;
+}
+
+.virgol-qv__buy { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vgl-space-2, 8px); margin: var(--vgl-space-3, 12px) 0; }
+
+.virgol-qv__add[disabled] { opacity: .55; cursor: not-allowed; }
+
+.virgol-qv__error {
+	margin: 0 0 var(--vgl-space-2, 8px);
+	padding: var(--vgl-space-2, 8px) var(--vgl-space-3, 12px);
+	border-radius: var(--vgl-radius-sm, 8px);
+	background: var(--vgl-color-danger-soft, rgba(220, 38, 38, .12));
+	color: var(--vgl-color-danger, #dc2626);
+	font-size: var(--vgl-font-size-sm, .85rem);
+}
+
+.virgol-qv__more { font-size: var(--vgl-font-size-sm, .85rem); }
+
 /* ---------------------------------------------------------------------------
  * Single product page: benefits row + sticky buy bar.
  * ------------------------------------------------------------------------- */

@@ -35,6 +35,60 @@ final class ProductActions {
 		 * does nothing.
 		 */
 		add_filter( 'virgol/card/compare_enabled', array( __CLASS__, 'compare_available' ), 10, 2 );
+
+		/*
+		 * Cards can be rendered on any page (shop, product, front page, Elementor
+		 * template), so the quick-view runtime is loaded by the card that needs it rather
+		 * than by a page-type guess: a button that does nothing is worse than a script
+		 * that is only sometimes there.
+		 */
+		add_filter( 'virgol/builder/product_card', array( __CLASS__, 'enqueue_card_actions' ), 5, 2 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_card_actions_early' ), 31 );
+	}
+
+	/**
+	 * Enqueues the product-card runtime (quick view) as soon as a card is rendered.
+	 *
+	 * @param string $html    Card HTML.
+	 * @param mixed  $product Product.
+	 */
+	public static function enqueue_card_actions( $html, $product = null ) {
+		self::maybe_enqueue();
+
+		return $html;
+	}
+
+	/**
+	 * Enqueues the runtime up front on the pages that are certainly cards-heavy.
+	 */
+	public static function enqueue_card_actions_early(): void {
+		if ( function_exists( 'is_woocommerce' ) && is_woocommerce() ) {
+			self::maybe_enqueue();
+		}
+	}
+
+	/**
+	 * Registers once; normalised paths are avoided so a card rendered in the footer still
+	 * prints the script (footer scripts are printed after the loop).
+	 */
+	private static function maybe_enqueue(): void {
+		if ( ! class_exists( 'WooCommerce' ) || wp_script_is( 'virgol-card-actions', 'enqueued' ) ) {
+			return;
+		}
+
+		$file = VIRGOL_CHILD_DIR . 'assets/js/virgol-card-actions.js';
+
+		if ( ! is_file( $file ) ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			'virgol-card-actions',
+			VIRGOL_CHILD_URL . 'assets/js/virgol-card-actions.js',
+			array( 'virgol-child-base' ),
+			(string) filemtime( $file ),
+			true
+		);
 	}
 
 	/**
