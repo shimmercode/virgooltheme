@@ -24,14 +24,50 @@ defined( 'ABSPATH' ) || exit;
 final class ProductPage {
 
 	/**
+	 * Whether the sticky bar already rendered in this request.
+	 *
+	 * The WooCommerce hook and the Elementor location hook can both fire for one request;
+	 * the bar must appear once.
+	 *
+	 * @var bool
+	 */
+	private static $sticky_rendered = false;
+
+	/**
 	 * Registers hooks.
 	 */
 	public function register(): void {
 		add_action( 'woocommerce_after_single_product', array( $this, 'sticky_bar' ), 20 );
 		add_action( 'woocommerce_single_product_summary', array( $this, 'benefits_row' ), 44 );
+		/*
+		 * Elementor Pro's product template replaces WooCommerce's single-product content, so
+		 * `woocommerce_after_single_product` never fires on a designed product page and the
+		 * sticky buy bar silently disappeared there. Pro announces every theme-builder
+		 * location it renders, which is the one hook both paths share.
+		 */
+		add_action( 'elementor/theme/after_do_location', array( $this, 'after_elementor_location' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'assets' ), 33 );
 		add_filter( 'woocommerce_sale_flash', array( $this, 'sale_flash' ), 20, 3 );
 		add_filter( 'woocommerce_dropdown_variation_attribute_options_html', array( $this, 'variation_swatches' ), 20, 2 );
+	}
+
+	/**
+	 * Renders the product features an Elementor Pro product template would otherwise drop.
+	 *
+	 * @param string $location Elementor theme-builder location (`product`, `single`, ...).
+	 */
+	public function after_elementor_location( $location = '' ): void {
+		$location = (string) $location;
+
+		if ( ! in_array( $location, array( 'product', 'single', 'single-product' ), true ) ) {
+			return;
+		}
+
+		if ( ! function_exists( 'is_singular' ) || ! is_singular( 'product' ) ) {
+			return;
+		}
+
+		$this->sticky_bar();
 	}
 
 	/**
@@ -42,7 +78,15 @@ final class ProductPage {
 			return null;
 		}
 
-		$product = wc_get_product( get_the_ID() );
+		$id = (int) get_the_ID();
+
+		// Inside an Elementor template the loop may not be set up yet: fall back to the
+		// queried object so product features never key off a blank post.
+		if ( $id < 1 || 'product' !== get_post_type( $id ) ) {
+			$id = (int) get_queried_object_id();
+		}
+
+		$product = $id > 0 ? wc_get_product( $id ) : null;
 
 		return $product && method_exists( $product, 'get_id' ) ? $product : null;
 	}
@@ -72,11 +116,17 @@ final class ProductPage {
 	 * Sticky buy bar: real thumbnail, name, price and the product's own cart action.
 	 */
 	public function sticky_bar(): void {
+		if ( self::$sticky_rendered ) {
+			return;
+		}
+
 		$product = self::product();
 
 		if ( ! $product ) {
 			return;
 		}
+
+		self::$sticky_rendered = true;
 
 		/**
 		 * Whether the sticky buy bar renders on product pages.
@@ -289,6 +339,18 @@ final class ProductPage {
 			return;
 		}
 
+		echo self::benefits_markup(); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the builder.
+	}
+
+	/**
+	 * Benefits row markup.
+	 *
+	 * Shared by the WooCommerce hook and the Elementor widget, so a designed product
+	 * template shows exactly the same benefits as the native layout.
+	 *
+	 * @return string
+	 */
+	public static function benefits_markup(): string {
 		/**
 		 * Benefits shown under the add-to-cart form.
 		 *
@@ -304,10 +366,10 @@ final class ProductPage {
 		);
 
 		if ( ! $items ) {
-			return;
+			return '';
 		}
 
-		echo '<ul class="vgl-product-benefits">';
+		$html = '<ul class="vgl-product-benefits">';
 
 		foreach ( $items as $item ) {
 			$icon  = isset( $item['icon'] ) ? (string) $item['icon'] : '';
@@ -317,9 +379,11 @@ final class ProductPage {
 				continue;
 			}
 
-			echo '<li class="vgl-product-benefits__item"><span class="vgl-product-benefits__icon" aria-hidden="true">' . esc_html( $icon ) . '</span><span>' . esc_html( $label ) . '</span></li>';
+			$html .= '<li class="vgl-product-benefits__item"><span class="vgl-product-benefits__icon" aria-hidden="true">' . esc_html( $icon ) . '</span><span>' . esc_html( $label ) . '</span></li>';
 		}
 
-		echo '</ul>';
+		$html .= '</ul>';
+
+		return $html;
 	}
 }

@@ -88,6 +88,10 @@ function vgl_build_page( string $slug, string $title, string $widget, array $set
 	update_post_meta( $id, '_wp_page_template', 'default' );
 	vgl_save_elements( $id, vgl_widget_section( $widget, $settings ) );
 
+	// Without this flag Elementor never renders the page on the front end, which reads as
+	// "the widget markup disappeared" rather than "the page was never built".
+	update_post_meta( $id, '_elementor_edit_mode', 'builder' );
+
 	echo 'PAGE=' . $slug . ' ID=' . $id . "\n";
 }
 
@@ -112,6 +116,20 @@ vgl_build_page(
 		'count'      => 4,
 		'show_count' => 'yes',
 	)
+);
+
+/*
+ * A Text Editor widget carrying a div/span wrapper with class attributes.
+ *
+ * Elementor's `the_content` render path was reported (B-005) to strip wrappers and classes;
+ * this page is the standing regression check that it does not. It is asserted from the
+ * rendered front-end page, not from `render_content()`.
+ */
+vgl_build_page(
+	'vlg-el-text',
+	'VIRGOL text editor',
+	'text-editor',
+	array( 'editor' => '<div class="vgl-wrap"><span class="vgl-in">hello editor</span></div>' )
 );
 
 /* ---------------------- Elementor Pro single-product template --------------------- */

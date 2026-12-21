@@ -36,6 +36,14 @@ require '/wp/wp-blog-header.php';
 $html = ob_get_clean();
 
 restore_error_handler();
+
+// The render directory is not part of any download, and a missing one used to make every
+// render silently write nothing while still reporting bytes — the gate then failed 29
+// unrelated checks.
+if ( ! is_dir('/wp/render') ) {
+    mkdir('/wp/render', 0777, true);
+}
+
 file_put_contents('/wp/render/' . $slug . '.html', $html);
 
 $result = array(

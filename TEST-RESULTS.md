@@ -1,9 +1,42 @@
 # TEST RESULTS
 
-Environment: WordPress 7.2 · PHP 8.3.37 (php-wasm) · SQLite · Elementor 4.4.3 + Pro 4.4.3 · **WooCommerce absent** · no browser binaries.
-Gate: `bash tests/regression.sh` (copies `tests/probes/*.php` into the harness and runs real requests).
+Environment: WordPress 7.2 · PHP 8.3 (php-wasm) · SQLite drop-in · **WooCommerce 11.4.1 active** · Elementor 4.4.3 + Pro 4.4.3 · no browser binaries.
+Gate: `bash tests/regression.sh` (30 steps; copies `tests/probes/*.php` into the harness and runs real HTTP-equivalent requests plus real front-end renders).
+Rebuild the environment with `bash tests/harness/bootstrap.sh` (`--reset` for a clean database).
 
-## Latest run — 2026-12-19, commit `HEAD` after the widget/compat work
+## Latest run — 2026-12-19, commit `HEAD` after the Elementor product-template unit
+
+**Result: 38 passed, 0 failed (`REGRESSION OK`).**
+
+| # | Step | Evidence |
+|---|------|----------|
+| 0 | PHP syntax | 159 files, 0 parse errors |
+| 1 | Identity / independence | no `Template:` header, `Theme Name: VIRGOL` |
+| 2 | Registration | 19 modules, 5 VIRGOL Elementor widgets |
+| 3 | Rendering | home non-empty, `errors: []`, clean debug.log |
+| 4–5 | Settings, modules, capability, admin screens | round-trip, sanitisation, capability enforced |
+| 6–8 | Design tokens, header settings, footer settings | tokens drive the document, real announcement/sticky/footer output |
+| 9 | Core ownership guard | theme-only, coexistence, migration, clean install |
+| 10–11 | Header and footer builders | save, conditions/priority, styling, fallback |
+| 12 | Product card engine | elements, discount, flags, layouts, quick-view endpoint |
+| 13–14 | Mega menu, token coverage | fields, nesting, ARIA, token ratchet |
+| 15 | Demo library | validation, import of every surface, re-import stability |
+| 16–17 | Real WooCommerce | adapters against 11.4.1; honest behaviour with WooCommerce inactive |
+| 18–22 | Storefront on real products | cards, archive, filter endpoint, single product, cart page and drawer |
+| 23 | Elementor commerce | widget registration, grid on real products, Pro product template, `the_content` keeps wrappers/classes |
+| 24 | Shop runtime contract | shipped JS selectors vs rendered archive |
+| 25 | Product page contract | 5 product shapes |
+| 26 | Cart operations | add/qty/remove/coupon/refresh through real WooCommerce |
+| 27 | Quick view | payload, variations, unavailable state, real cart add |
+| 28 | Wishlist and compare | durable lists, cap, guest storage, public pages |
+| 29 | Shop facets | brands, rating, combined facets, URL state, sorting, pagination, empty recovery |
+| 30 | Elementor product templates | category and product-specific conditions, real gallery/price/tabs/related/variations, dynamic tag, sticky bar once, native fallback |
+
+Caveats that still hold: no browser binaries (no visual, responsive or RTL claims), no
+Action Scheduler execution, WooCommerce running from its GitHub source tag with harness
+shims for the missing `vendor/` tree.
+
+## Earlier run — 2026-12-19, commit `HEAD` after the widget/compat work
 
 | # | Check | Result | Evidence |
 |---|---|---|---|

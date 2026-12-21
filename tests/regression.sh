@@ -85,13 +85,20 @@ echo "[2] module and Elementor registration"
 probe="$(php_run scripts/virgol_theme_probe.php)"
 mods="$(echo "$probe" | awk -F': ' '/modules registered/{print $2}' | tr -d '[:space:]')"
 if [[ -n "${mods:-}" ]] && (( mods >= 17 )); then ok "modules registered: $mods"; else bad "modules registered: ${mods:-0} (expected >= 17)"; fi
-echo "$probe" | grep -q 'virgol: 4' && ok "VIRGOL Elementor widgets: 4" || bad "VIRGOL Elementor widgets != 4"
+if echo "$probe" | grep -q 'virgol: 5'; then
+	ok "VIRGOL Elementor widgets: 5"
+else
+	bad "VIRGOL Elementor widgets != 5 ($(echo "$probe" | grep -o 'virgol: [0-9]*' || echo 'none'))"
+fi
 
 # 3. Rendering without fatal errors.
 # Start from a clean builder state so the run is independent of leftovers from
 # manual work or an interrupted previous run.
 php_run scripts/hb_reset.php >/dev/null
 php_run scripts/ft_reset.php >/dev/null
+# Elementor product templates outlive a run (they are post meta); drop their conditions so
+# the native-layout steps below keep testing the theme's own product page.
+php_run scripts/product_template_cleanup.php >/dev/null
 echo "[3] rendering"
 rm -f "$WP/wp-content/debug.log"
 printf '/' > "$HARNESS/request.txt"
@@ -437,7 +444,7 @@ elementor_run="$(php_run scripts/elementor_fixture.php)"
 if echo "$elementor_run" | grep -q "ELEMENTOR=absent"; then
 	skip "Elementor is not active — widgets not testable"
 else
-	render_run "/product/virgol-classic-tee/" >/dev/null
+	render_run "/product/virgol-classic-tee/" "/vlg-el-text/" >/dev/null
 	elementor_out="$(php_run scripts/elementor_commerce.php)"
 	php_run scripts/elementor_cleanup.php >/dev/null
 	if echo "$elementor_out" | grep -q "RESULT: ALL PASSED"; then
@@ -552,6 +559,25 @@ if [[ "${wc_present:-0}" -eq 1 ]]; then
 	fi
 else
 	skip "no WooCommerce — nothing to filter"
+fi
+
+# 30. Elementor product templates: conditions, real product widgets, theme features, fallback.
+echo "[30] Elementor product templates"
+templates_run="$(php_run scripts/product_template_fixture.php)"
+if echo "$templates_run" | grep -q "ELEMENTOR_PRO=absent"; then
+	skip "Elementor Pro is not active — product templates not testable"
+else
+	render_run "/product/virgol-classic-tee/" "/product/virgol-sold-out-cap/" "/product/virgol-hoodie/" "/product/virgol-field-guide/" >/dev/null
+	templates_out="$(php_run scripts/product_template.php)"
+	php_run scripts/product_template_cleanup.php >/dev/null
+	if echo "$templates_out" | grep -q "RESULT: ALL PASSED"; then
+		ok "category and product-specific templates apply, real gallery/price/tabs/related/variations, sticky bar survives, native layout is the fallback"
+	elif echo "$templates_out" | grep -q "RESULT: SKIPPED"; then
+		skip "product template suite skipped (missing fixtures)"
+	else
+		bad "product template suite failed"
+		echo "$templates_out" | grep -E "FAIL" | sed 's/^/        /'
+	fi
 fi
 
 echo

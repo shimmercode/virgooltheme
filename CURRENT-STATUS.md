@@ -1,10 +1,30 @@
 # CURRENT STATUS
 
-Updated: 2026-12-19 · Branch `arena/72f399f0-virgoltheme` · milestone 19
+Updated: 2026-12-19 · Branch `arena/72f399f0-virgoltheme` · milestone 23
 
 ## One-line state
 
-VIRGOL is an **independent theme** (`virgol/`, VIRGOL 2.0.0 codebase) on WordPress 7.2 / PHP 8.3: 19 modules, 4 Elementor widgets, a 24-step regression gate (`tests/regression.sh` → **31 checks, 0 failed**) running against a **real WooCommerce 11.4.1** and **Elementor/Pro 4.4.3**. The storefront is rebuilt on the adapter layer: cards, shop archive with AJAX filters, single product page with sticky bar, cart page and cart drawer (WooCommerce fragment), plus the Elementor commerce widgets. Still missing: the AJAX filter JavaScript wiring on the front end (endpoint verified, script not yet exercised), the 14 remaining demos, and browser/RTL verification (no browser binaries).
+VIRGOL is an **independent theme** (`virgol/`, VIRGOL 2.0.0) on WordPress 7.2 / PHP 8.3 with a
+**real WooCommerce 11.4.1** and **Elementor 4.4.3 + Pro 4.4.3**: 19 modules, 5 Elementor
+widgets, and a **30-step regression gate** (`tests/regression.sh` → **38 checks, 0 failed**).
+The storefront is real end to end — cards, archive with AJAX facets (brands, rating,
+price, attributes, stock, sale) that combine, live in the URL and survive refresh/back,
+single product page with sticky buy bar, cart page and drawer, quick view, wishlist/compare —
+and Elementor Pro product templates can now replace the product page without losing the
+theme's features. Not claimed: browser verification (no browser binaries), responsive/RTL
+behaviour, and the 14 remaining demos.
+
+## Shipped units (each gated end-to-end, committed and pushed)
+
+| Unit | What is real now | Gate step |
+|---|---|---|
+| Quick view | REST payload, variation choice, real cart add, dialog lifecycle | `[27]` |
+| Wishlist / compare | Durable lists, compare cap, guest storage, public `/compare` and `/cards` | `[28]` |
+| Advanced shop filters | Brand/rating facets, combining filters, URL state + history, per-facet clears, chips, empty recovery | `[29]` |
+| Elementor product templates | Conditions (category + specific product), Pro widgets on real data, VIRGOL dynamic tag, benefits widget, sticky bar inside templates, native fallback | `[30]` |
+
+The `tests/harness/bootstrap.sh` script rebuilds the disposable verification environment
+(WordPress, WooCommerce, Elementor + Pro, SQLite, the theme, fixtures) in one command.
 
 ## Phase scoreboard (strict statuses: Audited · Designed · Implemented · Integrated · Runtime Tested · Browser Verified · Accepted)
 

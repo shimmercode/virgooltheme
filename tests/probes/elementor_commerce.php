@@ -4,12 +4,9 @@
  * Builder, both against the real catalogue.
  *
  * Widget markup is asserted through Elementor's own renderer (`render_content()`), which
- * is the contract the editor uses. Page-level markup is asserted on the Elementor Pro
- * product template only: in this Elementor build (4.4.3 on WP 7.2 under PHP-WASM) the
- * `the_content` render path of *any* widget — VIRGOL's and Elementor's own — drops `div`
- * and `span` wrappers and every `class` attribute. That is reproducible with Elementor's
- * Text Editor widget on a stock theme, so it is recorded as an environment limitation
- * rather than asserted as theme behaviour.
+ * is the contract the editor uses, and page-level markup is asserted on real front-end
+ * renders (the Elementor page with a Text Editor widget, and the Elementor Pro product
+ * template).
  */
 require '/wp/wp-load.php';
 
@@ -30,7 +27,7 @@ if ( empty( $seed['tee'] ) || empty( $seed['cap'] ) ) {
 
 echo "== Registration ==\n";
 $widgets = \Elementor\Plugin::$instance->widgets_manager->get_widget_types();
-$expected = array( 'virgol_products_grid', 'virgol_category_tiles', 'vgl_motion_slider', 'virgol_builder_template' );
+$expected = array( 'virgol_products_grid', 'virgol_category_tiles', 'vgl_motion_slider', 'virgol_builder_template', 'virgol_product_benefits' );
 $missing  = array();
 foreach ( $expected as $name ) {
     if ( empty( $widgets[ $name ] ) ) {
@@ -173,9 +170,19 @@ if ( '' !== $product_html && $template instanceof WP_Post ) {
     echo "  SKIP  Pro template fixture missing\n";
 }
 
-echo "\nNOTE: page markup rendered through `the_content` loses div/span wrappers and class\n";
-echo "      attributes for every Elementor widget in this build (core widgets included),\n";
-echo "      so widget output is asserted through Elementor's own render_content().\n";
+/* ------------------------- Elementor's `the_content` render path ------------------------ */
+echo "== Elementor content path ==\n";
+
+$text_file = '/wp/render/vlg_el_text.html';
+$text_html = is_readable( $text_file ) ? (string) file_get_contents( $text_file ) : '';
+
+chk( '' !== $text_html, 'the Text Editor page rendered' );
+
+if ( '' !== $text_html ) {
+    chk( false !== strpos( $text_html, 'elementor-widget-text-editor' ), 'the page really went through Elementor' );
+    chk( false !== strpos( $text_html, '<div class="vgl-wrap">' ), 'a widget`s own div wrapper and class survive the_content (B-005 regression)' );
+    chk( false !== strpos( $text_html, '<span class="vgl-in">hello editor</span>' ), 'nested span wrapper, class and text survive too' );
+}
 
 echo "\n" . ( $fails ? "RESULT: {$fails} FAILED\n" : "RESULT: ALL PASSED\n" );
 exit( $fails ? 1 : 0 );

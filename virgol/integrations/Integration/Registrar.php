@@ -18,6 +18,7 @@ use VIRGOL\Elementor\Widgets\ProductsGrid;
 use VIRGOL\Elementor\Widgets\CategoryTiles;
 use VIRGOL\Elementor\Widgets\BuilderTemplate;
 use VIRGOL\Elementor\Widgets\MotionSlider;
+use VIRGOL\Elementor\Widgets\ProductBenefits;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -37,6 +38,7 @@ final class Registrar {
                         CategoryTiles::class,
                         BuilderTemplate::class,
                         MotionSlider::class,
+                        ProductBenefits::class,
                 );
         }
 

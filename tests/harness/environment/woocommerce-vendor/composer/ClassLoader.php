@@ -51,5 +51,42 @@ if ( ! class_exists( __NAMESPACE__ . '\\ClassLoader' ) ) {
 			}
 			return false;
 		}
+
+		/**
+		 * The scoped PSR-4 map, in Composer's shape.
+		 *
+		 * WooCommerce 11 reads this to validate its own PSR-4 fallback
+		 * (`src/Autoloader.php`), so the stand-in must expose it or the fallback
+		 * silently declines to register. Composer's real signature has no return
+		 * type; keeping that shape matters, because WooCommerce explicitly guards
+		 * against a non-array return.
+		 *
+		 * @return array<string, array<int, string>>
+		 */
+		public function getPrefixesPsr4() {
+			return $this->prefixes;
+		}
+
+		/**
+		 * Resolves a class name to a file path without including it.
+		 *
+		 * @param string $class Class name.
+		 * @return string|false
+		 */
+		public function findFile( $class ) {
+			foreach ( $this->prefixes as $prefix => $paths ) {
+				if ( 0 !== strpos( $class, $prefix ) ) {
+					continue;
+				}
+				$relative = str_replace( '\\', '/', substr( $class, strlen( $prefix ) ) ) . '.php';
+				foreach ( (array) $paths as $path ) {
+					$file = rtrim( $path, '/' ) . '/' . $relative;
+					if ( is_readable( $file ) ) {
+						return $file;
+					}
+				}
+			}
+			return false;
+		}
 	}
 }

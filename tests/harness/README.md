@@ -22,37 +22,30 @@ in this directory is shipped in the theme zip.
 ## Rebuilding it
 
 ```bash
-# 1. WordPress + WooCommerce + sqlite drop-in (from the tags above)
-#    wp-content/plugins/woocommerce  <- plugins/woocommerce of the tag
-#    wp-content/db.php               <- sqlite-database-integration/db.copy
-#    wp-config.php                   <- DB_* constants, WP_DEBUG on
-
-# 2. WooCommerce source-build shims — the tag ships no `vendor/`, no Action Scheduler
-#    and no react-admin build output:
-cp -r tests/harness/environment/woocommerce-vendor/.   /tmp/wp/wp-content/plugins/woocommerce/vendor/
-cp    tests/harness/environment/woocommerce-packages/action-scheduler.php \
-      /tmp/wp/wp-content/plugins/woocommerce/packages/action-scheduler/action-scheduler.php
-cp    tests/harness/environment/woocommerce-includes/react-admin/feature-config.php \
-      /tmp/wp/wp-content/plugins/woocommerce/includes/react-admin/feature-config.php
-cp    tests/harness/environment/mu-plugins/*.php       /tmp/wp/wp-content/mu-plugins/
-
-# 3. Elementor + Pro
-unzip -q elementor.4.4.3.zip -d /tmp/wp/wp-content/plugins
-unzip -q elementor-pro-4.4.3-fa.zip -d /tmp/wp/wp-content/plugins
-
-# 4. Theme + plugin
-cp -r virgol /tmp/wp/wp-content/themes/virgol
-cp -r virgol-core /tmp/wp/wp-content/plugins/virgol-core
-
-# 5. Boot it
-node /tmp/harness/php.mjs scripts/install.php          # wp_install()
-node /tmp/harness/php.mjs scripts/setup_plugins.php    # activate core/WooCommerce/Elementor
-node /tmp/harness/php.mjs scripts/setup_wc_install.php # WC_Install::install() -> 23 tables, pages
-node /tmp/harness/php.mjs scripts/activate.php         # theme, menu, sample content
-node /tmp/harness/php.mjs scripts/wc_seed.php          # product fixtures
-
-bash tests/regression.sh
+bash tests/harness/bootstrap.sh            # idempotent
+bash tests/harness/bootstrap.sh --reset    # drop the SQLite database, reinstall WordPress
 ```
+
+The script performs the steps below; `/tmp` is disposable, so re-run it whenever the
+sandbox has been recycled.
+
+1. WordPress + WooCommerce + sqlite drop-in (from the tags above)
+   - `wp-content/plugins/woocommerce` <- `plugins/woocommerce` of the tag
+   - `wp-content/db.php` <- `sqlite-database-integration/db.copy`, plugin copied alongside
+   - `wp-config.php` <- DB_* constants, WP_DEBUG on
+2. WooCommerce source-build shims — the tag ships no `vendor/`, no Action Scheduler and no
+   react-admin build output:
+   `cp -r tests/harness/environment/woocommerce-vendor/.  $WP/wp-content/plugins/woocommerce/vendor/`
+3. Elementor + Pro from the zips in the repository root.
+4. `virgol/` as the theme, `virgol-core/` as a plugin.
+5. Boot order: `install.php` -> `setup_plugins.php` -> `setup_wc_install.php` -> `activate.php` -> `wc_seed.php`.
+
+Two environment facts worth knowing:
+
+- `wp-content/render/` is created by `scripts/front.php` on demand; a missing directory
+  used to make renders write nothing while still printing a byte count.
+- `/tmp/harness/node_modules` must exist as a symlink to `/tmp/runtime/node_modules`,
+  because ESM resolves bare imports relative to the importing file, not the cwd.
 
 ## Honesty notes about the shims
 
@@ -77,11 +70,18 @@ Consequences that must be stated in any report: no Action Scheduler execution, n
 connection, no WooCommerce Admin JS build. The storefront paths the theme touches (products,
 cart, checkout markup, filters, fragments) are real WooCommerce code.
 
-## Known Elementor limitation in this environment
+## Elementor's `the_content` render path (B-005, resolved)
 
-In this build, any widget rendered through Elementor's `the_content` path loses its `div`
-and `span` wrappers and every `class` attribute — VIRGOL widgets and Elementor's own
-widgets alike (reproduced with the core Text Editor widget on a stock theme). Widget
-output is therefore asserted through Elementor's own renderer (`render_content()`), and
-page-level markup is only asserted where it survives (Elementor Pro theme-builder
-templates). See `docs/project/BLOCKERS.md`.
+An earlier session recorded that widgets rendered through Elementor's `the_content`
+path lost their `div`/`span` wrappers and class attributes. That no longer reproduces:
+
+- fixture pages must be flagged `_elementor_edit_mode = builder`; without it Elementor
+  never renders the page at all, which looks like "markup disappeared" while being no
+  render at all;
+- with the flag set, `/vlg-el-text/` (an Elementor Text Editor widget holding
+  `<div class="vgl-wrap"><span class="vgl-in">hello editor</span></div>`) renders that
+  exact wrapper and both class attributes on the real front end.
+
+`tests/probes/elementor_commerce.php` asserts this on every gate run, and the product
+template probe asserts the Elementor Pro path the same way — from rendered pages, never
+from `render_content()`.

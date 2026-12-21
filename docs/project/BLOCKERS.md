@@ -98,6 +98,7 @@ What still binds (see `docs/project/LICENSING-INTERNAL-USE.md`):
 | B-004 | WooCommerce/Elementor not installable | **Open** (allowlist needed) |
 | B-005 | Scope vs. session | **Partially mitigated** (roadmap) |
 | B-006 | Public repo blocks storing integrated code | **Open** (make repo private) |
+| B-012 | Elementor `the_content` "strips wrappers/classes" | **Resolved** (fixture flag, not Elementor) |
 
 ## Intake blockers (2026-12-19, after the real packages were merged)
 
@@ -124,19 +125,31 @@ Nothing above halts work: VIRGOL 2.0.0 boots clean, Elementor + Pro activate, an
 Workarounds in place: PHP-level render harness for front-end verification (`tests/harness/render.mjs`), so "0 PHP errors" claims are evidence-backed even though "browser verified" claims are not possible yet.
 | G-9 | WooCommerce release asset redirects to `release-assets.githubusercontent.com`, which is outside the egress allowlist | environment | WooCommerce still cannot be installed even from GitHub; `wordpress.org` also blocked |
 
-## B-005 — Elementor's `the_content` render path drops markup wrappers here
+## B-012 — Elementor's `the_content` render path "drops markup wrappers" — **RESOLVED**
 
-**Symptom.** In the harness (Elementor 4.4.3, WP 7.2, PHP 8.3/WASM), widget markup
-rendered through Elementor's `the_content` path loses every `div`/`span` wrapper and every
-`class` attribute. Reproduced with Elementor's own Text Editor widget and with a stock
-theme, so it is not theme behaviour; `wp_kses_post()` and the `the_content` filter stack
-are verified normal in the same request, so it happens inside Elementor's own document
-render.
+_(Formerly filed under B-005; renumbered because B-005 already means "scope vs. session".)_
 
-**Consequence for verification.** Widget output is asserted through Elementor's renderer
-(`$widget->render_content()`), which produces the editor's markup contract; page-level
-markup is asserted only where it survives (Elementor Pro theme-builder templates, which
-render outside `the_content`).
+**Original symptom.** In the harness (Elementor 4.4.3, WP 7.2, PHP 8.3/WASM), widget markup
+rendered through Elementor's `the_content` path appeared to lose every `div`/`span` wrapper
+and every `class` attribute.
 
-**Not** a reason to claim anything about browsers, editor UI or visual fidelity — the
-harness has no browser (B-003).
+**What it actually was.** The fixture documents were saved with `_elementor_data` but never
+flagged `_elementor_edit_mode = builder`, so Elementor did not render them at all; the page
+showed theme chrome only, which read as "the widget markup was stripped". With the flag set,
+Elementor renders normally.
+
+**Current evidence (re-run on 2026-12-20).**
+
+| Case | Result |
+|------|--------|
+| Plain post content with `<div class="vgl-wrap">` | wrappers and classes survive |
+| Elementor page, Text Editor widget, classes in `editor` | `/vlg-el-text/` renders `<div class="vgl-wrap"><span class="vgl-in">hello editor</span></div>` |
+| Elementor Pro product template | full widget tree renders; `elementor-page-<id>`, `elementor-widget-*` classes intact |
+
+Both cases are asserted on every gate run (`tests/probes/elementor_commerce.php`,
+`tests/probes/product_template.php`) from real front-end renders — not from
+`render_content()`.
+
+**Still not claimed.** No browser binaries exist (G-6), so nothing here is evidence about
+visual fidelity, the editor UI, responsive widths or RTL behaviour. This entry clearing
+removes a misconception about markup, not the browser limitation.
